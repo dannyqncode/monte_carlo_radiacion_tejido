@@ -1,0 +1,393 @@
+
+\documentclass[12pt,a4paper]{article}
+
+% PAQUETES
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{authblk}
+\usepackage{siunitx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{xcolor}
+
+% Paquete necesario para dibujar las geometrías
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+% Bibliografía
+\usepackage[
+    backend=biber,
+    style=apa,
+    sorting=nyt
+]{biblatex}
+\addbibresource{Bibliography.bib}
+
+\definecolor{codegreen}{rgb}{0.0,0.45,0.0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codeblue}{rgb}{0.0,0.2,0.7}
+\definecolor{codebackground}{rgb}{0.96,0.96,0.96}
+
+% CONFIGURACIÓN DE PÁGINA
+
+\geometry{
+    a4paper,
+    left=2.5cm,
+    right=2.5cm,
+    top=2.5cm,
+    bottom=2.5cm
+}
+
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\onehalfspacing
+
+% CONFIGURACIÓN DE CÓDIGO
+
+\lstset{
+    backgroundcolor=\color{codebackground},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{codeblue},
+    stringstyle=\color{red},
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    postbreak=\mbox{\textcolor{codegray}{$\hookrightarrow$}\space},
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true,
+    numbers=left,
+    numberstyle=\tiny\color{codegray},
+    stepnumber=1,
+    numbersep=8pt,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+
+\renewcommand{\lstlistingname}{Código}
+
+% DOCUMENTO
+
+\begin{document}
+
+% PORTADA
+
+\begin{center}
+
+\vspace*{-1cm}
+
+\includegraphics[width=0.3\textwidth]{logo/logo.png}
+
+\vspace{0.3cm}
+
+{\LARGE\textbf{Monte Carlo de radiación en tejido}}
+
+\vspace{0.3cm}
+
+{\large
+M. F. Mera\textsuperscript{1}
+\quad\textbf{y}\quad
+D. A. Quenguán\textsuperscript{2}
+}
+
+\vspace{0.2cm}
+
+{\small
+\textsuperscript{1}Facultad de Ciencias Exactas y Naturales,
+Departamento de Física, Universidad de Nariño
+}
+
+\vspace{0.1cm}
+
+{\small
+\textsuperscript{2}Herramientas Computacionales para Física
+}
+
+\end{center}
+
+% RESUMEN
+
+\begin{abstract}
+El método Monte Carlo constituye una herramienta computacional
+para estudiar fenómenos físicos que involucran procesos
+probabilísticos, entre ellos el transporte de radiación ionizante
+en la materia. Este proyecto tiene como propósito desarrollar
+un modelo computacional propio basado en dicho método, orientado
+al estudio de las interacciones de la radiación con medios
+materiales de interés para la Física Médica. El trabajo contempla
+la construcción progresiva de los componentes de simulación,
+incluyendo la representación de la geometría, las propiedades
+de los materiales, el transporte de partículas y el análisis
+de las magnitudes físicas obtenidas. Se propone estudiar el
+comportamiento estadístico de los resultados mediante la
+variación del número de historias simuladas y contrastar las
+predicciones del modelo con resultados analíticos y datos de
+referencia apropiados. Como etapa posterior, se plantea evaluar
+la aplicabilidad del modelo a geometrías heterogéneas que
+representen tejidos biológicos y a problemas de interés en
+dosimetría médica. El desarrollo se realizará de manera
+progresiva, priorizando la fundamentación física, la
+verificación computacional y la evaluación de las limitaciones
+del modelo.\\
+
+\textbf{Palabras clave:} Método Monte Carlo, transporte de
+radiación, simulación computacional, interacción radiación-materia,
+Física Médica, incertidumbre estadística.
+\end{abstract}
+
+
+\section{Introducción}
+
+El estudio del transporte de radiación ionizante en la materia constituye un área de interés para la física y sus aplicaciones médicas. Cuando la radiación interactúa con un medio material, puede experimentar procesos de absorción, dispersión y transferencia de energía que dependen de la energía de las partículas incidentes y de las propiedades físicas del medio. La descripción de estos fenómenos requiere considerar tanto los mecanismos de interacción como su carácter probabilístico.
+
+El método Monte Carlo permite estudiar estos procesos mediante la generación de números aleatorios y el muestreo de distribuciones de probabilidad que representan las posibles interacciones de las partículas. A partir de la simulación de numerosas historias individuales, es posible estimar magnitudes físicas de interés y analizar su comportamiento estadístico. En Física Médica, este enfoque se ha utilizado ampliamente para estudiar el transporte de fotones y electrones, así como para desarrollar métodos de cálculo y evaluación dosimétrica \parencite{rogers2006}.
+
+El desarrollo de herramientas computacionales especializadas ha permitido ampliar las aplicaciones de este método. Entre ellas se encuentra Geant4, un conjunto de herramientas para simular el paso de partículas a través de la materia, cuyo desempeño en aplicaciones de Física Médica ha sido evaluado mediante comparaciones con otros códigos de simulación y con resultados experimentales \parencite{carrier2004}. Estas comparaciones muestran la importancia de verificar los modelos físicos, las condiciones de simulación y los resultados obtenidos antes de emplearlos en aplicaciones específicas.
+
+En este contexto, el presente proyecto propone desarrollar progresivamente un modelo computacional propio basado en el método Monte Carlo para representar el transporte de radiación ionizante en un medio material. El trabajo contempla la construcción de los componentes necesarios para describir la geometría, las propiedades de los materiales, las interacciones físicas seleccionadas y el análisis de los resultados de simulación. Asimismo, se plantea evaluar el comportamiento estadístico de las estimaciones obtenidas al variar el número de historias simuladas y contrastar los resultados con referencias apropiadas.
+
+La investigación se orientará inicialmente a establecer una base física y computacional verificable, de modo que las capacidades y limitaciones del modelo puedan caracterizarse antes de abordar geometrías más complejas. A partir de esta etapa, se evaluará la posibilidad de extender la simulación a medios heterogéneos que representen tejidos biológicos y a problemas específicos de Física Médica, particularmente aquellos relacionados con el transporte de radiación y la distribución de energía en la materia.
+
+
+\section{Planteamiento del problema}
+
+La simulación del transporte de radiación ionizante en la materia constituye un problema computacional que requiere representar adecuadamente los procesos físicos de interacción y considerar la naturaleza probabilística de los fenómenos involucrados. El método Monte Carlo permite abordar este problema mediante la generación de historias individuales de partículas, a partir de las cuales se estiman magnitudes físicas de interés. Sin embargo, la confiabilidad de los resultados depende de la correcta implementación de los modelos físicos, de la calidad de los datos utilizados y del número de historias simuladas.
+
+Una dificultad fundamental consiste en distinguir entre la incertidumbre estadística propia de una simulación y los errores asociados con las aproximaciones del modelo. El aumento del número de historias puede reducir la incertidumbre estadística de las estimaciones, pero no garantiza por sí solo que la representación física sea correcta. Por esta razón, el desarrollo de un simulador requiere procedimientos de verificación y validación que permitan contrastar sus resultados con soluciones analíticas, datos de referencia o códigos de transporte previamente evaluados.
+
+En el ámbito de la Física Médica, estas consideraciones adquieren especial importancia debido a que las simulaciones del transporte de radiación pueden emplearse para investigar la interacción de las partículas con los tejidos biológicos y estudiar la transferencia de energía en medios materiales. Antes de abordar aplicaciones dosimétricas específicas, es necesario establecer las capacidades del modelo, identificar sus limitaciones y determinar bajo qué condiciones sus resultados son consistentes con referencias independientes.
+
+En consecuencia, el problema central de este proyecto consiste en desarrollar y evaluar un modelo computacional propio basado en el método Monte Carlo para representar el transporte de radiación ionizante en un medio material, determinar el comportamiento estadístico de sus estimaciones y establecer un procedimiento de verificación y validación que permita valorar su confiabilidad como herramienta de investigación en Física Médica.
+
+
+\section{Pregunta de investigación}
+
+¿Cómo influyen el número de historias simuladas y las aproximaciones físicas implementadas en la precisión estadística y la confiabilidad de un modelo Monte Carlo para representar el transporte de radiación ionizante en un medio material?
+
+
+
+\section{Objetivos}
+
+\subsection{Objetivo general}
+
+Desarrollar y evaluar un modelo computacional basado en el método Monte Carlo para simular el transporte de radiación ionizante en un medio material, analizando la influencia del número de historias simuladas y de las aproximaciones físicas sobre la precisión estadística y la confiabilidad de los resultados.
+
+\subsection{Objetivos específicos}
+
+\begin{enumerate}
+    \item Estudiar los fundamentos matemáticos y físicos del método Monte Carlo aplicado a la simulación del transporte de radiación ionizante en la materia.
+
+    \item Diseñar e implementar los componentes computacionales necesarios para representar la geometría del medio, sus propiedades materiales y los procesos físicos de interacción considerados en el modelo.
+
+    \item Analizar la convergencia estadística de las magnitudes estimadas mediante simulaciones con diferentes números de historias, cuantificando la incertidumbre estadística cuando corresponda.
+
+    \item Verificar el funcionamiento del modelo y evaluar la consistencia de sus resultados mediante comparaciones con soluciones analíticas, datos de referencia o códigos de transporte establecidos, de acuerdo con los procesos físicos implementados.
+
+    \item Identificar las limitaciones del modelo y evaluar su posible extensión a geometrías heterogéneas y problemas de interés para la Física Médica.
+\end{enumerate}
+
+
+\section{Fundamento teórico}
+
+\subsection{Método Monte Carlo}
+
+El método Monte Carlo comprende un conjunto de técnicas numéricas que utilizan el muestreo aleatorio para resolver problemas matemáticos y físicos que pueden describirse mediante variables o procesos probabilísticos. En lugar de determinar exclusivamente una solución mediante expresiones analíticas, estos métodos generan muestras aleatorias y utilizan sus resultados para estimar magnitudes de interés.
+
+En el estudio del transporte de radiación, el método permite representar las posibles historias de las partículas a medida que atraviesan un medio material. Cada historia puede incluir el desplazamiento de una partícula, la selección de una interacción a partir de una distribución de probabilidad y los cambios en su energía o dirección. La repetición de este procedimiento permite obtener estimaciones estadísticas del comportamiento colectivo de las partículas \parencite{rogers2006}.
+
+La confiabilidad de una simulación Monte Carlo depende de que las distribuciones de probabilidad utilizadas representen adecuadamente los procesos físicos considerados. Asimismo, es necesario controlar la incertidumbre estadística y verificar que los algoritmos implementados sean consistentes con el modelo físico establecido.
+
+\subsection{Historias de partículas}
+
+En una simulación de transporte de radiación, una historia corresponde a la evolución simulada de una partícula inicial y, cuando el modelo contempla partículas secundarias, de los procesos asociados a su producción y transporte. La historia comienza con unas condiciones iniciales determinadas, que pueden incluir la posición, la dirección y la energía de la partícula.
+
+Durante su recorrido, la partícula puede atravesar una región del medio, interactuar con sus componentes y experimentar cambios en su estado físico. Los sucesos que se representan dependen de los procesos de interacción incluidos en el modelo. Por esta razón, una historia simulada no constituye necesariamente una trayectoria continua y rectilínea, sino una secuencia de sucesos seleccionados de acuerdo con las reglas probabilísticas y físicas implementadas.
+
+Una simulación completa comprende un conjunto de historias independientes bajo las mismas condiciones iniciales o bajo una distribución de condiciones definida. El análisis conjunto de estas historias permite estimar magnitudes físicas, estudiar distribuciones espaciales y evaluar la variabilidad estadística de los resultados.
+
+\subsection{Estimación estadística}
+
+El resultado de una simulación Monte Carlo se obtiene a partir de la combinación de las contribuciones de las historias simuladas. Si se desea estimar una magnitud física a partir de una variable aleatoria \(X\), una estimación de su valor esperado puede expresarse como
+
+\begin{equation}
+\widehat{\mu}_N = \frac{1}{N}\sum_{i=1}^{N} X_i,
+\end{equation}
+
+donde \(N\) representa el número de historias simuladas y \(X_i\) es la contribución de la historia \(i\) a la magnitud estudiada.
+
+Cuando las contribuciones son independientes y tienen una varianza finita, la incertidumbre estadística de la media estimada puede calcularse mediante el error estándar:
+
+\begin{equation}
+s_{\widehat{\mu}_N} = \frac{s_X}{\sqrt{N}},
+\end{equation}
+
+donde \(s_X\) es la desviación estándar muestral de las contribuciones individuales.
+
+Esta relación indica que, bajo las condiciones mencionadas, el aumento del número de historias reduce la incertidumbre estadística aproximadamente en proporción a \(1/\sqrt{N}\). Por ejemplo, reducir la incertidumbre estadística a la mitad requiere aproximadamente cuatro veces más historias, si se mantienen las demás condiciones.
+
+No obstante, una incertidumbre estadística pequeña no garantiza que el resultado sea físicamente correcto. La estimación también puede verse afectada por errores de implementación, datos físicos inadecuados o aproximaciones del modelo. Por ello, el análisis estadístico debe complementarse con procedimientos de verificación y validación.
+
+
+\subsection{Interacción de la radiación con la materia}
+
+La radiación ionizante puede transferir energía a un medio material mediante diferentes procesos físicos, cuya probabilidad depende del tipo de partícula incidente, su energía y las propiedades del material. La descripción de estos procesos constituye uno de los elementos fundamentales de una simulación Monte Carlo del transporte de radiación.
+
+En el caso de los fotones, las interacciones relevantes incluyen el efecto fotoeléctrico, la dispersión Compton y la dispersión coherente. A energías suficientemente altas también puede producirse la creación de pares electrón-positrón, cuyo umbral energético es de aproximadamente \(\SI{1.022}{\mega\electronvolt}\). La importancia relativa de cada proceso depende de la energía del fotón y de la composición del medio.
+
+El efecto fotoeléctrico consiste en la absorción de un fotón por un átomo, con la emisión de un electrón. En la dispersión Compton, el fotón transfiere parte de su energía a un electrón y continúa su trayectoria con menor energía y una dirección modificada. En la dispersión coherente, el fotón cambia de dirección sin experimentar una transferencia significativa de energía al medio. Estos procesos deben distinguirse al construir el modelo físico de una simulación de fotones \parencite{berger2010,hubbell1995}.
+
+Las partículas cargadas, como los electrones, interactúan con la materia principalmente mediante fuerzas electromagnéticas. Pueden transferir energía a los electrones atómicos, producir excitaciones e ionizaciones y experimentar pérdidas radiativas, especialmente cuando su energía es elevada. En consecuencia, el transporte de electrones secundarios puede ser necesario para representar adecuadamente la distribución espacial de la energía depositada por la radiación.
+
+La selección de los procesos que se incorporarán al modelo computacional deberá responder al tipo de radiación, al intervalo energético y al material estudiado. Por tanto, la implementación de cada mecanismo requerirá establecer sus correspondientes probabilidades, condiciones de aplicación y reglas de conservación de energía y momento, según corresponda.
+
+\subsection{Probabilidad de interacción y recorrido libre medio}
+
+Para describir el transporte de fotones en un medio homogéneo, se utiliza el coeficiente de atenuación lineal \(\mu\), que caracteriza la probabilidad de que un fotón experimente una interacción por unidad de longitud recorrida. Este coeficiente depende de la energía del fotón y de las propiedades del material, y se expresa en unidades de longitud inversa.
+
+En condiciones de haz estrecho, medio homogéneo y geometría adecuada, la intensidad de los fotones no interactuados puede describirse mediante la ley de atenuación exponencial:
+
+\begin{equation}
+I(x)=I_0 e^{-\mu x},
+\end{equation}
+
+donde \(I_0\) es la intensidad inicial e \(I(x)\) es la intensidad de los fotones que no han experimentado interacciones después de recorrer una distancia \(x\).
+
+A partir de este modelo, el recorrido libre medio \(\lambda\), entendido como la distancia media hasta la primera interacción en un medio homogéneo bajo estas condiciones, se expresa como
+
+\begin{equation}
+\lambda = \frac{1}{\mu}.
+\end{equation}
+
+En una simulación Monte Carlo, la distancia recorrida hasta la siguiente interacción puede muestrearse a partir de la distribución exponencial:
+
+\begin{equation}
+s=-\frac{\ln(\xi)}{\mu},
+\end{equation}
+
+donde \(\xi\) es una variable aleatoria uniformemente distribuida en el intervalo abierto \((0,1)\), y \(s\) representa la distancia muestreada hasta la interacción.
+
+Esta expresión constituye una base matemática para simular el desplazamiento de fotones en un medio homogéneo. En materiales heterogéneos, o cuando las propiedades del medio cambian a lo largo del recorrido, el cálculo debe considerar las distintas regiones atravesadas y sus respectivos coeficientes de interacción.
+
+
+\subsection{Representación geométrica del medio material}
+
+La geometría constituye un componente esencial de una simulación de transporte de radiación, ya que determina las regiones espaciales en las que se desplazan las partículas y las propiedades materiales que deben utilizarse para calcular sus interacciones. Una representación geométrica adecuada permite establecer la posición de cada partícula, identificar los límites del medio y determinar cuándo una trayectoria atraviesa una frontera entre regiones con propiedades diferentes.
+
+En un modelo computacional, el medio puede representarse mediante una geometría homogénea, en la que todas las posiciones pertenecen a un mismo material, o mediante una geometría heterogénea, compuesta por regiones con propiedades físicas distintas. La elección depende del objetivo de la simulación y del nivel de detalle requerido para describir el problema.
+
+Una primera geometría homogénea permite estudiar el transporte de partículas en condiciones controladas y comprobar el funcionamiento de los algoritmos sin introducir simultáneamente las dificultades asociadas a múltiples materiales. Posteriormente, una geometría heterogénea permite investigar cómo cambian las probabilidades de interacción y el transporte de radiación cuando las partículas atraviesan regiones diferentes.
+
+Para representar el estado de una partícula, el modelo puede utilizar su posición espacial,
+
+\begin{equation}
+\mathbf{r}=(x,y,z),
+\end{equation}
+
+su dirección de movimiento y su energía. A partir de estas variables, el algoritmo determina la distancia que puede recorrer la partícula, comprueba si alcanza una frontera geométrica y selecciona las propiedades físicas correspondientes a la región en la que se encuentra.
+
+La descripción geométrica debe ser coherente con el transporte físico. Cuando una partícula alcanza una frontera entre materiales, el algoritmo debe identificar la región siguiente y actualizar los parámetros necesarios para continuar la simulación. Además, debe contemplar las condiciones de salida del dominio y los criterios que determinan la finalización de una historia.
+
+En el desarrollo de este proyecto, la geometría se incorporará progresivamente. Se priorizará inicialmente una configuración sencilla que facilite la verificación de los algoritmos y, una vez comprobado su funcionamiento, se evaluará la extensión a medios heterogéneos de interés para la Física Médica.
+
+
+\subsection{Verificación y validación del modelo}
+
+El desarrollo de un modelo computacional para el transporte de radiación requiere procedimientos sistemáticos que permitan evaluar tanto la implementación del código como la correspondencia entre sus predicciones y el comportamiento físico estudiado. Para ello, es necesario distinguir entre la verificación del modelo y su validación.
+
+La verificación consiste en comprobar que los algoritmos implementados funcionan de acuerdo con las ecuaciones, los métodos numéricos y las especificaciones establecidos durante el diseño. En el contexto de este proyecto, puede incluir pruebas de las distribuciones aleatorias utilizadas, comprobaciones de los límites geométricos, evaluación de las condiciones de terminación de las historias y revisión de las reglas de conservación aplicables a las interacciones simuladas.
+
+La validación busca determinar en qué medida los resultados del modelo representan adecuadamente el fenómeno físico de interés. Puede realizarse mediante comparaciones con soluciones analíticas, datos experimentales o resultados publicados por códigos de transporte de radiación previamente evaluados. La elección de la referencia debe ser coherente con las partículas, energías, materiales y procesos físicos incluidos en la simulación.
+
+Estos procedimientos se desarrollarán progresivamente. En una primera etapa se priorizarán pruebas controladas que permitan aislar y evaluar los componentes individuales del programa. Posteriormente, se realizarán comparaciones cuantitativas con referencias apropiadas para las magnitudes físicas que el modelo sea capaz de estimar.
+
+\subsection{Incertidumbre estadística}
+
+Debido al carácter aleatorio del método Monte Carlo, los resultados estimados mediante simulación presentan una incertidumbre estadística asociada con el número finito de historias consideradas. Esta incertidumbre debe cuantificarse para interpretar correctamente las estimaciones y evaluar la eficiencia computacional del modelo.
+
+Cuando se estiman magnitudes mediante el promedio de contribuciones independientes con varianza finita, el error estándar de la media disminuye, en condiciones apropiadas, de acuerdo con la relación
+
+\begin{equation}
+\sigma_{\overline{X}} \propto \frac{1}{\sqrt{N}},
+\end{equation}
+
+donde \(N\) representa el número de historias simuladas. Esta relación expresa que el aumento del número de historias generalmente reduce la incertidumbre estadística, aunque con rendimientos decrecientes: para reducirla a la mitad se requiere aproximadamente cuadruplicar el número de historias, manteniendo las demás condiciones.
+
+En este proyecto se propone estudiar la variación de las estimaciones obtenidas para diferentes tamaños de muestra. El análisis permitirá caracterizar la convergencia estadística de los resultados y explorar la relación entre el esfuerzo computacional y la precisión alcanzada.
+
+La incertidumbre estadística se analizará de manera independiente de otras fuentes de error, como las asociadas con la implementación del código, los datos físicos empleados y las aproximaciones del modelo. Esta distinción es necesaria, ya que aumentar el número de historias no elimina los errores sistemáticos ni garantiza la validez física de la simulación.
+
+
+\section{Metodología}
+
+El proyecto se desarrollará mediante una metodología computacional basada en la implementación progresiva de un modelo Monte Carlo para el transporte de radiación ionizante en un medio material. El procedimiento combinará el estudio de los fundamentos físicos, el desarrollo de algoritmos, la realización de pruebas computacionales y la comparación de los resultados con referencias apropiadas. Cada etapa deberá producir resultados verificables antes de avanzar hacia modelos de mayor complejidad.
+
+\subsection{Revisión bibliográfica}
+
+Se realizará una revisión de literatura científica y documentación técnica relacionada con el método Monte Carlo, el transporte de radiación, los procesos de interacción con la materia y las aplicaciones de simulación en Física Médica. Se priorizarán artículos publicados en revistas científicas, documentación de códigos de transporte reconocidos y bases de datos físicas de referencia.
+
+La revisión permitirá identificar los modelos físicos utilizados en investigaciones previas, establecer criterios para seleccionar las interacciones que se implementarán y definir procedimientos de comparación adecuados para evaluar los resultados del programa.
+
+\subsection{Diseño e implementación computacional}
+
+Se desarrollará una implementación propia en Python, organizada en componentes que permitan separar las funciones relacionadas con la geometría, las propiedades de los materiales, el transporte de partículas, los procesos físicos y la ejecución de las simulaciones. Esta organización facilitará la evaluación independiente de los componentes y la incorporación progresiva de nuevas capacidades.
+
+La implementación inicial se limitará a una configuración física controlada. El tipo de partícula, los procesos de interacción, las condiciones iniciales y las magnitudes que se estimarán se establecerán a partir de la revisión bibliográfica y de los requisitos de validación. La complejidad del modelo se incrementará únicamente cuando los componentes previos hayan sido comprobados.
+
+\subsection{Representación geométrica y material}
+
+Se definirá una geometría inicial que permita identificar la posición de las partículas, las regiones del medio y las condiciones de frontera. Asimismo, se establecerán las propiedades materiales necesarias para calcular las probabilidades de interacción contempladas en el modelo.
+
+Una vez verificado el funcionamiento de la geometría inicial, se evaluará la incorporación de regiones con propiedades diferentes. Esta extensión permitirá estudiar el comportamiento del transporte en medios heterogéneos y determinar los requisitos adicionales que implica su representación.
+
+\subsection{Ejecución de las simulaciones}
+
+Las simulaciones se realizarán mediante la generación y el seguimiento de un conjunto de historias de partículas. Para cada historia se registrarán las variables necesarias para analizar el transporte y estimar las magnitudes físicas contempladas en el modelo.
+
+Se ejecutarán simulaciones con diferentes números de historias, manteniendo controladas las demás condiciones, con el propósito de estudiar la variación estadística de los resultados. Cuando sea pertinente, se registrarán también el tiempo de ejecución y los recursos computacionales utilizados.
+
+\subsection{Verificación, validación y análisis}
+
+El funcionamiento del programa se comprobará mediante pruebas unitarias y pruebas de integración. Los resultados se contrastarán con soluciones analíticas, datos físicos de referencia o resultados de códigos de transporte establecidos, siempre que las condiciones físicas y geométricas sean comparables.
+
+El análisis incluirá la evaluación de la incertidumbre estadística, la consistencia de las magnitudes estimadas y las limitaciones derivadas de los modelos físicos implementados. Las conclusiones se restringirán a las condiciones que hayan sido efectivamente verificadas y evaluadas.
+
+\subsection{Proyección hacia aplicaciones en Física Médica}
+
+Una vez establecidas las capacidades y limitaciones del modelo, se evaluará su posible extensión a geometrías que representen tejidos biológicos y a problemas de interés dosimétrico. La selección de una aplicación concreta se fundamentará en los resultados de la revisión bibliográfica, los procesos físicos disponibles en el simulador y la posibilidad de contrastar las predicciones con referencias adecuadas.
+
+
+\section{Alcance y limitaciones}
+
+\subsection{Alcance del proyecto}
+
+El proyecto comprende el desarrollo progresivo de un modelo computacional propio basado en el método Monte Carlo para estudiar el transporte de radiación ionizante en un medio material. El trabajo incluirá la formulación de los fundamentos físicos, la implementación de los algoritmos seleccionados, la representación de la geometría y las propiedades materiales, y el análisis estadístico de los resultados obtenidos.
+
+Asimismo, se contempla la verificación de los componentes computacionales y la evaluación de las predicciones mediante comparaciones con referencias apropiadas para las condiciones estudiadas. Se buscará caracterizar la influencia del número de historias simuladas sobre la incertidumbre estadística y establecer las limitaciones asociadas con las aproximaciones físicas adoptadas.
+
+Como proyección, se evaluará la posibilidad de extender el modelo a medios heterogéneos que representen tejidos biológicos y a problemas de interés en Física Médica. La elección de una aplicación específica dependerá de las capacidades alcanzadas, de los procesos físicos implementados y de la disponibilidad de referencias para validar los resultados.
+
+\subsection{Limitaciones del proyecto}
+
+La precisión y el alcance de las simulaciones estarán condicionados por los modelos físicos implementados, la calidad de los datos utilizados, la complejidad de la geometría y los recursos computacionales disponibles. Por consiguiente, los resultados obtenidos solo podrán considerarse aplicables a las condiciones que hayan sido estudiadas y evaluadas.
+
+El desarrollo de un modelo propio no implica reproducir de inmediato todas las capacidades de los códigos especializados de transporte de radiación. La incorporación de nuevos procesos físicos y el aumento de la complejidad geométrica requerirán pruebas adicionales y procedimientos específicos de verificación y validación.
+
+De igual manera, una reducción de la incertidumbre estadística no garantiza por sí sola la exactitud física de las predicciones. Será necesario considerar separadamente las limitaciones estadísticas, las aproximaciones del modelo y los posibles errores de implementación.
+
+Finalmente, el modelo no se considerará una herramienta de planificación clínica ni se utilizará para formular recomendaciones de tratamiento. Cualquier aplicación médica futura tendrá inicialmente un carácter de investigación computacional y requerirá validación específica antes de poder sustentar conclusiones clínicas.
+
+\printbibliography
+
+\end{document}
