@@ -59,14 +59,19 @@ El promedio sobre N historias estima la magnitud buscada, y su error estándar d
 
 ## Referencias
 
-Verificadas en línea en esta sesión (2026-11-04):
-- Berger, M. J. et al. *XCOM: Photon Cross Sections Database*, NIST Standard Reference Database 8. https://doi.org/10.18434/T48G6X
-- Hubbell, J. H. y Seltzer, S. M. (1995). *Tables of X-Ray Mass Attenuation Coefficients and Mass Energy-Absorption Coefficients*, NISTIR 5632. https://physics.nist.gov/PhysRefData/XrayMassCoef/
-- NIST ESTAR, *Stopping Power and Range Tables for Electrons*. https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html
+Todas se verificaron en línea el 2026-11-18: los artículos y libros en Crossref (registro oficial de DOI), y las bases de datos en las páginas del NIST.
 
-Bibliografía estándar (no se abrió en línea en esta sesión; conviene comprobar los datos antes de citarla en el informe):
-- Klein, O. y Nishina, Y. (1929). Über die Streuung von Strahlung durch freie Elektronen nach der neuen relativistischen Quantendynamik von Dirac. *Zeitschrift für Physik*, 52, 853–868.
-- Attix, F. H. (1986). *Introduction to Radiological Physics and Radiation Dosimetry*. Wiley.
-- Hubbell, J. H. et al. (1975). Atomic form factors, incoherent scattering functions, and photon scattering cross sections. *J. Phys. Chem. Ref. Data*, 4, 471.
-- ICRU Report 44 (1989). *Tissue Substitutes in Radiation Dosimetry and Measurement*.
-- Rogers, D. W. O. (2006). Fifty years of Monte Carlo simulations for medical physics. *Phys. Med. Biol.*, 51, R287–R301 (ya en `informe/Bibliography.bib`).
+**Datos usados por el programa**
+- Berger, M. J., Hubbell, J. H., Seltzer, S. M., Chang, J., Coursey, J. S., Sukumar, R., Zucker, D. S. y Olsen, K. *XCOM: Photon Cross Sections Database*, NIST Standard Reference Database 8 (última actualización de datos: noviembre de 2010). https://doi.org/10.18434/T48G6X. El registro DataCite de este DOI figura con fecha de 1987, la del informe original NBSIR 87-3597.
+- Hubbell, J. H. y Seltzer, S. M. (1995). *Tables of X-Ray Mass Attenuation Coefficients and Mass Energy-Absorption Coefficients 1 keV to 20 MeV for Elements Z = 1 to 92 and 48 Additional Substances of Dosimetric Interest*. NISTIR 5632. https://doi.org/10.6028/NIST.IR.5632. Origen de las densidades, composiciones y μ_en/ρ del agua.
+- NIST ESTAR, *Stopping Power and Range Tables for Electrons*. https://physics.nist.gov/PhysRefData/Star/Text/ESTAR.html. Usado solo para estimar el alcance de los electrones.
+- Tiesinga, E., Mohr, P. J., Newell, D. B. y Taylor, B. N. (2021). CODATA recommended values of the fundamental physical constants: 2018. *Reviews of Modern Physics*, 93, 025010. https://doi.org/10.1103/RevModPhys.93.025010. Origen de m_ec² = 510.99895 keV y de e = 1.602176634 × 10⁻¹⁹ C (exacto).
+
+**Física y método**
+- Klein, O. y Nishina, Y. (1929). Über die Streuung von Strahlung durch freie Elektronen nach der neuen relativistischen Quantendynamik von Dirac. *Zeitschrift für Physik*, 52, 853–868. https://doi.org/10.1007/BF01366453
+- Attix, F. H. (1986). *Introduction to Radiological Physics and Radiation Dosimetry*. Wiley. https://doi.org/10.1002/9783527617135
+- Hubbell, J. H., Veigele, W. J., Briggs, E. A., Brown, R. T., et al. (1975). Atomic form factors, incoherent scattering functions, and photon scattering cross sections. *Journal of Physical and Chemical Reference Data*, 4, 471–538. https://doi.org/10.1063/1.555523. Fuente posible para Rayleigh y S(x, Z); **aún no usada**. La consulta a Crossref solo mostró los cuatro primeros autores; la lista completa debe tomarse del artículo antes de citarlo en el informe.
+- Rogers, D. W. O. (2006). Fifty years of Monte Carlo simulations for medical physics. *Physics in Medicine and Biology*, 51, R287–R301. https://doi.org/10.1088/0031-9155/51/13/R17 (ya en `informe/Bibliography.bib`).
+
+**Tejidos de referencia**
+- ICRU (1989). *Tissue Substitutes in Radiation Dosimetry and Measurement*. ICRU Report 44. International Commission on Radiation Units and Measurements. El título y el año se confirmaron por su reseña en *Radiation Research*, 119(3), 582 (1989); no se encontró un DOI del propio informe. Las composiciones se tomaron de la tabla 2 de NISTIR 5632, que reproduce las de ICRU 44.

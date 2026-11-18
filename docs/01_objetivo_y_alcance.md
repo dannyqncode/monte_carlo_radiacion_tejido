@@ -16,6 +16,16 @@ Desarrollar un motor Monte Carlo propio, en Python, para el transporte de fotone
 4. Calcular la energía depositada por vóxel, D(z), D(x, y) y su incertidumbre por historia.
 5. Validar: interpolación frente a XCOM, Beer-Lambert para primarios, Klein-Nishina, balance de energía, convergencia 1/√N y energía transferida frente a μ_en/ρ de NIST.
 
+## Estado de los objetivos (2026-11-18)
+
+| Objetivo | Estado | Evidencia |
+|---|---|---|
+| 1. Materiales con datos NIST | Cumplido | 4 materiales de 1 a 300 keV; interpolación ≤ 0.45 % frente a XCOM y ≤ 0.31 % frente a NISTIR 5632 (`08`, secciones 8.1 y 8.7.1) |
+| 2. Interacciones y Klein-Nishina | Cumplido, con aproximaciones | Klein-Nishina validado con χ² (8.4); Rayleigh aproximado (`05`) |
+| 3. Transporte por capas | Cumplido | Beer-Lambert en agua y en capas (8.3); τ conservada en interfaces (`06`) |
+| 4. Energía depositada, D(z), D(x, y) e incertidumbre | Cumplido, con deposición local | 12 simulaciones en 4 materiales (`09`); error estándar comprobado con réplicas (8.7.2) |
+| 5. Validación | Cumplida salvo la comparación externa | XCOM, Beer-Lambert, Klein-Nishina, balance, 1/√N, μ_en/ρ del NIST (`08`); sin comparación con otro código (8.8) |
+
 ## Alcance
 
 | Aspecto | Alcance actual |

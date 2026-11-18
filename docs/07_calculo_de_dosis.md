@@ -31,6 +31,12 @@ Se cumple incidente = depositada + escapada + no_contabilizada (se comprueba en 
 
 Todas las dosis se expresan en **Gy por fotón incidente**. Para una fluencia o un número de fotones dado, basta multiplicar.
 
+**Ejemplo con un resultado real** (agua, 60 keV, 10⁶ fotones, `09_resultados.md`): la energía depositada media es 19.231 keV por fotón, y el bloque tiene 10 × 10 × 10 cm³ × 1.000 g/cm³ = 1000 g = 1 kg. Entonces:
+
+$$D = \frac{19.231\ \text{keV} \times 1.602176634\times10^{-16}\ \text{J/keV}}{1\ \text{kg}} = 3.081\times10^{-15}\ \text{Gy por fotón}$$
+
+que coincide con la dosis media que reporta el programa (3.08 × 10⁻¹⁵ Gy). Para 10¹² fotones, la dosis media del bloque sería ≈ 3.1 × 10⁻³ Gy (3.1 mGy).
+
 ## Magnitudes calculadas
 
 | Magnitud | Definición | Archivo |

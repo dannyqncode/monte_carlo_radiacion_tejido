@@ -48,6 +48,8 @@ mientras el fotón esté activo:
 
 Ningún fotón se descarta en silencio: cada historia termina con una de estas razones y se cuenta.
 
+**Detalle del corte.** El corte se comprueba solo **después** de una dispersión Compton. Si la energía inicial ya fuera menor que el corte (por ejemplo, E₀ = 2 keV con `--corte 5`), el fotón se transportaría normalmente. Con los valores por defecto (corte de 1 keV, igual al mínimo de los datos) esto no puede ocurrir, porque `Foton` no admite energías menores de 1 keV. En todas las simulaciones de `09_resultados.md` ningún fotón terminó por corte, por límite de eventos ni por error numérico.
+
 ## Balance de energía
 
 Para cada historia: E₀ = depositada + escapada + no_contabilizada. En la suma de todas las historias el error relativo es ≤ 10⁻¹⁵, es decir, redondeo de punto flotante (`balance_energia.csv`).

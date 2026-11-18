@@ -29,7 +29,8 @@ XCOM da μ_coherente, pero la distribución angular necesita el factor de forma 
 
 - `thomson`: se usa (1 + cos²θ), la distribución sin factor de forma. **Sobreestima** los ángulos grandes, porque la dispersión real está más concentrada hacia delante. Es la opción por defecto, para que la atenuación total coincida con XCOM.
 - `omitir`: el proceso se excluye de μ_total, y el fotón sigue como si se dispersara a θ = 0. **Subestima** los ángulos.
-- La distribución real está entre ambas. `factor_forma` está reservado en la interfaz (`validar_modelo_rayleigh`) y lanza `NotImplementedError`.
+- Cabe esperar que la distribución real quede entre ambas: el factor de forma concentra la dispersión hacia delante, pero no la reduce a θ = 0. Es un argumento cualitativo, **no comprobado** con datos de F(x, Z); por eso las dos opciones se presentan como un rango de sensibilidad y no como cotas demostradas.
+- `factor_forma` está reservado en la interfaz (`validar_modelo_rayleigh`) y lanza `NotImplementedError`.
 - No se usa una distribución isotrópica.
 
 Sensibilidad medida (agua, 10 cm, N = 20 000, `sensibilidad_rayleigh.csv`):
