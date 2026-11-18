@@ -1,0 +1,299 @@
+% Póster del Proyecto 16: Monte Carlo de radiación en tejido
+% Compilar con pdfLaTeX (por ejemplo, en Overleaf).
+% Las figuras de figuras/ se regeneran con:  python poster/generar_figuras.py
+% Todos los datos provienen de resultados/ (simulaciones reales, 60 keV, 10^6 fotones por tejido).
+\documentclass[20pt, a0paper, portrait, margin=0mm, innermargin=12mm,
+               colspace=12mm, blockverticalspace=10mm,
+               titletotopverticalspace=0mm, titletoblockverticalspace=8mm]{tikzposter}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish, es-noshorthands]{babel}  % sin atajos: evitan conflictos con TikZ
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{qrcode}
+
+% ---------------------------------------------------------------- colores (logo Udenar)
+\definecolor{udenarverde}{HTML}{1E5B38}
+\definecolor{udenarverdeclaro}{HTML}{3F8A4F}
+\definecolor{udenardorado}{HTML}{E2A229}
+\definecolor{fondo}{HTML}{EEF3EE}
+\definecolor{capaadiposo}{HTML}{FDEBD0}
+\definecolor{capamusculo}{HTML}{F5B7B1}
+\definecolor{capahueso}{HTML}{E5E7E9}
+\definecolor{compton}{HTML}{1F77B4}
+\definecolor{rayleigh}{HTML}{2CA02C}
+\definecolor{fotoelectrico}{HTML}{D62728}
+
+\definecolorstyle{Udenar}{
+  \colorlet{colorOne}{udenarverde}
+  \colorlet{colorTwo}{udenarverdeclaro}
+  \colorlet{colorThree}{udenardorado}
+}{
+  \colorlet{backgroundcolor}{fondo}
+  \colorlet{framecolor}{udenarverde}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{udenarverde}
+  \colorlet{blocktitlebgcolor}{udenarverde}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{black}
+  \colorlet{innerblocktitlebgcolor}{udenardorado}
+  \colorlet{innerblocktitlefgcolor}{udenarverde}
+  \colorlet{innerblockbodybgcolor}{white}
+  \colorlet{innerblockbodyfgcolor}{black}
+  \colorlet{notefgcolor}{black}
+  \colorlet{notebgcolor}{udenardorado!20}
+  \colorlet{notefrcolor}{udenardorado}
+}
+\tikzposterlatexaffectionproofoff  % quita la marca "LaTeX TikZposter" de la esquina
+\usetheme{Default}
+\usecolorstyle{Udenar}
+\usebackgroundstyle{Default}
+\usetitlestyle{Wave}
+\useblockstyle{Default}
+
+% ---------------------------------------------------------------- encabezado
+\title{Monte Carlo}
+\author{M. F. Mera \quad y \quad D. A. Quenguán}
+\institute{Departamento de Física, Facultad de Ciencias Exactas y Naturales, Universidad de Nariño
+           \quad$\bullet$\quad Física Computacional, Proyecto 16}
+
+\makeatletter
+\settitle{%
+  \begin{minipage}[c]{0.24\linewidth}\centering
+    \includegraphics[width=0.66\linewidth]{figuras/logo_blanco.png}
+  \end{minipage}%
+  {\color{udenardorado}\vrule width 3pt height 7.5cm}\hfill
+  \begin{minipage}[c]{0.73\linewidth}\centering
+    {\color{white}\bfseries\fontsize{120}{130}\selectfont MONTE CARLO\par}
+    \vspace{0.4em}
+    {\color{white}\bfseries\fontsize{46}{56}\selectfont para el transporte de fotones y la deposición de energía\\ en tejido biológico\par}
+  \end{minipage}\par
+  \vspace{1.2em}
+  \centering
+  {\color{udenardorado}\rule[0.4ex]{0.12\linewidth}{3pt}}\quad
+  {\color{white}\bfseries\fontsize{40}{48}\selectfont \@author}\quad
+  {\color{udenardorado}\rule[0.4ex]{0.12\linewidth}{3pt}}\par
+  \vspace{0.4em}
+  {\color{white}\itshape\large \@institute\par}
+}
+\makeatother
+
+% ---------------------------------------------------------------- utilidades
+\newcommand{\figura}[2]{\begin{center}\includegraphics[width=#1\linewidth]{figuras/#2}\end{center}}
+\newlength{\anchosubtitulo}
+\newcommand{\subtitulo}[1]{\par\noindent\setlength{\anchosubtitulo}{\linewidth}\addtolength{\anchosubtitulo}{-16pt}%
+  \tikz{\node[fill=udenardorado, rounded corners=8pt, text width=\anchosubtitulo, inner sep=8pt,
+  font=\bfseries\large, text=udenarverde]{#1};}\par\vspace{0.3em}}
+\DeclareRobustCommand{\paso}[1]{\tikz[baseline=(n.base)]{\node[circle, fill=udenardorado, text=white,
+  inner sep=3pt, minimum size=1.5em, font=\bfseries](n){#1};}}
+\newcommand{\ecuacion}[1]{\begin{center}\colorbox{udenardorado!18}{\ensuremath{\displaystyle #1}}\end{center}}
+\newcommand{\nota}[1]{\par\noindent\colorbox{udenardorado!18}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par}
+\newcommand{\cuadrito}{\textcolor{udenarverde}{\rule{0.55em}{0.55em}}}
+\setlist[itemize]{label=\cuadrito, leftmargin=1.4em, itemsep=0.25em}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+
+% =============================================================== COLUMNA 1
+\column{0.32}
+
+\block[titleleft]{\faBookOpen\quad Introducción}{
+Cuando un haz de rayos X entra en un tejido, cada fotón viaja en línea recta hasta interactuar en un punto aleatorio: puede ser \textbf{absorbido} (efecto fotoeléctrico), \textbf{dispersado} perdiendo energía (Compton) o \textbf{desviado} sin perderla (Rayleigh). Con un haz finito y dispersiones múltiples, el reparto de la energía no tiene solución analítica.
+
+\vspace{0.5em}
+El \textbf{método Monte Carlo} lo resuelve simulando fotones uno a uno con números aleatorios y promediando. Construimos un simulador propio en Python, desde cero, y lo validamos frente a soluciones analíticas y datos del \textbf{NIST}.
+}
+
+\block[titleleft]{\faBullseye\quad Objetivo}{
+Simular el transporte de fotones de \textbf{1--300 keV} en tejidos biológicos y calcular la energía depositada y la dosis absorbida, con su incertidumbre estadística, verificando cada componente del modelo.
+}
+
+\block[titleleft]{\faCog\quad Metodología}{
+{\bfseries Una historia de fotón:}\par\vspace{0.3em}
+\begin{enumerate}[label=\paso{\arabic*}, leftmargin=2.3em, itemsep=0.45em]
+  \item El fotón nace en un haz circular ($R = 1$ cm) en $z = 0$, hacia $+z$.
+  \item Distancia hasta la siguiente interacción:
+    \ecuacion{s = -\frac{\ln(1-\xi)}{\mu}, \qquad \xi \sim U[0,1)}
+  \item Si sale del bloque antes, \textbf{escapa}.
+  \item Se elige la interacción con probabilidad
+    \ecuacion{P_i = \frac{\mu_i}{\mu_{\text{total}}}}
+  \item Compton: ángulo según Klein--Nishina y energía
+    \ecuacion{E' = \frac{E}{1 + \frac{E}{m_e c^2}(1-\cos\theta)}}
+  \item La energía cedida al electrón se deposita en el vóxel.
+  \item Se repite hasta que el fotón se absorbe o escapa.
+\end{enumerate}
+}
+
+\block[titleleft]{\faLayerGroup\quad Datos físicos y geometría}{
+\begin{minipage}[c]{0.60\linewidth}
+\begin{itemize}
+  \item Coeficientes de interacción: \textbf{NIST XCOM} (1--300 keV).
+  \item Densidad y composición: tejidos \textbf{ICRU-44} (NISTIR 5632).
+  \item Bloque de $10\times10\times10$ cm; vóxeles de $0.5\times0.5\times0.2$ cm.
+  \item Simulaciones a \textbf{60 keV}, $10^6$ historias por tejido.
+  \item También admite phantoms de varias capas.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[scale=0.62]
+  % phantom de capas ilustrativo (adiposo 1, músculo 3, hueso 1, músculo 5 cm)
+  \foreach \y/\h/\c in {0/1/capaadiposo, 1/3/capamusculo, 4/1/capahueso, 5/5/capamusculo} {
+    \fill[\c] (0,{-\y}) rectangle (6,{-\y-\h});
+    \fill[\c!80!black!20] (6,{-\y}) -- (7.5,{-\y+1.2}) -- (7.5,{-\y-\h+1.2}) -- (6,{-\y-\h}) -- cycle;
+  }
+  \fill[capaadiposo!90!black] (0,0) -- (1.5,1.2) -- (7.5,1.2) -- (6,0) -- cycle;
+  \draw[black!50] (0,0) rectangle (6,-10) (0,0) -- (1.5,1.2) -- (7.5,1.2) -- (6,0) (7.5,1.2) -- (7.5,-8.8) -- (6,-10);
+  \foreach \x in {2.2,3.4,4.6} \draw[-latex, ultra thick, udenardorado] (\x,4.2) -- (\x,0.6);
+  % ejes: z es la profundidad y crece hacia abajo, como en el simulador
+  \draw[-latex, thick] (-1.8,0) -- (-1.8,-2.4) node[below] {$z$};
+  \draw[-latex, thick] (-1.8,0) -- (-0.4,0) node[above] {$x$};
+\end{tikzpicture}
+\end{minipage}
+}
+
+% =============================================================== COLUMNA 2
+\column{0.34}
+
+\block[titleleft]{\faDesktop\quad Simulación y ecuaciones}{
+\subtitulo{Esquema del transporte}
+\begin{center}
+\begin{tikzpicture}[scale=1.42]
+  % bloque en perspectiva
+  \fill[blue!5] (0,0) rectangle (7,7);
+  \fill[blue!10] (0,7) -- (2,8.6) -- (9,8.6) -- (7,7) -- cycle;
+  \fill[blue!8] (7,0) -- (9,1.6) -- (9,8.6) -- (7,7) -- cycle;
+  \draw[black!40, dashed] (0,0) -- (2,1.6) -- (9,1.6) (2,1.6) -- (2,8.6);
+  \draw[black!55] (0,0) rectangle (7,7) (0,7) -- (2,8.6) -- (9,8.6) -- (7,7) (9,8.6) -- (9,1.6) -- (7,0);
+  % haz
+  \node[align=center] at (4.5,11.6) {Haz de fotones\\(1--300 keV)};
+  \foreach \x in {2.9,4.0,5.1,6.2} \draw[-latex, ultra thick, udenardorado] (\x,10.6) -- (\x,8.0);
+  % trayectorias ilustrativas: líneas grises; puntos según el tipo de interacción
+  \draw[black!60, thick] (2.9,7.9) -- (3.1,5.4) -- (1.6,4.0) -- (2.4,1.6);
+  \draw[black!60, thick] (4.0,7.9) -- (4.1,4.6) -- (6.2,5.3) -- (6.0,2.6) -- (7.0,1.9);
+  \draw[black!60, thick] (5.1,7.9) -- (5.2,3.1) -- (4.0,1.2);
+  \draw[black!60, thick] (6.2,7.9) -- (6.2,0.0);
+  \foreach \p in {(3.1,5.4),(1.6,4.0),(4.1,4.6),(5.2,3.1)} \fill[compton] \p circle (0.17);
+  \foreach \p in {(6.2,5.3)} \fill[rayleigh] \p circle (0.17);
+  \foreach \p in {(2.4,1.6),(4.0,1.2),(6.0,2.6)} \fill[fotoelectrico] \p circle (0.17);
+  % leyenda
+  \begin{scope}[shift={(10.0,6.2)}]
+    \draw[black!30, rounded corners] (-0.3,-4.6) rectangle (4.6,1.0);
+    \draw[black!60, thick] (0,0.3) -- (0.8,0.3) node[right, black] {Trayectoria};
+    \fill[compton] (0.4,-0.7) circle (0.17) node[right=0.35cm, black] {Compton};
+    \fill[rayleigh] (0.4,-1.7) circle (0.17) node[right=0.35cm, black] {Rayleigh};
+    \fill[fotoelectrico] (0.4,-2.7) circle (0.17) node[right=0.35cm, black] {Fotoeléctrico};
+    \fill[blue!8] (0.1,-4.1) rectangle (0.7,-3.5); \node[right, black] at (0.8,-3.8) {Tejido};
+  \end{scope}
+  % ejes (z = profundidad, hacia abajo)
+  \draw[-latex, thick] (-1.2,7.0) -- (-1.2,4.6) node[below] {$z$};
+  \draw[-latex, thick] (-1.2,7.0) -- (0.0,7.0);
+  \node[left] at (-1.2,7.0) {$0$};
+\end{tikzpicture}
+
+{\small Esquema ilustrativo; las trayectorias simuladas reales se guardan en \texttt{figuras/}.}
+\end{center}
+
+\subtitulo{Procesos de interacción}
+\begin{itemize}
+  \item \textbf{Fotoeléctrico:} absorción total del fotón.
+  \item \textbf{Compton:} dispersión inelástica, $E' < E$ (Klein--Nishina).
+  \item \textbf{Rayleigh:} dispersión elástica, $E' = E$.
+\end{itemize}
+
+\subtitulo{Ecuaciones principales}
+\begin{itemize}
+  \item Dosis en un vóxel e incertidumbre (por historia):
+\end{itemize}
+\ecuacion{D = \frac{E_{\text{dep}}}{\rho V}\ [\text{Gy}], \qquad \sigma_{\bar D} = \frac{s_D}{\sqrt{N}}}
+\begin{itemize}
+  \item Atenuación de los fotones sin colisión (Beer--Lambert):
+\end{itemize}
+\ecuacion{\frac{I(z)}{I_0} = e^{-\mu z}}
+
+\subtitulo{Tejidos (60 keV, $10^6$ fotones)}
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Propiedad} & \textbf{Adiposo} & \textbf{Agua} & \textbf{Músculo} & \textbf{Hueso} \\
+\midrule
+$\rho$ (g/cm$^3$) & 0.95 & 1.00 & 1.05 & 1.92 \\
+$\mu$ (cm$^{-1}$) & 0.187 & 0.206 & 0.215 & 0.604 \\
+$P$ fotoeléctrica & 4.4\,\% & 7.3\,\% & 7.7\,\% & 39.9\,\% \\
+Absorbidos & 12.9\,\% & 21.8\,\% & 23.9\,\% & 86.8\,\% \\
+Transmitidos & 28.2\,\% & 24.1\,\% & 22.5\,\% & 0.5\,\% \\
+Retrodispersados & 22.3\,\% & 21.7\,\% & 22.0\,\% & 11.3\,\% \\
+$E_{\text{dep}}$ (keV/fotón) & 14.74 & 19.23 & 20.47 & 53.11 \\
+\% de la energía & 24.6\,\% & 32.1\,\% & 34.1\,\% & 88.5\,\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\nota{Incertidumbre de $E_{\text{dep}}$: $\pm 0.02$ keV ($\approx 0.1$\,\%). Balance de energía cerrado con error relativo $< 3\times10^{-14}$.}
+}
+
+% =============================================================== COLUMNA 3
+\column{0.34}
+
+\block[titleleft]{\faChartBar\quad Resultados}{
+\subtitulo{Dosis en profundidad}
+\figura{1.0}{dz_tejidos.png}
+{\small El hueso absorbe casi 4 veces más energía que el tejido adiposo: contiene calcio ($Z=20$) y fósforo ($Z=15$), y el efecto fotoeléctrico crece muy rápido con $Z$.}
+}
+
+\block[titleleft]{\faCheckCircle\quad Validación}{
+\begin{minipage}[t]{0.49\linewidth}
+\subtitulo{\centering Beer--Lambert}
+\includegraphics[width=\linewidth]{figuras/bl_poster.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\subtitulo{\centering Klein--Nishina}
+\includegraphics[width=\linewidth]{figuras/kn_poster.png}
+\end{minipage}
+\vspace{0.2em}
+{\small Primarios sin colisión: 80 puntos en agua, máx.\ $|z| = 2.9$. Ángulos Compton: prueba $\chi^2$ con $p = 0.29$--$0.43$.}
+
+\vspace{0.5em}
+\subtitulo{Absorción de energía y convergencia}
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figuras/muen_poster.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figuras/conv_poster.png}
+\end{minipage}
+\vspace{0.2em}
+{\small Energía transferida frente a $\mu_{en}/\rho$ del NIST: diferencia $\le 1.25$\,\%. La incertidumbre baja como $1/\sqrt{N}$.}
+}
+
+\block[titleleft]{\faTrophy\quad Conclusiones}{
+\begin{itemize}[label=\textcolor{udenarverdeclaro}{\faCheckCircle}, leftmargin=1.6em, itemsep=0.35em]
+  \item Se implementó un simulador Monte Carlo propio que transporta fotones en tejido biológico (1--300 keV).
+  \item Se validó con \textbf{Beer--Lambert} (máx.\ $|z| = 2.9$), \textbf{Klein--Nishina} ($p = 0.29$--$0.43$) y $\mu_{en}/\rho$ del NIST ($\le 1.25$\,\%).
+  \item La energía depositada depende mucho del tejido: en hueso se absorbe $\approx 88$\,\% de la energía.
+  \item El modelo conserva la energía con error relativo $< 3\times10^{-14}$.
+  \item[\textcolor{udenardorado}{\faExclamationTriangle}] \textbf{Limitaciones:} sin transporte de electrones (deposición local), Rayleigh aproximado y sin comparación con otro código. No es una herramienta clínica.
+\end{itemize}
+
+\vspace{0.4em}
+\noindent\fcolorbox{udenardorado}{white}{%
+\begin{minipage}[c]{0.27\linewidth}\centering
+  \qrcode[height=5.5cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.68\linewidth}
+  {\color{udenardorado}\Large\faFile}\quad Escanea el código para acceder al reporte completo, los datos y el código del simulador.
+
+  \vspace{0.4em}
+  {\scriptsize Referencias: Berger \textit{et al.}, XCOM, NIST SRD 8 (doi:10.18434/T48G6X); Hubbell y Seltzer, NISTIR 5632 (1995); Klein y Nishina, \textit{Z. Phys.} \textbf{52}, 853 (1929); Rogers, \textit{Phys. Med. Biol.} \textbf{51}, R287 (2006).}
+\end{minipage}}
+}
+
+\end{columns}
+
+\end{document}

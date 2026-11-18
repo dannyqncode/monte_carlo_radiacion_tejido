@@ -1,2 +1,13 @@
 __pycache__/
 .pytest_cache/
+
+# LaTeX (archivos auxiliares)
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# Configuración local de VS Code
+.vscode/
