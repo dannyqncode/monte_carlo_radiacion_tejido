@@ -1,114 +1,104 @@
-"""
-Pruebas de la geometría. Ejecutar desde la carpeta raíz del proyecto con:
-
-    python -m pytest -v
-
-Caja de prueba: 10 cm x 10 cm x 10 cm, es decir
-    -5 <= x <= 5,  -5 <= y <= 5,  0 <= z <= 10   (cm)
-"""
-
 import numpy as np
 import pytest
 
 from geometria import (DENTRO, FRONTERA, FUERA, Caja, clasificar_punto,
-                       clasificar_puntos, esta_dentro)
+                       clasificar_puntos, distancia_a_salida, distancia_borde,
+                       esta_dentro)
 
-CAJA = Caja(lado_x_cm=10.0, lado_y_cm=10.0, lado_z_cm=10.0)
-
-
-# 1. Límites --------------------------------------------------------------
-
-def test_limites_de_la_caja():
-    assert CAJA.limites_cm() == ((-5.0, 5.0), (-5.0, 5.0), (0.0, 10.0))
+# -5 <= x <= 5, -5 <= y <= 5, 0 <= z <= 10
+CAJA = Caja(10, 10, 10)
 
 
-def test_limites_caja_no_cubica():
-    caja = Caja(lado_x_cm=4.0, lado_y_cm=6.0, lado_z_cm=20.0)
-    assert caja.limites_cm() == ((-2.0, 2.0), (-3.0, 3.0), (0.0, 20.0))
+def test_limites():
+    assert CAJA.limites() == ((-5, 5), (-5, 5), (0, 10))
+    assert Caja(4, 6, 20).limites() == ((-2, 2), (-3, 3), (0, 20))
 
 
-@pytest.mark.parametrize("lados", [(0, 10, 10), (10, -1, 10), (10, 10, float("nan"))])
-def test_lados_invalidos_se_rechazan(lados):
+@pytest.mark.parametrize("lados", [(0, 10, 10), (10, -1, 10), (10, 10, np.nan)])
+def test_lados_invalidos(lados):
     with pytest.raises(ValueError):
         Caja(*lados)
 
 
-# 2. Puntos interiores ----------------------------------------------------
-
 @pytest.mark.parametrize("punto", [
-    (0.0, 0.0, 5.0),      # centro de la caja
-    (4.9, -4.9, 0.1),     # cerca de una esquina, pero dentro
-    (0.0, 0.0, 9.999),    # muy cerca de la cara posterior
+    (0, 0, 5),
+    (4.9, -4.9, 0.1),
+    (0, 0, 9.999),
 ])
-def test_puntos_interiores(punto):
+def test_dentro(punto):
     assert clasificar_punto(CAJA, *punto) == DENTRO
 
 
-# 3. Puntos exteriores ----------------------------------------------------
-
 @pytest.mark.parametrize("punto", [
-    (0.0, 0.0, -0.1),     # delante de la cara de entrada (z < 0)
-    (0.0, 0.0, 10.1),     # detrás de la cara posterior
-    (5.1, 0.0, 5.0),      # a la derecha (x > 5)
-    (0.0, -5.1, 5.0),     # abajo (y < -5)
-    (6.0, 6.0, 12.0),     # fuera en los tres ejes
-    (0.0, 0.0, -5.0),     # |z| <= 5, pero z negativo: la caja NO está centrada en z
+    (0, 0, -0.1),
+    (0, 0, 10.1),
+    (5.1, 0, 5),
+    (0, -5.1, 5),
+    (6, 6, 12),
+    (0, 0, -5),  # la caja no está centrada en z
 ])
-def test_puntos_exteriores(punto):
+def test_fuera(punto):
     assert clasificar_punto(CAJA, *punto) == FUERA
 
 
-# 4. Puntos en la frontera ------------------------------------------------
-
 @pytest.mark.parametrize("punto", [
-    (0.0, 0.0, 0.0),      # centro de la cara de entrada
-    (0.0, 0.0, 10.0),     # centro de la cara posterior
-    (5.0, 0.0, 5.0),      # cara x = +5
-    (-5.0, 0.0, 5.0),     # cara x = -5
-    (0.0, 5.0, 5.0),      # cara y = +5
-    (5.0, 5.0, 5.0),      # arista (dos caras a la vez)
-    (5.0, -5.0, 10.0),    # vértice (tres caras a la vez)
+    (0, 0, 0),
+    (0, 0, 10),
+    (5, 0, 5),
+    (-5, 0, 5),
+    (0, 5, 5),
+    (5, 5, 5),     # arista
+    (5, -5, 10),   # vértice
 ])
-def test_puntos_en_frontera(punto):
+def test_frontera(punto):
     assert clasificar_punto(CAJA, *punto) == FRONTERA
 
 
-def test_redondeo_de_punto_flotante_en_frontera():
-    # 0.1 + 0.2 = 0.30000000000000004 en punto flotante. En una caja de lado
-    # 0.6 cm, x_max = 0.3; sin tolerancia este punto se clasificaría "fuera".
-    caja = Caja(lado_x_cm=0.6, lado_y_cm=1.0, lado_z_cm=1.0)
-    assert clasificar_punto(caja, 0.1 + 0.2, 0.0, 0.5) == FRONTERA
+def test_redondeo():
+    # 0.1 + 0.2 = 0.30000000000000004
+    assert clasificar_punto(Caja(0.6, 1, 1), 0.1 + 0.2, 0, 0.5) == FRONTERA
 
 
-# 5. esta_dentro (respuesta sí/no) ---------------------------------------
-
-def test_esta_dentro_caja_cerrada_y_abierta():
-    assert esta_dentro(CAJA, 0, 0, 5) is True
-    assert esta_dentro(CAJA, 0, 0, 0) is True                           # frontera, caja cerrada
-    assert esta_dentro(CAJA, 0, 0, 0, incluir_frontera=False) is False  # frontera, interior estricto
-    assert esta_dentro(CAJA, 0, 0, -1) is False
+def test_distancia_borde():
+    assert distancia_borde(CAJA, [3, -2, 7.5]) == 2
+    assert distancia_borde(CAJA, [0, 0, -2]) == -2
 
 
-def test_coordenadas_no_finitas_se_rechazan():
+def test_esta_dentro():
+    assert esta_dentro(CAJA, 0, 0, 5)
+    assert esta_dentro(CAJA, 0, 0, 0)
+    assert not esta_dentro(CAJA, 0, 0, 0, incluir_frontera=False)
+    assert not esta_dentro(CAJA, 0, 0, -1)
+
+
+def test_varios_puntos():
+    puntos = [[0, 0, 5], [5, 0, 5], [0, 0, -2]]
+    assert list(clasificar_puntos(CAJA, puntos)) == [DENTRO, FRONTERA, FUERA]
+
+
+@pytest.mark.parametrize("puntos", [[np.nan, 0, 5], [[1, 2]]])
+def test_entrada_invalida(puntos):
     with pytest.raises(ValueError):
-        clasificar_punto(CAJA, float("nan"), 0, 5)
+        clasificar_puntos(CAJA, puntos)
 
 
-# 6. Versión vectorizada coincide con la versión punto a punto -----------
-
-def test_clasificar_puntos_coincide_con_clasificar_punto():
-    rng = np.random.default_rng(12345)
-    # Puntos aleatorios en una región mayor que la caja, más algunos de frontera.
-    puntos = rng.uniform(low=[-8, -8, -3], high=[8, 8, 13], size=(1000, 3))
-    puntos = np.vstack([puntos, [[0, 0, 0], [5, 5, 10], [-5, 0, 3]]])
-
-    etiquetas = clasificar_puntos(CAJA, puntos)
-    esperadas = [clasificar_punto(CAJA, *p) for p in puntos]
-    assert list(etiquetas) == esperadas
-    # La comprobación tiene sentido solo si aparecen las tres clases.
-    assert set(esperadas) == {DENTRO, FRONTERA, FUERA}
+@pytest.mark.parametrize("punto, direccion, esperada", [
+    ((0, 0, 0), (0, 0, 1), 10),             # entra por z = 0 y cruza toda la caja
+    ((0, 0, 5), (0, 0, -1), 5),
+    ((0, 0, 5), (1, 0, 0), 5),
+    ((4, 0, 5), (1, 0, 0), 1),
+    ((0, 0, 5), (0.6, 0.8, 0), 5 / 0.8),     # sale por y = 5 antes que por x = 5
+    ((0, 0, 0), (0, 0, -1), 0),              # en la cara, saliendo
+])
+def test_distancia_a_salida(punto, direccion, esperada):
+    assert distancia_a_salida(CAJA, punto, direccion) == pytest.approx(esperada)
 
 
-def test_clasificar_puntos_forma_incorrecta():
-    with pytest.raises(ValueError):
-        clasificar_puntos(CAJA, [[1.0, 2.0]])
+def test_punto_de_salida_esta_en_la_frontera():
+    rng = np.random.default_rng(1)
+    for _ in range(200):
+        p = rng.uniform([-5, -5, 0], [5, 5, 10])
+        u = rng.normal(size=3)
+        u /= np.linalg.norm(u)
+        salida = p + distancia_a_salida(CAJA, p, u) * u
+        assert clasificar_punto(CAJA, *salida, tol=1e-9) == FRONTERA

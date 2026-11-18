@@ -1,0 +1,15 @@
+{
+  "xcom_max_error_relativo": 0.004540409209693452,
+  "xcom_comparaciones": 240,
+  "mu_en_max_error_relativo": 0.012464695530116865,
+  "beer_lambert_max_abs_z_score": 2.8730953870680547,
+  "beer_lambert_puntos": 80,
+  "beer_lambert_capas_max_abs_z_score": 1.358594255138875,
+  "klein_nishina_p_valores": {
+    "20": 0.4320818384980296,
+    "100": 0.28717543136157825,
+    "300": 0.4035507619934535
+  },
+  "balance_max_error_relativo": 7.185008144006133e-16,
+  "tiempo_s": 32.886915200040676
+}
