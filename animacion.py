@@ -42,6 +42,7 @@ def preparar(trayectoria):
     eventos = [t[4] for t in trayectoria]
     tramos = np.linalg.norm(np.diff(p, axis=0), axis=1)
     return {"xyz": p, "xz": p[:, [0, 2]], "s": np.concatenate([[0.0], np.cumsum(tramos)]),
+            "E": np.array([t[3] for t in trayectoria]),  # energía del fotón al llegar a cada punto (keV)
             "eventos": eventos, "final": eventos[-1]}
 
 

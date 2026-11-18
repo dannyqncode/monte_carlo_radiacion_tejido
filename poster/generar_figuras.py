@@ -165,6 +165,56 @@ def figura_convergencia():
     guardar(fig, "conv_poster")
 
 
+def figura_trayectorias_3d(materiales=(("agua", "Agua"), ("hueso_cortical", "Hueso cortical")), n_fotones=30):
+    """Trayectorias 3D reales (las mismas de animacion.py) de dos tejidos, lado a lado."""
+    sys.path.insert(0, str(RAIZ))
+    from animacion import trayectorias
+    color_evento = {"compton": "#1f77b4", "rayleigh": "#2ca02c", "fotoelectrico": "#d62728"}
+    v = np.array([[x, y, z] for x in (-5, 5) for y in (-5, 5) for z in (0, 10)], dtype=float)
+    aristas = [(a, b) for a in range(8) for b in range(a + 1, 8) if np.sum(v[a] != v[b]) == 1]
+
+    fig = plt.figure(figsize=(10, 5.6))
+    for n, (material, nombre) in enumerate(materiales):
+        fotones, _, _, term = trayectorias(material, n_fotones, 60.0, 12345)
+        ax = fig.add_subplot(1, 2, n + 1, projection="3d")
+        for a, b in aristas:
+            ax.plot(*[[v[a][e], v[b][e]] if e < 2 else [10 - v[a][e], 10 - v[b][e]] for e in range(3)],
+                    color=TINTA_SECUNDARIA, lw=0.8)
+        for x in (-0.9, 0, 0.9):
+            ax.plot([x, x], [0, 0], [13, 10.2], color="#e2a229", lw=2.2)
+        for f in fotones:
+            p = f["xyz"]
+            ax.plot(p[:, 0], p[:, 1], 10 - p[:, 2], color=TINTA_SECUNDARIA, lw=0.7, alpha=0.8)
+            for punto, evento in zip(p[1:], f["eventos"][1:]):
+                if evento in color_evento:
+                    ax.plot(punto[0], punto[1], 10 - punto[2], "o", color=color_evento[evento], ms=3.5)
+            if f["final"] == "escapado":
+                ax.plot(p[-1, 0], p[-1, 1], 10 - p[-1, 2], "x", color=TINTA_SECUNDARIA, ms=4.5)
+        ax.set(xlim=(-6, 6), ylim=(-6, 6), zlim=(0, 12.6))
+        ax.set_zticks([10, 5, 0], labels=["0", "5", "10"])
+        ax.set_xticks([-5, 0, 5])
+        ax.set_yticks([-5, 0, 5])
+        ax.set_xlabel("x (cm)", fontsize=12, labelpad=2)
+        ax.set_ylabel("y (cm)", fontsize=12, labelpad=2)
+        ax.set_zlabel("z (cm)", fontsize=12, labelpad=0)
+        ax.tick_params(labelsize=10, pad=0)
+        ax.set_box_aspect((12, 12, 13))
+        ax.view_init(elev=18, azim=-62)
+        ax.grid(False)
+        for eje in (ax.xaxis, ax.yaxis, ax.zaxis):
+            eje.set_pane_color((1, 1, 1, 0))
+        fig.text(0.25 + 0.5 * n, 0.95, nombre, ha="center", fontsize=17, fontweight="bold", color=TINTA)
+        fig.text(0.25 + 0.5 * n, 0.895, f"absorbidos {term['absorbido']} · escapados {term['escapado']} "
+                 f"(de {n_fotones})", ha="center", fontsize=14, color=TINTA_SECUNDARIA)
+    marcas = [plt.Line2D([], [], ls="", marker="o", color=c, ms=7) for c in color_evento.values()]
+    marcas.append(plt.Line2D([], [], ls="", marker="x", color=TINTA_SECUNDARIA, ms=7))
+    fig.legend(marcas, ["Compton", "Rayleigh", "Fotoeléctrico", "Escape"], loc="lower center", ncol=4,
+               fontsize=14, frameon=False)
+    fig.subplots_adjust(left=0.0, right=1.0, top=1.0, bottom=0.06, wspace=0.0)
+    fig.savefig(SALIDA / "trayectorias_3d.png", dpi=300, bbox_inches="tight", pad_inches=0.05)
+    plt.close(fig)
+
+
 def logo_blanco():
     """Escudo y nombre de la universidad (parte izquierda del logo) en blanco sobre fondo transparente."""
     gris = np.array(Image.open(RAIZ / "informe" / "logo" / "logo.png").convert("L"))[:, :455]
@@ -182,5 +232,6 @@ if __name__ == "__main__":
     figura_klein_nishina()
     figura_mu_en()
     figura_convergencia()
+    figura_trayectorias_3d()
     logo_blanco()
     print("Figuras en", SALIDA)
