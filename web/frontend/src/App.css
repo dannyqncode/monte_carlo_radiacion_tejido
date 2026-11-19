@@ -1,0 +1,502 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'Inter', sans-serif;
+  color: #e8edf5;
+  background: #080d18;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  font-smooth: always;
+  font-optical-sizing: auto;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 0%, #142744 0%, transparent 48%),
+    #080d18;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+.app {
+  width: min(1200px, 94%);
+  margin: auto;
+}
+
+.header {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #26364b;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #24c9e8;
+  border-radius: 12px;
+  color: #24d5ed;
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: #10273a;
+}
+
+.brand h1 {
+  font-size: 17px;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.brand p, .status, .eyebrow {
+  color: #7f9ab7;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 5px 0 0;
+}
+
+.status {
+  border: 1px solid #29435a;
+  padding: 9px 13px;
+  border-radius: 30px;
+}
+
+.intro {
+  padding: 75px 0 55px;
+  max-width: 750px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.eyebrow {
+  color: #27c8e4;
+  font-weight: 700;
+}
+
+.intro h2 {
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.08;
+  letter-spacing: -2px;
+  margin: 20px 0;
+}
+
+.intro > p:last-child {
+  color: #9aabc0;
+  line-height: 1.8;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+/* Configuración arriba y resultados debajo, ambos a todo el ancho */
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.panel {
+  background: linear-gradient(145deg, #121d2e, #0e1725);
+  border: 1px solid #263950;
+  border-radius: 17px;
+  padding: 27px;
+  box-shadow: 0 15px 45px #00000025;
+}
+
+.panel-heading {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding-bottom: 23px;
+  border-bottom: 1px solid #26364b;
+  margin-bottom: 25px;
+}
+
+.step {
+  color: #28d1e8;
+  font-size: 13px;
+  font-weight: 800;
+  background: #123143;
+  padding: 10px;
+  border-radius: 9px;
+}
+
+.panel-heading h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.panel-heading p {
+  color: #8195ad;
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+/* Con el panel a todo el ancho, los campos se reparten en columnas */
+form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 19px;
+}
+
+form button[type="submit"] {
+  grid-column: 1 / -1;
+}
+
+form label {
+  display: grid;
+  gap: 9px;
+  color: #b8c7d9;
+  font-size: 13px;
+}
+
+input, select {
+  width: 100%;
+  color: #e8edf5;
+  background: #0a1422;
+  border: 1px solid #30465e;
+  border-radius: 8px;
+  padding: 12px 13px;
+  outline: none;
+}
+
+input:focus, select:focus {
+  border-color: #26c9e4;
+  box-shadow: 0 0 0 3px #26c9e420;
+}
+
+button[type="submit"],
+.boton-principal {
+  border: none;
+  border-radius: 9px;
+  padding: 15px;
+  margin-top: 5px;
+  color: #06131e;
+  background: linear-gradient(90deg, #22c7df, #55e0c2);
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+button[type="submit"]:disabled,
+.boton-principal:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+/* Controles de trayectorias 3D: mismo aspecto que el formulario de configuración */
+.trajectory-controls {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0 22px;
+}
+
+.trajectory-controls label {
+  display: grid;
+  gap: 9px;
+  color: #b8c7d9;
+  font-size: 13px;
+}
+
+.aviso-pendiente {
+  color: #e2a229;
+  font-size: 13px;
+  margin: 0;
+}
+
+.form-note {
+  color: #71879f;
+  font-size: 11px;
+  margin-top: 20px;
+}
+
+.empty-state {
+  min-height: 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+}
+
+.empty-icon {
+  width: 70px;
+  height: 70px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #28516b;
+  border-radius: 20px;
+  color: #29d0e8;
+  background: #102b40;
+  font-size: 30px;
+}
+
+.empty-state h3 {
+  margin: 22px 0 8px;
+}
+
+.empty-state p {
+  max-width: 300px;
+  color: #8296ae;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 13px;
+}
+
+.metric {
+  background: #0a1422;
+  border: 1px solid #263c53;
+  padding: 17px;
+  border-radius: 11px;
+}
+
+.metric span {
+  display: block;
+  color: #8195ad;
+  font-size: 11px;
+  margin-bottom: 10px;
+}
+
+.metric strong {
+  color: #34d5e4;
+  font-size: 19px;
+}
+
+.result-content h4 {
+  margin-top: 28px;
+  color: #36d1e4;
+}
+
+.result-content > p {
+  color: #b6c5d6;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.approximation {
+  border-left: 3px solid #d9a94c;
+  padding: 12px;
+  background: #332b1c;
+  border-radius: 5px;
+}
+
+.error {
+  color: #ff8c8c;
+  background: #3b2027;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* Nuevas secciones: dos gráficas lado a lado, veredicto, tabla, descargas */
+.dos-columnas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+@media (max-width: 1050px) {
+  .dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dos-columnas > * {
+  min-width: 0;
+}
+
+.veredicto {
+  border-left: 3px solid;
+  padding: 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.veredicto-ok {
+  border-color: #55e0c2;
+  background: #12302c;
+  color: #c9f3e8;
+}
+
+.veredicto-aviso {
+  border-color: #e2a229;
+  background: #332b1c;
+  color: #f3dfb6;
+}
+
+.result-note {
+  color: #b6c5d6;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+  margin-top: 10px;
+}
+
+.tabla-comparacion {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabla-comparacion th,
+.tabla-comparacion td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #26364b;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.tabla-comparacion th {
+  color: #8195ad;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.tabla-comparacion th:first-child,
+.tabla-comparacion td:first-child {
+  text-align: left;
+  color: #e8edf5;
+}
+
+.tabla-comparacion tbody tr:hover {
+  background: #0a1422;
+}
+
+.punto-color {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 9px;
+}
+
+.descargas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.boton-secundario {
+  border: 1px solid #26c9e4;
+  border-radius: 9px;
+  padding: 12px 18px;
+  color: #34d5e4;
+  background: #0a1422;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boton-secundario:hover {
+  background: #102b40;
+}
+
+.tarjetas-modelo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 13px;
+}
+
+.tarjetas-modelo .metric span {
+  color: #55e0c2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tarjetas-modelo .metric p {
+  margin: 0;
+  color: #b6c5d6;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.lista-limitaciones {
+  color: #b6c5d6;
+  font-size: 13px;
+  line-height: 1.9;
+  padding-left: 20px;
+  text-align: left;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+footer {
+  border-top: 1px solid #26364b;
+  margin-top: 70px;
+  padding: 25px 0;
+  display: flex;
+  justify-content: space-between;
+  color: #70859e;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 800px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .intro {
+    padding: 50px 0 35px;
+  }
+
+  .status {
+    display: none;
+  }
+
+  footer {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 450px) {
+  .panel {
+    padding: 18px;
+  }
+
+  .result-grid,
+  .dos-columnas {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* La plantilla de Vite (index.css) cambia los colores según el tema claro/oscuro
+   del sistema; con tema claro los títulos quedaban oscuros sobre el fondo oscuro.
+   Se fijan los valores del tema oscuro para que la página se vea igual en todos. */
+:root {
+  color-scheme: dark;
+  --text: #9ca3af;
+  --text-h: #f3f4f6;
+  --bg: #16171d;
+  --border: #2e303a;
+  --code-bg: #1f2028;
+}

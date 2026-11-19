@@ -11,3 +11,6 @@ __pycache__/
 
 # Configuración local de VS Code
 .vscode/
+
+# Entorno virtual del backend web
+web/backend/.venv/

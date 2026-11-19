@@ -1,0 +1,7 @@
+# Backend web (FastAPI). Versiones del entorno web/backend/.venv con el que se probó.
+# Instalar con:  pip install -r web/backend/requirements.txt
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.3
+numpy==2.5.5
+matplotlib==3.11.2
