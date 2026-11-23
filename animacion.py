@@ -67,8 +67,8 @@ def trayectorias(material, n_fotones, energia_kev, semilla):
     return fotones, inicio, n_frames, r.terminaciones
 
 
-def carpeta_salida(material, energia_kev):
-    destino = RAIZ / "figuras" / material / f"{energia_kev:g}keV_N10000"
+def carpeta_salida(material):
+    destino = RAIZ / "figuras" / material / "animacion"
     destino.mkdir(parents=True, exist_ok=True)
     return destino
 
@@ -128,7 +128,7 @@ def animar(material, n_fotones, energia_kev, semilla):
         contador.set_text(f"Absorbidos: {absorbidos}    Escapados: {escapados}")
         return []
 
-    ruta = carpeta_salida(material, energia_kev) / "animacion.gif"
+    ruta = carpeta_salida(material) / "animacion.gif"
     FuncAnimation(fig, dibujar, frames=n_frames).save(ruta, writer=PillowWriter(fps=15))
     plt.close(fig)
     return ruta, n_frames, terminaciones
@@ -203,7 +203,7 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
         contador.set_text(f"Absorbidos: {absorbidos}    Escapados: {escapados}")
         return []
 
-    ruta = carpeta_salida(material, energia_kev) / "animacion_3d.gif"
+    ruta = carpeta_salida(material) / "animacion_3d.gif"
     FuncAnimation(fig, dibujar, frames=n_frames).save(ruta, writer=PillowWriter(fps=15))
     plt.close(fig)
     return ruta, n_frames, terminaciones

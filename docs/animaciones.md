@@ -8,17 +8,17 @@ Colores: **azul** Compton · **verde** Rayleigh · **rojo** fotoeléctrico (el f
 
 | Agua | Hueso cortical |
 |---|---|
-| ![Agua 3D](../figuras/agua/60keV_N10000/animacion_3d.gif) | ![Hueso cortical 3D](../figuras/hueso_cortical/60keV_N10000/animacion_3d.gif) |
+| ![Agua 3D](../figuras/agua/animacion/animacion_3d.gif) | ![Hueso cortical 3D](../figuras/hueso_cortical/animacion/animacion_3d.gif) |
 | **Músculo** | **Tejido adiposo** |
-| ![Músculo 3D](../figuras/musculo/60keV_N10000/animacion_3d.gif) | ![Adiposo 3D](../figuras/adiposo/60keV_N10000/animacion_3d.gif) |
+| ![Músculo 3D](../figuras/musculo/animacion/animacion_3d.gif) | ![Adiposo 3D](../figuras/adiposo/animacion/animacion_3d.gif) |
 
 ## En 2D (proyección x-z)
 
 | Agua | Hueso cortical |
 |---|---|
-| ![Agua 2D](../figuras/agua/60keV_N10000/animacion.gif) | ![Hueso cortical 2D](../figuras/hueso_cortical/60keV_N10000/animacion.gif) |
+| ![Agua 2D](../figuras/agua/animacion/animacion.gif) | ![Hueso cortical 2D](../figuras/hueso_cortical/animacion/animacion.gif) |
 | **Músculo** | **Tejido adiposo** |
-| ![Músculo 2D](../figuras/musculo/60keV_N10000/animacion.gif) | ![Adiposo 2D](../figuras/adiposo/60keV_N10000/animacion.gif) |
+| ![Músculo 2D](../figuras/musculo/animacion/animacion.gif) | ![Adiposo 2D](../figuras/adiposo/animacion/animacion.gif) |
 
 En la proyección 2D, un fotón que sale por las caras laterales (y = ±5 cm) puede parecer que se detiene dentro del bloque; la vista 3D lo muestra.
 

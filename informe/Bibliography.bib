@@ -1,74 +1,220 @@
 
-@online{berger2010,
-  author = {{Berger, M. J.} and {Hubbell, J. H.} and
-            {Seltzer, S. M.} and {Chang, J.} and
-            {Coursey, J. S.} and {Sukumar, R.} and
-            {Zucker, D. S.} and {Olsen, K.}},
-  title = {{XCOM}: Photon Cross Sections Database},
+% Las claves alternativas (ids) evitan que una misma obra aparezca dos veces
+% cuando se cita con dos claves distintas en el documento.
+
+@online{Berger2010,
+  ids          = {berger2010},
+  author       = {Berger, M. J. and Hubbell, J. H. and Seltzer, S. M. and
+                  Chang, J. and Coursey, J. S. and Sukumar, R. and
+                  Zucker, D. S. and Olsen, K.},
+  title        = {{XCOM}: Photon Cross Sections Database},
   organization = {National Institute of Standards and Technology},
-  number = {Standard Reference Database 8},
-  date = {2010},
-  doi = {10.18434/T48G6X},
-  url = {https://doi.org/10.18434/T48G6X}
+  number       = {NIST Standard Reference Database 8},
+  date         = {2010},
+  doi          = {10.18434/T48G6X},
+  url          = {https://physics.nist.gov/xcom}
 }
 
-@report{hubbell1995,
-  author = {Hubbell, J. H. and Seltzer, S. M.},
-  title = {Tables of X-Ray Mass Attenuation Coefficients
-           and Mass Energy-Absorption Coefficients
-           1 keV to 20 MeV for Elements Z = 1 to 92
-           and 48 Additional Substances of Dosimetric Interest},
+@report{HubbellSeltzer1995,
+  ids         = {hubbell1995},
+  author      = {Hubbell, J. H. and Seltzer, S. M.},
+  title       = {Tables of X-Ray Mass Attenuation Coefficients and Mass Energy-Absorption Coefficients 1 keV to 20 MeV for Elements Z = 1 to 92 and 48 Additional Substances of Dosimetric Interest},
+  type        = {NISTIR},
+  number      = {5632},
   institution = {National Institute of Standards and Technology},
-  number = {NISTIR 5632},
-  date = {1995},
-  doi = {10.6028/NIST.IR.5632},
-  url = {https://doi.org/10.6028/NIST.IR.5632}
+  date        = {1995},
+  doi         = {10.6028/NIST.IR.5632},
+  url         = {https://doi.org/10.6028/NIST.IR.5632}
 }
 
-@article{chibaniLi2002,
-  author = {Chibani, Omar and Li, X. Allen},
-  title = {Monte Carlo dose calculations in homogeneous
-           media and at interfaces: A comparison between
-           GEPTS, EGSnrc, MCNP, and measurements},
-  journaltitle = {Medical Physics},
-  volume = {29},
-  number = {5},
-  pages = {835--847},
-  date = {2002},
-  doi = {10.1118/1.1473134},
-  url = {https://doi.org/10.1118/1.1473134}
+@report{ICRU1989,
+  author      = {{International Commission on Radiation Units and Measurements}},
+  shortauthor = {ICRU},
+  title       = {Tissue Substitutes in Radiation Dosimetry and Measurement},
+  type        = {ICRU Report},
+  number      = {44},
+  institution = {International Commission on Radiation Units and Measurements},
+  location    = {Bethesda, MD},
+  date        = {1989}
 }
 
-@online{egsNrc,
-  author = {{National Research Council Canada}},
-  title = {{EGSnrc}: Toolkit for Monte Carlo Simulation
-           of Ionizing Radiation Transport},
-  url = {https://nrc-cnrc.github.io/EGSnrc/},
-  urldate = {2026-10-28}
+@article{KleinNishina1929,
+  author       = {Klein, O. and Nishina, Y.},
+  title        = {Über die Streuung von Strahlung durch freie Elektronen nach
+                  der neuen relativistischen Quantendynamik von Dirac},
+  journaltitle = {Zeitschrift für Physik},
+  volume       = {52},
+  pages        = {853--868},
+  date         = {1929},
+  doi          = {10.1007/BF01366453}
 }
 
+@book{Attix1986,
+  author    = {Attix, Frank Herbert},
+  title     = {Introduction to Radiological Physics and Radiation Dosimetry},
+  publisher = {Wiley},
+  date      = {1986},
+  doi       = {10.1002/9783527617135}
+}
 
-@article{rogers2006,
-  author       = {Rogers, D. W. O.},
-  title        = {Fifty years of Monte Carlo simulations for medical physics},
+@article{Tiesinga2021,
+  author       = {Tiesinga, Eite and Mohr, Peter J. and Newell, David B. and
+                  Taylor, Barry N.},
+  title        = {{CODATA} recommended values of the fundamental physical
+                  constants: 2018},
+  journaltitle = {Reviews of Modern Physics},
+  volume       = {93},
+  number       = {2},
+  pages        = {025010},
+  date         = {2021},
+  doi          = {10.1103/RevModPhys.93.025010}
+}
+
+@article{MetropolisUlam1949,
+  author       = {Metropolis, Nicholas and Ulam, S.},
+  title        = {The {Monte Carlo} Method},
+  journaltitle = {Journal of the American Statistical Association},
+  volume       = {44},
+  number       = {247},
+  pages        = {335--341},
+  date         = {1949},
+  doi          = {10.1080/01621459.1949.10483310}
+}
+
+@article{Andreo1991,
+  author       = {Andreo, Pedro},
+  title        = {{Monte Carlo} techniques in medical radiation physics},
   journaltitle = {Physics in Medicine and Biology},
-  year         = {2006},
+  volume       = {36},
+  number       = {7},
+  pages        = {861--920},
+  date         = {1991},
+  doi          = {10.1088/0031-9155/36/7/001}
+}
+
+@article{Rogers2006,
+  ids          = {rogers2006},
+  author       = {Rogers, D. W. O.},
+  title        = {Fifty years of {Monte Carlo} simulations for medical physics},
+  journaltitle = {Physics in Medicine and Biology},
   volume       = {51},
   number       = {13},
   pages        = {R287--R301},
+  date         = {2006},
   doi          = {10.1088/0031-9155/51/13/R17}
 }
 
 @article{carrier2004,
-  author       = {Carrier, J.-F. and Archambault, L. and
-                  Beaulieu, L. and Roy, R.},
-  title        = {{Validation of GEANT4}, an object-oriented
-                  Monte Carlo toolkit, for simulations in
-                  medical physics},
+  author       = {Carrier, J.-F. and Archambault, L. and Beaulieu, L. and Roy, R.},
+  title        = {Validation of {GEANT4}, an object-oriented {Monte Carlo}
+                  toolkit, for simulations in medical physics},
   journaltitle = {Medical Physics},
-  year         = {2004},
   volume       = {31},
   number       = {3},
   pages        = {484--492},
+  date         = {2004},
   doi          = {10.1118/1.1644532}
+}
+
+@article{chibaniLi2002,
+  author       = {Chibani, Omar and Li, X. Allen},
+  title        = {{Monte Carlo} dose calculations in homogeneous media and at
+                  interfaces: A comparison between {GEPTS}, {EGSnrc}, {MCNP},
+                  and measurements},
+  journaltitle = {Medical Physics},
+  volume       = {29},
+  number       = {5},
+  pages        = {835--847},
+  date         = {2002},
+  doi          = {10.1118/1.1473134}
+}
+
+@article{Kawrakow2000,
+  author       = {Kawrakow, Iwan},
+  title        = {Accurate condensed history {Monte Carlo} simulation of electron
+                  transport. {I}. {EGSnrc}, the new {EGS4} version},
+  journaltitle = {Medical Physics},
+  volume       = {27},
+  number       = {3},
+  pages        = {485--498},
+  date         = {2000},
+  doi          = {10.1118/1.598917}
+}
+
+@online{egsNrc,
+  author  = {{National Research Council Canada}},
+  title   = {{EGSnrc}: Toolkit for {Monte Carlo} Simulation of Ionizing
+             Radiation Transport},
+  url     = {https://nrc-cnrc.github.io/EGSnrc/},
+  urldate = {2026-10-28}
+}
+
+@report{PENELOPE2018,
+  author      = {{Nuclear Energy Agency}},
+  title       = {{PENELOPE-2018}: A Code System for {Monte Carlo} Simulation of
+                 Electron and Photon Transport},
+  type        = {Technical Report},
+  institution = {OECD Nuclear Energy Agency},
+  location    = {Paris},
+  date        = {2019},
+  doi         = {10.1787/32da5043-en}
+}
+
+@article{Agostinelli2003,
+  author       = {Agostinelli, S. and Allison, J. and Amako, K. and
+                  Apostolakis, J. and Araujo, H. and Arce, P. and Asai, M. and
+                  Axen, D. and Banerjee, S. and Barrand, G. and others},
+  title        = {{Geant4}---a simulation toolkit},
+  journaltitle = {Nuclear Instruments and Methods in Physics Research Section A},
+  volume       = {506},
+  number       = {3},
+  pages        = {250--303},
+  date         = {2003},
+  doi          = {10.1016/S0168-9002(03)01368-8}
+}
+
+@article{PoonVerhaegen2005,
+  author       = {Poon, Emily and Verhaegen, Frank},
+  title        = {Accuracy of the photon and electron physics in {GEANT4} for
+                  radiotherapy applications},
+  journaltitle = {Medical Physics},
+  volume       = {32},
+  number       = {6},
+  pages        = {1696--1711},
+  date         = {2005},
+  doi          = {10.1118/1.1895796}
+}
+
+@article{Harris2020,
+  author       = {Harris, Charles R. and Millman, K. Jarrod and van der Walt,
+                  Stéfan J. and Gommers, Ralf and Virtanen, Pauli and
+                  Cournapeau, David and others},
+  title        = {Array programming with {NumPy}},
+  journaltitle = {Nature},
+  volume       = {585},
+  pages        = {357--362},
+  date         = {2020},
+  doi          = {10.1038/s41586-020-2649-2}
+}
+
+@article{Hunter2007,
+  author       = {Hunter, John D.},
+  title        = {Matplotlib: A {2D} Graphics Environment},
+  journaltitle = {Computing in Science \& Engineering},
+  volume       = {9},
+  number       = {3},
+  pages        = {90--95},
+  date         = {2007},
+  doi          = {10.1109/MCSE.2007.55}
+}
+
+@report{ONeill2014,
+  author      = {O'Neill, Melissa E.},
+  title       = {{PCG}: A Family of Simple Fast Space-Efficient Statistically
+                 Good Algorithms for Random Number Generation},
+  type        = {Technical Report},
+  number      = {HMC-CS-2014-0905},
+  institution = {Harvey Mudd College},
+  location    = {Claremont, CA},
+  date        = {2014}
 }

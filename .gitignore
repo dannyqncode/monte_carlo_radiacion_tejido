@@ -14,3 +14,7 @@ __pycache__/
 
 # Entorno virtual del backend web
 web/backend/.venv/
+
+# Temporales de biber
+*.bcf
+*.run.xml

@@ -56,6 +56,20 @@ En ninguna simulación hubo fotones terminados por corte, por límite de eventos
 - **Los dispersados aumentan la dosis en profundidad.** Entre la primera y la última rebanada, D(z) cae un factor 3.8 (adiposo), 4.4 (agua) y 4.6 (músculo), mientras que los primarios caen un factor e^(μ·9.8) = 6.3, 7.5 y 8.2. La dosis disminuye más despacio que el haz primario porque los fotones dispersados también depositan energía en profundidad. En el hueso, la caída es de un factor 161 (primarios: 374).
 - **Cerca de la superficie:** en los tres tejidos blandos, el máximo de D(z) aparece entre 0.5 y 0.9 cm, un 2–4 % por encima de la primera rebanada (2.5–3.9 desviaciones estándar). Es compatible con el aporte de los fotones que se dispersan más adentro y vuelven hacia la superficie. Sin embargo, al elegir el máximo entre 50 rebanadas se sobreestima la significancia, y la contribución de los dispersados no está validada (ver `08_validacion_cientifica.md`, sección 8.9). Se reporta como observación, no como resultado demostrado. En el hueso no aparece: el máximo está en la superficie.
 
+### Origen de la energía depositada
+
+Del mismo `resumen.json` (campos `eventos`, `fotones_con_dispersion` y `balance_kev`):
+
+| | Adiposo | Agua | Músculo | Hueso cortical |
+|---|---|---|---|---|
+| Interacciones por fotón incidente | 1.96 | 2.06 | 2.12 | 1.96 |
+| Fotones con al menos una dispersión | 80.9 % | 80.8 % | 81.5 % | 60.0 % |
+| Interacciones fotoeléctricas | 6.6 % | 10.6 % | 11.2 % | 44.2 % |
+| Energía depositada por efecto fotoeléctrico | 44.3 % | 57.7 % | 59.3 % | 91.0 % |
+| Energía depositada por efecto Compton | 55.7 % | 42.3 % | 40.7 % | 9.0 % |
+
+En el agua, solo el 10.6 % de las interacciones son fotoeléctricas, pero aportan el 57.7 % de la energía depositada: en el efecto fotoeléctrico el fotón cede toda su energía, mientras que en una dispersión Compton a 60 keV cede en promedio una fracción pequeña.
+
 ## 9.3 Convergencia con el número de fotones
 
 Energía depositada por fotón (keV) y su incertidumbre relativa:
@@ -117,8 +131,39 @@ Esta disposición de capas es **ilustrativa**: no representa una anatomía concr
 | D(z) hueso, 4.0–4.2 cm | (1.32 ± 0.05) × 10⁻¹⁴ Gy |
 | D(z) músculo, 5.0–5.2 cm | (2.4 ± 0.3) × 10⁻¹⁵ Gy |
 
+**Repetición con 10⁵ historias y comparación con músculo homogéneo** (2026-11-23, con `python informe/generar_figuras.py`; figura `informe/figuras/multicapa_dz.pdf`). Mismas capas, 60 keV, semilla 12345, vóxeles 20 × 20 × 50:
+
+| Rebanada | Phantom de capas | Músculo homogéneo (10 cm) | Cociente |
+|---|---|---|---|
+| 0–0.2 cm (adiposo) | (3.54 ± 0.09) × 10⁻¹⁵ Gy | (4.76 ± 0.11) × 10⁻¹⁵ Gy | 0.74 |
+| 3.8–4.0 cm (músculo, antes del hueso) | (3.41 ± 0.10) × 10⁻¹⁵ Gy | (3.72 ± 0.10) × 10⁻¹⁵ Gy | 0.92 |
+| 4.0–4.2 cm (hueso) | (1.465 ± 0.017) × 10⁻¹⁴ Gy | (3.63 ± 0.10) × 10⁻¹⁵ Gy | 4.04 |
+| 5.0–5.2 cm (músculo, detrás del hueso) | (2.12 ± 0.08) × 10⁻¹⁵ Gy | (2.89 ± 0.09) × 10⁻¹⁵ Gy | 0.73 |
+| 9.8–10 cm (músculo) | (6.3 ± 0.4) × 10⁻¹⁶ Gy | (9.3 ± 0.5) × 10⁻¹⁶ Gy | 0.67 |
+| Energía depositada por fotón | 29.01 ± 0.08 keV | 20.46 ± 0.07 keV | 1.42 |
+
+Balance de energía: error relativo 5.4 × 10⁻¹⁶ (capas) y 3.9 × 10⁻¹⁵ (músculo). La energía depositada con 10⁵ historias (29.01 ± 0.08 keV) es compatible con la de 10⁴ (28.78 ± 0.26 keV). El músculo detrás del hueso recibe un 27 % menos de dosis que en el bloque homogéneo. La diferencia antes del hueso (0.92, unas 2.3 desviaciones estándar) es compatible con que el hueso retrodispersa menos fotones que el músculo, pero no es significativa con esta estadística.
+
 La dosis en el hueso es unas 4 veces la del músculo vecino. En el modelo, esto se debe al mayor coeficiente fotoeléctrico del hueso (Ca, P). **Advertencia:** sin transporte de electrones, el cambio de dosis en las interfaces músculo–hueso es abrupto; en la realidad, los electrones que cruzan la interfaz lo suavizan en distancias del orden de su alcance (≲ 0.1 mm a estas energías). Además, el músculo detrás del hueso recibe menos dosis porque el hueso atenúa el haz.
 
-## 9.6 Validaciones
+## 9.6 Dependencia con la energía del haz
+
+Ejecutado el 2026-11-23 con `python informe/generar_figuras.py` (figura `informe/figuras/energia_tejidos.pdf`). Bloque homogéneo de 10 cm, haz de R = 1 cm, semilla 12345, N = 20 000 por punto, vóxeles 1 × 1 × 10 (solo se usa la energía total). Energía depositada en porcentaje de la incidente; incertidumbre ≤ 0.3 puntos:
+
+| Tejido | 20 keV | 30 | 40 | 50 | 60 | 80 | 100 | 150 | 200 | 300 keV |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Adiposo | 89.1 | 62.0 | 40.5 | 29.5 | 24.4 | 21.6 | 21.5 | 23.1 | 24.7 | 26.5 |
+| Agua | 93.6 | 77.2 | 55.8 | 40.3 | 32.0 | 25.7 | 24.2 | 24.8 | 25.9 | 27.7 |
+| Músculo | 93.9 | 79.3 | 58.5 | 43.2 | 34.0 | 27.1 | 25.5 | 25.9 | 26.9 | 28.6 |
+| Hueso cortical | 98.6 | 97.2 | 94.6 | 92.3 | 88.5 | 78.6 | 68.4 | 54.8 | 50.0 | 47.6 |
+
+- A 60 keV coinciden con las corridas de 10⁶ fotones de la sección 9.2 (24.4 frente a 24.6 %, 32.0 frente a 32.1 %, 34.0 frente a 34.1 %, 88.5 frente a 88.5 %).
+- A baja energía casi toda la energía se deposita en cualquier tejido: domina el efecto fotoeléctrico y el bloque es muy opaco.
+- En los tejidos blandos la fracción cae hasta un mínimo de 21–26 % alrededor de 100 keV y luego crece algo, porque en Compton el electrón recibe una fracción mayor de la energía del fotón a energías altas.
+- La diferencia entre hueso y músculo es máxima alrededor de 60 keV (54 puntos) y supera los 40 puntos entre 40 y 100 keV.
+
+La probabilidad fotoeléctrica μ_fot/μ_total de la misma figura se calcula directamente con los coeficientes de XCOM, sin simulación.
+
+## 9.7 Validaciones
 
 Ver `08_validacion_cientifica.md`.
