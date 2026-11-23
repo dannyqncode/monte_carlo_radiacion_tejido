@@ -167,3 +167,39 @@ La probabilidad fotoeléctrica μ_fot/μ_total de la misma figura se calcula dir
 ## 9.7 Validaciones
 
 Ver `08_validacion_cientifica.md`.
+
+## 9.8 Caso de aplicación: muslo humano
+
+Sección media del muslo de un adulto, haz anteroposterior de R = 1 cm, bloque de 16.5 × 16.5 × 16.5 cm. Ejecutado el 2026-11-23.
+
+```
+python main.py --energia 60 --fotones 1000000 --semilla 12345 --lado 16.5 --capas "adiposo:1,musculo:2.9,hueso_cortical:0.75,adiposo:1.4,hueso_cortical:0.75,musculo:8.7,adiposo:1"
+python informe/caso_muslo.py     # dosis por capa, caso sin fémur y figuras (--recalcular para repetir)
+```
+
+Figuras en `figuras/multicapa/lado16.5x16.5_adiposo1_musculo2.9_hueso_cortical0.75_adiposo1.4_hueso_cortical0.75_musculo8.7_adiposo1_<E>keV_N1000000/` (40, 60, 80 y 100 keV). Dosis por capa en `resultados/muslo/dosis_por_capa.json`.
+
+**Origen de la geometría.** Diámetro: circunferencia media de 51.7 cm en hombres ≥ 20 años (McDowell et al., 2009, tabla 45), suponiendo sección circular. Grasa y músculo anterior: 9.9 ± 4.7 mm y 28.6 ± 7.1 mm por MRI (Mechelli et al., 2019, tabla 1). Fémur: lectura aproximada de las figuras 6 y 8 de Pueyo et al. (2003) al 50 % de su longitud. La grasa posterior se supone igual a la anterior y el músculo posterior se obtiene por diferencia.
+
+Dosis media por capa a 60 keV (10⁻¹⁵ Gy por fotón; 10 lotes de 10⁵ historias, error estándar entre lotes):
+
+| Capa | Espesor (cm) | Con fémur | Sin fémur | Cociente |
+|---|---|---|---|---|
+| Grasa anterior | 1.0 | 1.421 ± 0.008 | 1.488 ± 0.005 | 0.955 |
+| Cuádriceps | 2.9 | 1.699 ± 0.004 | 1.902 ± 0.005 | 0.893 |
+| Cortical anterior | 0.75 | 5.311 ± 0.008 | 1.654 ± 0.004 | 3.21 |
+| Cavidad medular (adiposo) | 1.4 | 0.652 ± 0.004 | 1.461 ± 0.004 | 0.447 |
+| Cortical posterior | 0.75 | 3.189 ± 0.009 | 1.260 ± 0.006 | 2.53 |
+| Músculo posterior | 8.7 | 0.3532 ± 0.0008 | 0.6516 ± 0.0009 | 0.542 |
+| Grasa posterior | 1.0 | 0.0854 ± 0.0010 | 0.1469 ± 0.0012 | 0.581 |
+
+| Energía (keV) | E_dep con fémur | E_dep sin fémur | Dosis posterior con/sin fémur |
+|---|---|---|---|
+| 40 | 79.4 % | 70.7 % | 21.1 ± 0.1 % |
+| 60 | 65.0 % | 50.2 % | 54.2 ± 0.1 % |
+| 80 | 54.5 % | 41.9 % | 71.4 ± 0.2 % |
+| 100 | 48.9 % | 39.2 % | 80.0 ± 0.2 % |
+
+**Limitaciones.** Caso ilustrativo, no clínico: capas planas en lugar de un fémur cilíndrico, fuentes de poblaciones distintas, sin piel, cavidad medular como adiposo, haz monoenergético y deposición local de la energía.
+
+**Referencias.** McDowell MA, Fryar CD, Ogden CL. *Anthropometric reference data for children and adults: United States, 1988–1994*. Vital Health Stat 11(249), 2009. · Mechelli F, Arendt-Nielsen L, Stokes M, Agyapong-Badu S. *Methods and Protocols* 2(3):58, 2019, doi:10.3390/mps2030058. · Pueyo J, Ripalda P, Forriol F. *Rev Ortop Traumatol* 47:354–361, 2003.

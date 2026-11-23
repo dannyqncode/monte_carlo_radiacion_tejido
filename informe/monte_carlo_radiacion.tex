@@ -117,7 +117,7 @@ Departamento de Física, Universidad de Nariño
 % RESUMEN
 
 \begin{abstract}
-El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $3\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.\\
+El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $3\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.\\
 
 \textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
 \end{abstract}
@@ -2572,15 +2572,15 @@ La revisión permitió seleccionar los procesos físicos implementados (efecto f
 
 \subsection{Diseño e implementación computacional}
 
-Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió evaluar cada componente de forma independiente mediante 293 pruebas automáticas e incorporar nuevas capacidades solo después de comprobar las anteriores.
+Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió evaluar cada componente de forma independiente mediante 341 pruebas automáticas e incorporar nuevas capacidades solo después de comprobar las anteriores.
 
 \subsection{Representación geométrica y material}
 
-Se definió una caja rectangular de $10 \times 10 \times 10$ cm, dividida en $20 \times 20 \times 50$ vóxeles para el registro de la energía, con un haz circular de 1 cm de radio incidente en $z = 0$. Primero se utilizó agua homogénea como medio de referencia; después se incorporaron el tejido adiposo, el músculo esquelético y el hueso cortical, y finalmente un phantom de varias capas para estudiar el transporte en medios heterogéneos.
+Se definió una caja rectangular de $10 \times 10 \times 10$ cm, dividida en $20 \times 20 \times 50$ vóxeles para el registro de la energía, con un haz circular de 1 cm de radio incidente en $z = 0$. Primero se utilizó agua homogénea como medio de referencia; después se incorporaron el tejido adiposo, el músculo esquelético y el hueso cortical, y finalmente un phantom de varias capas para estudiar el transporte en medios heterogéneos. Como caso de aplicación se modeló además la sección media del muslo humano mediante siete capas en un bloque de $16.5 \times 16.5 \times 16.5$ cm, con espesores basados en datos anatómicos publicados (Sección~\ref{sec:muslo}).
 
 \subsection{Ejecución de las simulaciones}
 
-Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, y un phantom de capas con $10^5$ historias. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
+Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, y un phantom de capas con $10^5$ historias. El modelo del muslo se simuló a 40, 60, 80 y 100 keV con $10^6$ historias, con el fémur y con el fémur reemplazado por músculo. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
 
 \subsection{Verificación, validación y análisis}
 
@@ -2601,7 +2601,7 @@ El proyecto comprendió el desarrollo de un modelo computacional propio basado e
 
 Asimismo, se verificaron los componentes computacionales y se evaluaron las predicciones mediante comparaciones con soluciones analíticas y datos de referencia. Se caracterizó la influencia del número de historias sobre la incertidumbre estadística y se establecieron las limitaciones asociadas con las aproximaciones físicas adoptadas.
 
-El modelo se extendió a tejidos biológicos de referencia y a un medio heterogéneo de varias capas, lo que permitió estudiar problemas concretos de interés en Física Médica.
+El modelo se extendió a tejidos biológicos de referencia y a un medio heterogéneo de varias capas, incluido un modelo ilustrativo del muslo humano, lo que permitió estudiar problemas concretos de interés en Física Médica.
 
 \subsection{Limitaciones del proyecto}
 
@@ -2628,7 +2628,7 @@ El modelo descrito en las secciones anteriores se implementó desde cero en Pyth
 
 \subsection{Arquitectura del código}
 
-El motor está organizado en módulos independientes, cada uno con sus propias pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 293 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
+El motor está organizado en módulos independientes, cada uno con sus propias pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 341 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
 
 \begin{table}[H]
 \centering
@@ -2690,7 +2690,9 @@ while foton.activo:
     foton.direccion = resultado.direccion_final
 \end{lstlisting}
 
-Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir el material y el número de fotones, un visor tridimensional interactivo de trayectorias y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
+Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas y su tamaño lateral, un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa, y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
+
+Antes de simular, la ventana de configuración rechaza energías fuera del intervalo de 1--300 keV, espesores nulos y haces más anchos que el bloque.
 
 \subsection{Condiciones de simulación}
 
@@ -2905,6 +2907,59 @@ $E_{dep}$ (keV/fotón) & $29.01 \pm 0.08$ & $20.46 \pm 0.07$ & 1.42 \\
 La capa de hueso recibe una dosis cuatro veces mayor que el músculo en la misma posición, y actúa como un blindaje: el músculo situado detrás de ella recibe un 27\,\% menos de dosis que en el bloque homogéneo. El balance de energía se cerró con un error relativo de $5\times10^{-16}$, lo que confirma que el paso de los fotones entre capas no pierde ni crea energía.
 
 Este resultado debe interpretarse con cuidado. Como el modelo no transporta electrones, el cambio de dosis en las interfaces músculo--hueso es abrupto; en la realidad, los electrones secundarios que cruzan la interfaz lo suavizan en distancias del orden de su alcance (por debajo de 0.1 mm a estas energías). Las comparaciones de códigos de referencia muestran que la dosis cerca de las interfaces es precisamente la región más sensible al transporte de electrones \parencite{chibaniLi2002}.
+
+\subsection{Caso de aplicación: muslo humano}
+\label{sec:muslo}
+
+Como aplicación a una anatomía concreta, se modeló la sección media del muslo de un adulto, atravesada por un haz anteroposterior. El diámetro de 16.5 cm se obtuvo de la circunferencia media del muslo en hombres de 20 años o más, 51.7 cm \parencite{McDowell2009}, suponiendo una sección circular. La grasa subcutánea y el músculo anterior (recto femoral y vasto intermedio) corresponden a los espesores medidos con resonancia magnética, $9.9 \pm 4.7$ mm y $28.6 \pm 7.1$ mm \parencite{Mechelli2019}. Las dimensiones del fémur se leyeron de forma aproximada en las gráficas de un estudio con tomografía a la mitad de su longitud \parencite{Pueyo2003}. La grasa posterior se supuso igual a la anterior y el músculo posterior se obtuvo por diferencia (Tabla~\ref{tab:muslo_capas}).
+
+\begin{table}[H]
+\centering
+\caption{Phantom de muslo y dosis media por capa a 60 keV, con el fémur y con el fémur reemplazado por músculo. Dosis en $10^{-15}$ Gy por fotón incidente; $10^6$ historias en 10 lotes independientes; la incertidumbre es el error estándar entre lotes.}
+\label{tab:muslo_capas}
+\footnotesize
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Capa} & \textbf{Material} & \textbf{cm} & \textbf{Con fémur} & \textbf{Sin fémur} & \textbf{Cociente} \\
+\midrule
+Grasa anterior & Adiposo & 1.0 & $1.421 \pm 0.008$ & $1.488 \pm 0.005$ & 0.955 \\
+Cuádriceps & Músculo & 2.9 & $1.699 \pm 0.004$ & $1.902 \pm 0.005$ & 0.893 \\
+Cortical anterior & Hueso cortical & 0.75 & $5.311 \pm 0.008$ & $1.654 \pm 0.004$ & 3.21 \\
+Cavidad medular & Adiposo & 1.4 & $0.652 \pm 0.004$ & $1.461 \pm 0.004$ & 0.447 \\
+Cortical posterior & Hueso cortical & 0.75 & $3.189 \pm 0.009$ & $1.260 \pm 0.006$ & 2.53 \\
+Músculo posterior & Músculo & 8.7 & $0.3532 \pm 0.0008$ & $0.6516 \pm 0.0009$ & 0.542 \\
+Grasa posterior & Adiposo & 1.0 & $0.0854 \pm 0.0010$ & $0.1469 \pm 0.0012$ & 0.581 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/muslo_dz.pdf}
+\caption{Izquierda: dosis en profundidad en el phantom de muslo a 60 keV, con fémur y con el fémur reemplazado por músculo. Derecha: dosis media en el músculo posterior, en porcentaje de la obtenida sin fémur, para cuatro energías.}
+\label{fig:muslo}
+\end{figure}
+
+A 60 keV, la cortical anterior recibe 3.2 veces la dosis que tendría músculo en la misma posición, y el músculo situado detrás del fémur recibe el $54.2 \pm 0.1$\,\% de la dosis del caso sin hueso. Este blindaje depende fuertemente de la energía (Tabla~\ref{tab:muslo_energia}): el fémur reduce la dosis posterior un 79\,\% a 40 keV y solo un 20\,\% a 100 keV, porque al aumentar la energía disminuye la importancia del efecto fotoeléctrico en el hueso.
+
+\begin{table}[H]
+\centering
+\caption{Energía depositada en el muslo, en porcentaje de la incidente, y dosis en el músculo posterior con fémur, en porcentaje de la dosis sin fémur ($10^6$ historias por caso). El balance de energía se cerró con error relativo $\le 1\times10^{-14}$ en todos los casos.}
+\label{tab:muslo_energia}
+\small
+\begin{tabular}{cccc}
+\toprule
+\textbf{$E$ (keV)} & \textbf{$E_{dep}$ con fémur} & \textbf{$E_{dep}$ sin fémur} & \textbf{Dosis posterior} \\
+\midrule
+40 & 79.4 & 70.7 & $21.1 \pm 0.1$ \\
+60 & 65.0 & 50.2 & $54.2 \pm 0.1$ \\
+80 & 54.5 & 41.9 & $71.4 \pm 0.2$ \\
+100 & 48.9 & 39.2 & $80.0 \pm 0.2$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Este caso es ilustrativo y no representa a un paciente. Las capas son láminas planas perpendiculares al haz, mientras que el fémur real es aproximadamente cilíndrico y un haz de 1 cm de radio no lo atraviesa con el mismo espesor en todos sus puntos; por ello, el blindaje calculado es solo una estimación simplificada. Además, las fuentes anatómicas corresponden a poblaciones distintas, no se incluye la piel, la cavidad medular se aproxima como tejido adiposo, el haz es monoenergético y la dosis junto a las interfaces hueso--tejido está afectada por la aproximación de deposición local.
 
 \subsection{Convergencia estadística}
 
@@ -3141,7 +3196,7 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 \label{sec:conclusiones}
 
 \begin{enumerate}
-    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 293 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica, visor 3D y plataforma web.
+    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 341 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica, visor 3D y plataforma web.
 
     \item El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones $D(z)$ y $D(x,y)$ en phantoms homogéneos y de varias capas. A 60 keV, la energía depositada por fotón fue de $14.739 \pm 0.019$ keV en tejido adiposo, $19.231 \pm 0.022$ keV en agua, $20.470 \pm 0.023$ keV en músculo y $53.114 \pm 0.018$ keV en hueso cortical.
 
@@ -3150,6 +3205,8 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
     \item El modelo se validó frente a soluciones analíticas y datos de referencia: interpolación de coeficientes con error $\le 0.45$\,\% frente a XCOM, ley de Beer--Lambert sin desviaciones significativas (máx.\ $|z| = 2.87$), distribución de Klein--Nishina ($p = 0.29$--$0.43$), energía transferida con diferencia $\le 1.25$\,\% frente a $\mu_{en}/\rho$ del NIST, y conservación de la energía con error relativo $< 3\times10^{-14}$.
 
     \item La deposición de energía depende fuertemente del tejido: a 60 keV el hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo. Este contraste es máximo alrededor de 60 keV. En un medio heterogéneo, una capa de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del músculo situado detrás.
+
+    \item En el modelo ilustrativo de la sección media del muslo humano, la cortical anterior del fémur recibe a 60 keV 3.2 veces la dosis que tendría músculo en la misma posición. El blindaje sobre el músculo posterior depende fuertemente de la energía: la dosis se reduce un 79\,\% a 40 keV, un 46\,\% a 60 keV, un 29\,\% a 80 keV y un 20\,\% a 100 keV respecto al mismo modelo sin hueso.
 
     \item Las principales limitaciones del modelo son la ausencia de transporte de electrones (deposición local), la distribución angular aproximada de la dispersión Rayleigh y la falta de comparación con un código de referencia. Por ello, los resultados son válidos como modelo de estudio y no constituyen una herramienta clínica.
 \end{enumerate}

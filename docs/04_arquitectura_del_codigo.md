@@ -51,7 +51,7 @@ Si se repite exactamente la misma simulación, su carpeta se sobrescribe.
 | `dosimetria.py` | Malla de vóxeles, masas, conversión a Gy | `MallaVoxeles`, `dosis_gy`, `KEV_A_J` |
 | `simulacion.py` | Fuente, bucle de historias, tallies, balance, guardado, aviso de avance | `ConfiguracionSimulacion`, `simular`, `ResultadoSimulacion`, `SimulacionCancelada` |
 | `graficas.py` | Figuras de geometría y resultados | `figuras_simulacion` |
-| `dialogo.py` | Ventanas (tkinter): elegir material y fotones; barra de progreso; mensaje final | `pedir_configuracion`, `DialogoSimulacion`, `VentanaProgreso`, `miles` |
+| `dialogo.py` | Ventanas (tkinter): elegir energía, fotones, phantom y tamaño lateral; validación; barra de progreso; mensaje final | `pedir_configuracion`, `DialogoConfiguracion`, `validar_configuracion`, `DialogoSimulacion`, `VentanaProgreso`, `miles` |
 | `validacion.py` | Validaciones físicas y numéricas | `ejecutar_validaciones` |
 
 En `main.py`:
@@ -64,7 +64,7 @@ En `main.py`:
 
 ```
 python main.py
-  ├─ ¿faltan --capas o --fotones? → pedir_configuracion()   (ventana: material y número de fotones)
+  ├─ ¿faltan --capas o --fotones? → pedir_configuracion()   (ventana: energía, fotones, phantom y tamaño lateral)
   ├─ VentanaProgreso (solo en modo con ventanas) y barra_terminal
   └─ simular(config, progreso=avance)
        ├─ phantom_multicapa(capas) ── cargar_material(nombre) ── datos/*.csv
@@ -88,12 +88,13 @@ Si se cierra la ventana de progreso durante la simulación, se lanza `Simulacion
 
 | Comando | Comportamiento |
 |---|---|
-| `python main.py` | Ventana para elegir material (bloque homogéneo de 10 cm) y número de fotones (2 a 10 000 000); ventana de progreso |
-| `python main.py --capas "musculo:10" --fotones 50000` | Sin ventanas: solo la barra de la terminal |
-| `python main.py --capas "adiposo:1,musculo:3,hueso_cortical:1,musculo:5"` | Varias capas (solo desde el comando); se pide el número de fotones |
+| `python main.py` | Ventana para elegir energía (1–300 keV, sin valor por defecto), fotones (2 a 10 000 000), phantom homogéneo o de varias capas y tamaño lateral; valida antes de simular |
+| `python main.py --capas "musculo:10" --fotones 50000` | Sin ventanas: solo la barra de la terminal (60 keV y 10 × 10 cm si no se indican) |
+| `python main.py --capas "adiposo:1,musculo:3,hueso_cortical:1,musculo:5"` | Capas fijadas por comando; la ventana pide solo lo que falta |
+| `python main.py --capas "agua:10" --fotones 50000 --lado 20 15` | Bloque de 20 × 15 cm; con un solo valor, `--lado 20`, x = y |
 | `python main.py --validar` | Ejecuta las validaciones de `08_validacion_cientifica.md` |
 
-Otras opciones: `--energia`, `--semilla`, `--voxeles`, `--radio-haz`, `--corte`, `--rayleigh`, `--trayectorias`, `--nombre`. Ver `python main.py --help`.
+Otras opciones: `--energia`, `--lado`, `--semilla`, `--voxeles`, `--radio-haz`, `--corte`, `--rayleigh`, `--trayectorias`, `--nombre`. Ver `python main.py --help`.
 
 ## Decisiones de diseño
 
@@ -105,16 +106,16 @@ Otras opciones: `--energia`, `--semilla`, `--voxeles`, `--radio-haz`, `--corte`,
 
 ## Pruebas (`tests/`)
 
-`python -m pytest`: **293 pruebas**, todas aprobadas (2026-11-18, ~4 s).
+`python -m pytest`: **341 pruebas**, todas aprobadas (2026-11-23, ~13 s).
 
 | Archivo | Pruebas | Qué verifica |
 |---|---|---|
 | `test_materiales.py` | 137 | Coeficientes frente a valores XCOM fuera de la malla, bordes de absorción, sin extrapolación, μ = (μ/ρ)ρ |
+| `test_dialogo.py` | 64 | Ventanas: energía, capas, tamaño lateral, valores inválidos, opciones de terminal, carpeta de salida, cancelación, mensajes finales |
 | `test_geometria.py` | 33 | Clasificación dentro/frontera/fuera, distancia a la salida |
 | `test_fotones.py` | 23 | Dirección unitaria, energías válidas, fotón terminado inmodificable |
 | `test_interacciones.py` | 23 | Klein-Nishina (χ²), límite de Thomson, conservación E = E' + T, rotación, selección de procesos |
 | `test_phantom.py` | 20 | Capas, índices, masas de rebanadas mixtas |
-| `test_dialogo.py` | 16 | Ventanas: elección, valores inválidos, cancelación, mensajes finales |
 | `test_transporte.py` | 15 | Beer-Lambert (también en dos materiales), τ conservada en interfaces, escapes, balance por historia |
 | `test_simulacion.py` | 12 | Balance global, haz uniforme, reproducibilidad, guardado, aviso de avance |
 | `test_dosimetria.py` | 9 | keV → J, masas de vóxeles, índices |

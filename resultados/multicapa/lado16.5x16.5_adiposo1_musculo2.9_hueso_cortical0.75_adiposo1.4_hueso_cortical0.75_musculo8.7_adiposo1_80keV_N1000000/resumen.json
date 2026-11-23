@@ -1,0 +1,86 @@
+{
+  "configuracion": {
+    "energia_kev": 80.0,
+    "n_fotones": 1000000,
+    "semilla": 12345,
+    "capas": [
+      [
+        "adiposo",
+        1.0
+      ],
+      [
+        "musculo",
+        2.9
+      ],
+      [
+        "hueso_cortical",
+        0.75
+      ],
+      [
+        "adiposo",
+        1.4
+      ],
+      [
+        "hueso_cortical",
+        0.75
+      ],
+      [
+        "musculo",
+        8.7
+      ],
+      [
+        "adiposo",
+        1.0
+      ]
+    ],
+    "lado_x_cm": 16.5,
+    "lado_y_cm": 16.5,
+    "voxeles": [
+      20,
+      20,
+      50
+    ],
+    "radio_haz_cm": 1.0,
+    "corte_kev": 1.0,
+    "max_interacciones": 1000,
+    "modelo_rayleigh": "thomson",
+    "n_trayectorias": 30
+  },
+  "phantom": "adiposo 0-1 cm | musculo 1-3.9 cm | hueso_cortical 3.9-4.65 cm | adiposo 4.65-6.05 cm | hueso_cortical 6.05-6.8 cm | musculo 6.8-15.5 cm | adiposo 15.5-16.5 cm",
+  "aproximacion": "Deposición local: la energía transferida a electrones se deposita en el punto de interacción (sin transporte de electrones). La dosis calculada es aproximada.",
+  "n_fotones": 1000000,
+  "eventos": {
+    "fotoelectrico": 420292,
+    "compton": 2470206,
+    "rayleigh": 193135
+  },
+  "terminaciones": {
+    "absorbido": 420292,
+    "escapado": 579708,
+    "corte_energia": 0,
+    "limite_eventos": 0,
+    "error_numerico": 0
+  },
+  "fotones_con_dispersion": 898047,
+  "escapes": {
+    "transmitidos_z_max": 99954,
+    "retrodispersados_z0": 268529,
+    "laterales": 211225,
+    "primarios_sin_colision": 32104
+  },
+  "balance_kev": {
+    "incidente": 80000000.0,
+    "depositada": 43602226.32897389,
+    "transferida_fotoelectrico": 25441432.465323478,
+    "transferida_compton": 18160793.86365117,
+    "depositada_corte": 0.0,
+    "escapada": 36397773.67102486,
+    "no_contabilizada": 0.0
+  },
+  "balance_error_relativo": 1.5646219253540038e-14,
+  "energia_depositada_media_por_foton_kev": 43.60222632897389,
+  "error_estandar_kev": 0.031980956026151246,
+  "incertidumbre_relativa": 0.0007334707128222888,
+  "dosis_media_phantom_gy_por_foton": 1.4029347245437434e-15,
+  "tiempo_s": 184.54429670001264
+}

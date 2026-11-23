@@ -16,12 +16,22 @@ from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
 
 NOMBRES = {"agua": "Agua", "adiposo": "Tejido adiposo", "musculo": "Músculo", "hueso_cortical": "Hueso cortical"}
+CASOS = {**NOMBRES, "multicapa": "Phantom multicapa"}
+CAPAS_MULTICAPA = [("adiposo", 1.0), ("musculo", 2.9), ("hueso_cortical", 0.75), ("adiposo", 1.4),
+                   ("hueso_cortical", 0.75), ("musculo", 8.7), ("adiposo", 1.0)]
+LADO_MULTICAPA = 16.5
 FONDO_TEJIDO = {"agua": "#d6eaf8", "adiposo": "#fdebd0", "musculo": "#f5b7b1", "hueso_cortical": "#e5e7e9"}
 COLOR_EVENTO = {"compton": "tab:blue", "rayleigh": "tab:green", "fotoelectrico": "tab:red"}
 COLOR_FOTON = "#e2a229"      # dorado del póster
 VELOCIDAD = 0.45             # cm por fotograma (solo visual)
 SEPARACION = 2               # fotogramas entre la entrada de un fotón y el siguiente
 PAUSA_FINAL = 25             # fotogramas quietos al final
+
+
+def geometria(caso):
+    """(capas, lado lateral, profundidad total) en cm."""
+    capas, lado = (CAPAS_MULTICAPA, LADO_MULTICAPA) if caso == "multicapa" else ([(caso, 10.0)], 10.0)
+    return capas, lado, sum(e for _, e in capas)
 
 
 def preparar(trayectoria):
@@ -46,8 +56,9 @@ def posicion(f, s, clave="xz"):
 
 def trayectorias(material, n_fotones, energia_kev, semilla):
     """Simula y devuelve las trayectorias preparadas, el fotograma de entrada de cada una y el total."""
-    r = simular(ConfiguracionSimulacion(energia_kev=energia_kev, n_fotones=n_fotones, semilla=semilla,
-                                        capas=[(material, 10.0)], voxeles=(2, 2, 2), n_trayectorias=n_fotones))
+    capas, lado, _ = geometria(material)
+    r = simular(ConfiguracionSimulacion(energia_kev=energia_kev, n_fotones=n_fotones, semilla=semilla, capas=capas,
+                                        lado_x_cm=lado, lado_y_cm=lado, voxeles=(2, 2, 2), n_trayectorias=n_fotones))
     fotones = [preparar(t) for t in r.trayectorias]
     inicio = [i * SEPARACION for i in range(len(fotones))]
     duracion = [int(np.ceil(f["s"][-1] / VELOCIDAD)) + 1 for f in fotones]
@@ -66,21 +77,27 @@ def animar(material, n_fotones, energia_kev, semilla):
 
     fig, ax = plt.subplots(figsize=(6.4, 7.2), dpi=90)
     fig.subplots_adjust(left=0.12, right=0.97, top=0.88, bottom=0.21)
-    ax.add_patch(plt.Rectangle((-5, 0), 10, 10, facecolor=FONDO_TEJIDO[material], edgecolor="#52514e", lw=1.2))
+    capas, lado, prof = geometria(material)
+    m, z0 = lado / 2, 0.0
+    for tejido, e in capas:
+        ax.add_patch(plt.Rectangle((-m, z0), lado, e, facecolor=FONDO_TEJIDO[tejido], edgecolor="#52514e", lw=1.2))
+        if len(capas) > 1:
+            ax.text(m - 0.15, z0 + e / 2, NOMBRES[tejido], ha="right", va="center", fontsize=7.5, color="#52514e")
+        z0 += e
     for x in (-0.9, 0, 0.9):
         ax.annotate("", xy=(x, -0.15), xytext=(x, -1.6), arrowprops=dict(arrowstyle="-|>", color=COLOR_FOTON, lw=2))
     ax.text(0, -1.9, f"haz de {energia_kev:g} keV", ha="center", va="bottom", fontsize=10, color="#52514e")
-    ax.set(xlim=(-6, 6), ylim=(10.8, -2.6), xlabel="x (cm)", ylabel="z, profundidad (cm)")
+    ax.set(xlim=(-m - 1, m + 1), ylim=(prof + 0.8, -2.6), xlabel="x (cm)", ylabel="z, profundidad (cm)")
     ax.set_aspect("equal")
-    fig.suptitle(f"{NOMBRES[material]}: {n_fotones} fotones simulados", fontsize=14, fontweight="bold")
+    fig.suptitle(f"{CASOS[material]}: {n_fotones} fotones simulados", fontsize=14, fontweight="bold")
     ax.set_title("Trayectorias reales del simulador, proyección x-z", fontsize=10, color="#52514e")
     for evento, color in COLOR_EVENTO.items():
         ax.plot([], [], "o", color=color, ms=6, label=evento.capitalize().replace("Fotoelectrico", "Fotoeléctrico"))
     ax.plot([], [], "x", color="#52514e", ms=6, label="Escape")
     ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.17), ncol=4, fontsize=9, frameon=False)
-    fig.text(0.5, 0.025, "Un fotón puede salir por las caras y = ±5 cm y parecer que se detiene dentro.",
+    fig.text(0.5, 0.025, f"Un fotón puede salir por las caras y = ±{m:g} cm y parecer que se detiene dentro.",
              ha="center", fontsize=8, color="#52514e")
-    contador = ax.text(-5.9, 10.65, "", fontsize=10, va="bottom", color="#0b0b0b")
+    contador = ax.text(-m - 0.9, prof + 0.65, "", fontsize=10, va="bottom", color="#0b0b0b")
 
     lineas = [ax.plot([], [], "-", color="#52514e", lw=0.9, alpha=0.75)[0] for _ in fotones]
     cabezas = [ax.plot([], [], "o", color=COLOR_FOTON, ms=5, mec="white", mew=0.6, zorder=5)[0] for _ in fotones]
@@ -125,29 +142,37 @@ def animar(material, n_fotones, energia_kev, semilla):
 def animar_3d(material, n_fotones, energia_kev, semilla):
     """Misma animación en perspectiva, con la cámara girando 360° alrededor del bloque."""
     fotones, inicio, n_frames, terminaciones = trayectorias(material, n_fotones, energia_kev, semilla)
-    altura = lambda z: 10 - z  # noqa: E731  (la cara de entrada, z = 0, queda arriba)
+    capas, lado, prof = geometria(material)
+    m = lado / 2
+    altura = lambda z: prof - z  # noqa: E731  (la cara de entrada, z = 0, queda arriba)
 
     fig = plt.figure(figsize=(7, 7.4), dpi=90)
     ax = fig.add_axes([0.0, 0.1, 1.0, 0.8], projection="3d")
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
     # bloque de tejido: caras translúcidas y aristas
-    v = np.array([[x, y, h] for x in (-5, 5) for y in (-5, 5) for h in (0, 10)])
     caras = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]
-    ax.add_collection3d(Poly3DCollection([v[c] for c in caras], facecolor=FONDO_TEJIDO[material],
-                                         edgecolor="#52514e", linewidths=0.8, alpha=0.18))
+    z0 = 0.0
+    for tejido, e in capas:
+        v = np.array([[x, y, h] for x in (-m, m) for y in (-m, m) for h in (prof - z0 - e, prof - z0)])
+        ax.add_collection3d(Poly3DCollection([v[c] for c in caras], facecolor=FONDO_TEJIDO[tejido],
+                                             edgecolor="#52514e", linewidths=0.8,
+                                             alpha=0.18 if len(capas) == 1 else 0.09, zorder=1))
+        z0 += e
+    ax.computed_zorder = len(capas) == 1  # con varias capas, los fotones siempre por encima
     for x in (-0.9, 0, 0.9):
-        ax.plot([x, x], [0, 0], [13, 10.2], color=COLOR_FOTON, lw=2.2)
-        ax.plot([x], [0], [10.4], "v", color=COLOR_FOTON, ms=7)
+        ax.plot([x, x], [0, 0], [prof + 3, prof + 0.2], color=COLOR_FOTON, lw=2.2)
+        ax.plot([x], [0], [prof + 0.4], "v", color=COLOR_FOTON, ms=7)
 
-    ax.set(xlim=(-6, 6), ylim=(-6, 6), zlim=(0, 13), xlabel="x (cm)", ylabel="y (cm)")
+    ax.set(xlim=(-m - 1, m + 1), ylim=(-m - 1, m + 1), zlim=(0, prof + 3), xlabel="x (cm)", ylabel="y (cm)")
     ax.set_zlabel("z, profundidad (cm)")
-    ax.set_zticks([10, 8, 6, 4, 2, 0], labels=["0", "2", "4", "6", "8", "10"])
-    ax.set_box_aspect((12, 12, 13))
+    marcas_z = np.arange(0, prof + 1e-9, 2 if prof <= 10 else 4)
+    ax.set_zticks(prof - marcas_z, labels=[f"{p:g}" for p in marcas_z])
+    ax.set_box_aspect((lado + 2, lado + 2, prof + 3))
     ax.grid(False)  # sin cuadrícula ni paredes grises: el bloque de tejido es la referencia
     for eje in (ax.xaxis, ax.yaxis, ax.zaxis):
         eje.set_pane_color((1, 1, 1, 0))
-    fig.suptitle(f"{NOMBRES[material]}: {n_fotones} fotones simulados (3D)", fontsize=14, fontweight="bold", y=0.97)
+    fig.suptitle(f"{CASOS[material]}: {n_fotones} fotones simulados (3D)", fontsize=14, fontweight="bold", y=0.97)
     fig.text(0.5, 0.915, f"Trayectorias reales del simulador · haz de {energia_kev:g} keV",
              ha="center", fontsize=10, color="#52514e")
     proxies = [plt.Line2D([], [], ls="", marker="o", color=c, ms=6) for c in COLOR_EVENTO.values()]
@@ -199,7 +224,7 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
 
 def main():
     p = argparse.ArgumentParser(description="GIF de trayectorias de fotones simuladas.")
-    p.add_argument("--materiales", nargs="+", default=list(NOMBRES), choices=list(NOMBRES))
+    p.add_argument("--materiales", nargs="+", default=list(CASOS), choices=list(CASOS))
     p.add_argument("--vista", choices=("2d", "3d", "ambas"), default="ambas")
     p.add_argument("--fotones", type=int, default=None, help="por defecto: 40 en 2D y 30 en 3D")
     p.add_argument("--energia", type=float, default=60.0)

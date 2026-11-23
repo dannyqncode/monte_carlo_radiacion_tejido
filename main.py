@@ -1,6 +1,7 @@
 
 import argparse
 import json
+import math
 import sys
 import time
 from pathlib import Path
@@ -14,18 +15,22 @@ matplotlib.use("Agg")  # solo guardar figuras, sin ventanas
 
 from dialogo import miles  # noqa: E402
 from graficas import figuras_simulacion  # noqa: E402
+from materiales import materiales_disponibles  # noqa: E402
 from phantom import leer_capas  # noqa: E402
 from simulacion import ConfiguracionSimulacion, SimulacionCancelada, simular  # noqa: E402
 
 
-def argumentos():
+def argumentos(argv=None):
     p = argparse.ArgumentParser(description="Simulación Monte Carlo de fotones en un phantom de capas.")
-    p.add_argument("--energia", type=float, default=60.0, help="energía inicial (keV), 1-300")
+    p.add_argument("--energia", type=float, default=None,
+                   help="energía inicial (keV), 1-300 (sin ventana, 60 si no se indica)")
     p.add_argument("--fotones", type=int, default=None,
                    help="número de historias (si no se indica, se pide en un cuadro de diálogo)")
     p.add_argument("--semilla", type=int, default=12345)
     p.add_argument("--capas", default=None,
                    help='"material:espesor_cm,..." desde z = 0 (si no se indica, se elige el material en una ventana)')
+    p.add_argument("--lado", type=float, nargs="+", default=None, metavar="CM",
+                   help="tamaño lateral del bloque: un valor (x = y) o dos (x y); 10 cm si no se indica")
     p.add_argument("--voxeles", type=int, nargs=3, default=(20, 20, 50), metavar=("NX", "NY", "NZ"))
     p.add_argument("--radio-haz", type=float, default=1.0, help="radio del haz (cm)")
     p.add_argument("--corte", type=float, default=1.0, help="energía de corte (keV)")
@@ -34,13 +39,40 @@ def argumentos():
     p.add_argument("--trayectorias", type=int, default=30, help="historias cuya trayectoria se dibuja")
     p.add_argument("--nombre", default=None, help="nombre de la subcarpeta de salida (dentro de la carpeta del material)")
     p.add_argument("--validar", action="store_true", help="ejecuta las validaciones físicas y numéricas")
-    return p.parse_args()
+    a = p.parse_args(argv)
+    if a.energia is not None and not 1 <= a.energia <= 300:
+        p.error("--energia debe estar entre 1 y 300 keV")
+    if a.fotones is not None and a.fotones < 2:
+        p.error("--fotones debe ser al menos 2")
+    if not (math.isfinite(a.radio_haz) and a.radio_haz > 0):
+        p.error("--radio-haz debe ser mayor que 0 cm")
+    if a.capas is not None:
+        try:
+            capas = leer_capas(a.capas)
+        except ValueError:
+            p.error('--capas debe tener la forma "material:espesor,..."')
+        for material, espesor in capas:
+            if material not in materiales_disponibles():
+                p.error(f"material desconocido: {material}")
+            if not (math.isfinite(espesor) and espesor > 0):
+                p.error(f"el espesor de {material} debe ser mayor que 0 cm")
+    if a.lado is not None:
+        if len(a.lado) > 2:
+            p.error("--lado admite uno o dos valores")
+        a.lado = (a.lado[0], a.lado[-1])
+        if not all(math.isfinite(l) and l > 0 for l in a.lado):
+            p.error("--lado debe ser mayor que 0 cm")
+        if a.radio_haz > min(a.lado) / 2:
+            p.error(f"el haz (diámetro {2 * a.radio_haz:g} cm) es más ancho que el bloque")
+    return a
 
 
-def carpeta_salida(capas: list[tuple[str, float]], energia_kev: float, n_fotones: int, nombre: str | None = None) -> str:
+def carpeta_salida(capas: list[tuple[str, float]], energia_kev: float, n_fotones: int, nombre: str | None = None,
+                   lado_x_cm: float = 10.0, lado_y_cm: float = 10.0) -> str:
     """Ruta relativa 'material/simulación' dentro de resultados/ y figuras/.
 
     Un solo material va a su carpeta (agua/60keV_N10000); varias capas van a multicapa/.
+    Un tamaño lateral distinto de 10 cm añade un prefijo (lado20x15_60keV_N10000).
     """
     if len(capas) == 1:
         material, espesor = capas[0]
@@ -49,6 +81,8 @@ def carpeta_salida(capas: list[tuple[str, float]], energia_kev: float, n_fotones
     else:
         grupo = "multicapa"
         sim = "_".join(f"{m}{e:g}" for m, e in capas) + f"_{energia_kev:g}keV_N{n_fotones}"
+    if (lado_x_cm, lado_y_cm) != (10, 10):
+        sim = f"lado{lado_x_cm:.10g}x{lado_y_cm:.10g}_{sim}"
     return f"{grupo}/{nombre or sim}"
 
 
@@ -59,24 +93,27 @@ def main():
         ejecutar_validaciones(RAIZ / "resultados" / "validacion", RAIZ / "figuras" / "validacion")
         return
 
-    interactivo = args.capas is None or args.fotones is None
+    capas = leer_capas(args.capas) if args.capas else None
+    interactivo = capas is None or args.fotones is None
     if interactivo:
-        from dialogo import ESPESOR_CM, pedir_configuracion
-        eleccion = pedir_configuracion(pedir_material=args.capas is None, pedir_fotones=args.fotones is None)
+        from dialogo import pedir_configuracion
+        eleccion = pedir_configuracion(args.energia, args.fotones, capas, args.lado, args.radio_haz)
         if eleccion is None:
             print("Simulación cancelada.")
             return
-        material, n = eleccion
-        args.capas = args.capas or f"{material}:{ESPESOR_CM:g}"
-        args.fotones = args.fotones or n
+        energia, fotones, capas = eleccion.energia_kev, eleccion.n_fotones, eleccion.capas
+        lado_x, lado_y = eleccion.lado_x_cm, eleccion.lado_y_cm
+    else:
+        energia, fotones = 60.0 if args.energia is None else args.energia, args.fotones
+        lado_x, lado_y = args.lado or (10.0, 10.0)
 
     config = ConfiguracionSimulacion(
-        energia_kev=args.energia, n_fotones=args.fotones, semilla=args.semilla, capas=leer_capas(args.capas),
+        energia_kev=energia, n_fotones=fotones, semilla=args.semilla, capas=capas, lado_x_cm=lado_x, lado_y_cm=lado_y,
         voxeles=tuple(args.voxeles), radio_haz_cm=args.radio_haz, corte_kev=args.corte,
         max_interacciones=args.max_interacciones, modelo_rayleigh=args.rayleigh, n_trayectorias=args.trayectorias)
-    nombre = carpeta_salida(config.capas, args.energia, args.fotones, args.nombre)
+    nombre = carpeta_salida(config.capas, energia, fotones, args.nombre, lado_x, lado_y)
     medio = " + ".join(f"{mat} ({esp:g} cm)" for mat, esp in config.capas)
-    titulo = f"Simulando {miles(config.n_fotones)} fotones de {config.energia_kev:g} keV en {medio}"
+    titulo = f"Simulando {miles(config.n_fotones)} fotones de {config.energia_kev:g} keV en {medio}, sección {lado_x:g} × {lado_y:g} cm"
 
     ventana = None
     if interactivo:

@@ -108,3 +108,152 @@ def test_mensajes_finales(raiz, principal):
     otra.error("algo salió mal", esperar=False)
     assert any("falló" in w.cget("text") for w in otra.marco.winfo_children() if isinstance(w, tk.Label))
     otra.raiz.destroy()
+
+
+# --- ventana de configuración ---------------------------------------------------
+
+import sys  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+from dialogo import DialogoConfiguracion, Eleccion, validar_configuracion  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from main import argumentos, carpeta_salida  # noqa: E402
+
+
+@pytest.fixture
+def errores(monkeypatch):
+    lista = []
+    monkeypatch.setattr(dialogo.messagebox, "showerror", lambda *a, **k: lista.append(a))
+    return lista
+
+
+def test_valida_y_convierte():
+    e, err = validar_configuracion("62,5", "100 000", [("agua", "2,5")], "20", "15")
+    assert not err and e == Eleccion(62.5, 100_000, [("agua", 2.5)], 20.0, 15.0)
+
+
+@pytest.mark.parametrize("energia", ["", "abc", "0.99", "300.01", "-5", "nan", "inf"])
+def test_energia_invalida(energia):
+    e, err = validar_configuracion(energia, "1000", [("agua", 10)], 10, 10)
+    assert e is None and len(err) == 1 and "energía" in err[0]
+
+
+@pytest.mark.parametrize("energia", ["1", "300"])
+def test_energia_en_los_limites(energia):
+    assert validar_configuracion(energia, "1000", [("agua", 10)], 10, 10)[0] is not None
+
+
+@pytest.mark.parametrize("espesor", ["0", "-1", "", "x", "inf"])
+def test_espesor_invalido(espesor):
+    e, err = validar_configuracion("60", "1000", [("agua", 1), ("musculo", espesor)], 10, 10)
+    assert e is None and len(err) == 1 and "capa 2" in err[0]
+
+
+@pytest.mark.parametrize("lx, ly", [("0", "10"), ("10", "-2"), ("", "10"), ("nan", "10")])
+def test_lado_invalido(lx, ly):
+    e, err = validar_configuracion("60", "1000", [("agua", 10)], lx, ly)
+    assert e is None and len(err) == 1 and "tamaño" in err[0]
+
+
+@pytest.mark.parametrize("lx, ly, valido", [("2", "2", True), ("1.9", "10", False), ("10", "1.9", False)])
+def test_haz_contra_bloque(lx, ly, valido):
+    e, err = validar_configuracion("60", "1000", [("agua", 10)], lx, ly, radio_haz=1.0)
+    assert (e is not None) == valido and (valido or "haz" in err[0])
+
+
+def test_sin_capas():
+    assert "capa" in validar_configuracion("60", "1000", [], 10, 10)[1][0]
+
+
+def test_energia_sin_valor_por_defecto(raiz, errores):
+    d = DialogoConfiguracion(raiz)
+    assert d.energia.get() == ""
+    d.aceptar()
+    assert d.resultado is None and len(errores) == 1 and raiz.winfo_exists()
+
+
+def test_ventana_homogenea(raiz):
+    d = DialogoConfiguracion(raiz)
+    d.energia.set("80")
+    d.fotones.set("5000")
+    d.combo.current(d.materiales.index("musculo"))
+    d.espesor.set("4")
+    d.lado_x.set("20")
+    d.lado_y.set("15")
+    d.aceptar()
+    assert d.resultado == Eleccion(80.0, 5000, [("musculo", 4.0)], 20.0, 15.0)
+
+
+def test_ventana_agregar_y_quitar_capas(raiz):
+    d = DialogoConfiguracion(raiz)
+    d.energia.set("60")
+    d.tipo.set("capas")
+    d._mostrar_tipo()
+    for material, espesor in (("adiposo", "1"), ("hueso_cortical", "2"), ("musculo", "3")):
+        d.combo_capa.current(d.materiales.index(material))
+        d.espesor_capa.set(espesor)
+        d.agregar_capa()
+    assert len(d.tabla.get_children()) == 3 and "6 cm" in d.total_capas.get()
+    d.tabla.selection_set("1")
+    d.quitar_capa()
+    d.aceptar()
+    assert d.resultado.capas == [("adiposo", 1.0), ("musculo", 3.0)]
+
+
+def test_capa_con_espesor_cero_no_se_agrega(raiz, errores):
+    d = DialogoConfiguracion(raiz)
+    d.espesor_capa.set("0")
+    d.agregar_capa()
+    assert d.lista_capas == [] and len(errores) == 1
+
+
+def test_varias_capas_vacia_no_cierra(raiz, errores):
+    d = DialogoConfiguracion(raiz)
+    d.energia.set("60")
+    d.tipo.set("capas")
+    d.aceptar()
+    assert d.resultado is None and len(errores) == 1
+
+
+def test_ventana_respeta_valores_de_terminal(raiz):
+    d = DialogoConfiguracion(raiz, energia=30.0, capas=[("agua", 5.0)], lado=(8.0, 6.0))
+    d.fotones.set("2000")
+    d.aceptar()
+    assert d.resultado == Eleccion(30.0, 2000, [("agua", 5.0)], 8.0, 6.0)
+
+
+def test_ventana_cancelar(raiz):
+    d = DialogoConfiguracion(raiz)
+    d.cancelar()
+    assert d.resultado is None
+
+
+@pytest.mark.parametrize("lx, ly, esperado", [
+    (10, 10, "agua/60keV_N100"), (20, 20, "agua/lado20x20_60keV_N100"), (20, 15, "agua/lado20x15_60keV_N100")])
+def test_carpeta_incluye_lado_si_no_es_10(lx, ly, esperado):
+    assert carpeta_salida([("agua", 10.0)], 60.0, 100, None, lx, ly) == esperado
+
+
+def test_carpeta_multicapa_con_lado():
+    assert carpeta_salida([("agua", 1.0), ("musculo", 2.0)], 60.0, 100, None, 12.5, 12.5) == \
+        "multicapa/lado12.5x12.5_agua1_musculo2_60keV_N100"
+
+
+@pytest.mark.parametrize("entrada, esperado", [(["--lado", "20"], (20.0, 20.0)), (["--lado", "20", "15"], (20.0, 15.0)), ([], None)])
+def test_opcion_lado(entrada, esperado):
+    assert argumentos(entrada).lado == esperado
+
+
+@pytest.mark.parametrize("entrada", [["--lado", "1", "2", "3"], ["--lado", "0"], ["--lado", "nan"], ["--lado", "1"],
+                                     ["--energia", "500"], ["--fotones", "1"], ["--radio-haz", "0"],
+                                     ["--capas", "agua:0"], ["--capas", "agua"], ["--capas", "plomo:1"]])
+def test_opciones_invalidas(entrada):
+    with pytest.raises(SystemExit):
+        argumentos(entrada)
+
+
+def test_fotones_de_terminal_sobre_el_maximo(raiz):
+    d = DialogoConfiguracion(raiz, energia=60.0, fotones=20_000_000)
+    d.aceptar()
+    assert d.resultado.n_fotones == 20_000_000

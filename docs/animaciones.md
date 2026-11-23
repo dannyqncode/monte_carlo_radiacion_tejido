@@ -22,6 +22,14 @@ Colores: **azul** Compton · **verde** Rayleigh · **rojo** fotoeléctrico (el f
 
 En la proyección 2D, un fotón que sale por las caras laterales (y = ±5 cm) puede parecer que se detiene dentro del bloque; la vista 3D lo muestra.
 
+## Phantom multicapa
+
+Bloque de 16.5 × 16.5 × 16.5 cm con 7 capas: adiposo 1, músculo 2.9, hueso cortical 0.75, adiposo 1.4, hueso cortical 0.75, músculo 8.7 y adiposo 1 cm. Fotones de 60 keV, semilla 12345.
+
+| En 3D | En 2D |
+|---|---|
+| ![Multicapa 3D](../figuras/multicapa/animacion/animacion_3d.gif) | ![Multicapa 2D](../figuras/multicapa/animacion/animacion.gif) |
+
 ## Visor 3D interactivo
 
 [`figuras/visor_3d.html`](../figuras/visor_3d.html): descárgalo y ábrelo en el navegador para girar el bloque con el ratón, cambiar de material, reproducir la animación y ver la energía de cada interacción.

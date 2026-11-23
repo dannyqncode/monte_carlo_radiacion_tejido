@@ -45,7 +45,7 @@ Python 3.13 con NumPy, SciPy, Matplotlib y pytest (versiones probadas: 2.2.5, 1.
 │   ├── dosimetria.py       vóxeles, masas, conversión a Gy
 │   ├── simulacion.py       fuente, bucle, tallies, balance, guardado
 │   ├── graficas.py         figuras
-│   ├── dialogo.py          ventana para elegir material y fotones
+│   ├── dialogo.py          ventana para elegir energía, fotones, phantom y tamaño
 │   └── validacion.py       validaciones físicas y numéricas
 ├── tests/                  pruebas (pytest)
 ├── datos/                  datos de NIST con su fuente en el encabezado
@@ -60,9 +60,10 @@ Python 3.13 con NumPy, SciPy, Matplotlib y pytest (versiones probadas: 2.2.5, 1.
 Desde la carpeta raíz del proyecto, en la terminal de VS Code:
 
 ```
-python main.py                                    # abre una ventana para elegir material y número de fotones
+python main.py                                    # ventana: energía, fotones, phantom y tamaño lateral
 python main.py --energia 30 --fotones 50000 --semilla 1
 python main.py --capas "adiposo:1,musculo:3,hueso_cortical:1,musculo:5"
+python main.py --capas "agua:10" --fotones 50000 --lado 20 15   # bloque de 20 x 15 cm, sin ventana
 python main.py --rayleigh omitir --voxeles 20 20 100
 python main.py --help                             # todas las opciones
 python main.py --validar                          # validaciones (~30 s)
@@ -72,7 +73,15 @@ Cada simulación guarda:
 - en `resultados/<material>/<simulación>/` (por ejemplo `resultados/agua/60keV_N10000/`): `resumen.json` (eventos, balance, energía depositada, incertidumbre), `perfil_z.csv` y `dosis.npz` (3D y x-y con errores);
 - en `figuras/<material>/<simulación>/`: phantom, trayectorias, D(z), D(x, y) y cortes 3D, en PNG y PDF.
 
-Hay una carpeta por material (`agua`, `adiposo`, `musculo`, `hueso_cortical`); las simulaciones de varias capas van a `multicapa/`. Las validaciones van a `resultados/validacion/` y `figuras/validacion/`.
+Hay una carpeta por material (`agua`, `adiposo`, `musculo`, `hueso_cortical`); las simulaciones de varias capas van a `multicapa/`. Si el tamaño lateral no es 10 × 10 cm, el nombre lleva un prefijo (`lado20x15_60keV_N10000`). Las validaciones van a `resultados/validacion/` y `figuras/validacion/`.
+
+## Caso de aplicación: muslo humano
+
+Phantom de 7 capas (grasa, cuádriceps, fémur con cavidad medular, músculo posterior y grasa) de 16.5 cm, a 40, 60, 80 y 100 keV con 10⁶ fotones. Las figuras están en `figuras/multicapa/lado16.5x16.5_adiposo1_musculo2.9_hueso_cortical0.75_adiposo1.4_hueso_cortical0.75_musculo8.7_adiposo1_<E>keV_N1000000/`; los datos, la geometría y sus fuentes, en `docs/09_resultados.md` (sección 9.8). Para repetir la comparación con y sin fémur:
+
+```
+python informe/caso_muslo.py --recalcular
+```
 
 ## Pruebas
 

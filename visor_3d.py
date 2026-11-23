@@ -10,8 +10,8 @@ sys.path.insert(0, str(RAIZ / "src"))
 import numpy as np  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 
-from animacion import (COLOR_FOTON, FONDO_TEJIDO, NOMBRES, PAUSA_FINAL, VELOCIDAD,  # noqa: E402
-                       posicion, trayectorias)
+from animacion import (CASOS, COLOR_FOTON, FONDO_TEJIDO, NOMBRES, PAUSA_FINAL, VELOCIDAD,  # noqa: E402
+                       geometria, posicion, trayectorias)
 
 COLOR_EVENTO = {"compton": "#1f77b4", "rayleigh": "#2ca02c", "fotoelectrico": "#d62728"}
 ETIQUETA = {"compton": "Compton", "rayleigh": "Rayleigh", "fotoelectrico": "Fotoeléctrico"}
@@ -20,15 +20,15 @@ N_FRAMES = 60
 TRAZAS_ANIMADAS = ("lineas", "cabezas", "compton", "rayleigh", "fotoelectrico", "escapes")
 
 
-def cara_de_salida(z):
+def cara_de_salida(z, prof=10.0):
     if z <= 1e-6:
         return "sale por la cara de entrada (retrodispersado)"
-    if z >= 10 - 1e-6:
+    if z >= prof - 1e-6:
         return "sale por el fondo (transmitido)"
     return "sale por un lado"
 
 
-def estado(fotones, inicio, frame):
+def estado(fotones, inicio, frame, prof=10.0):
     """Datos de las trazas animadas cuando la animación 'GIF' va por el fotograma indicado."""
     lineas = [[], [], []]
     cabezas = [[], [], []]
@@ -52,7 +52,7 @@ def estado(fotones, inicio, frame):
             if f["final"] == "escapado":
                 p, E = f["xyz"][-1], f["E"][-1]
                 escapes[0].append(p[0]); escapes[1].append(p[1]); escapes[2].append(p[2])
-                escapes[3].append(f"Fotón {n}<br>Escapa con E = {E:.1f} keV<br>{cara_de_salida(p[2])}")
+                escapes[3].append(f"Fotón {n}<br>Escapa con E = {E:.1f} keV<br>{cara_de_salida(p[2], prof)}")
         else:
             for eje in range(3):
                 cabezas[eje].append(pos[eje])
@@ -79,19 +79,30 @@ def trazas_animadas(datos, visible):
 
 
 def trazas_fijas(material, energia_kev, visible):
-    """Bloque de tejido (caras translúcidas y aristas) y haz incidente."""
-    v = np.array([[x, y, z] for x in (-5, 5) for y in (-5, 5) for z in (0, 10)], dtype=float)
-    i = [0, 0, 4, 4, 0, 0, 2, 2, 0, 0, 1, 1]
-    j = [1, 3, 5, 7, 1, 5, 3, 7, 2, 6, 3, 7]
-    k = [3, 2, 7, 6, 5, 4, 7, 6, 6, 4, 7, 5]
-    caras = go.Mesh3d(x=v[:, 0], y=v[:, 1], z=v[:, 2], i=i, j=j, k=k, color=FONDO_TEJIDO[material],
-                      opacity=0.25, hoverinfo="skip", showlegend=False, visible=visible)
+    """Capas de tejido (caras translúcidas y aristas), haz incidente y, si hay varias capas, sus nombres."""
+    capas, lado, _ = geometria(material)
+    m, z0 = lado / 2, 0.0
+    i0 = [0, 0, 4, 4, 0, 0, 2, 2, 0, 0, 1, 1]
+    j0 = [1, 3, 5, 7, 1, 5, 3, 7, 2, 6, 3, 7]
+    k0 = [3, 2, 7, 6, 5, 4, 7, 6, 6, 4, 7, 5]
+    vertices, i, j, k, colores, centros = [], [], [], [], [], []
     aristas = [[], [], []]
-    for a in range(8):
-        for b in range(a + 1, 8):
-            if np.sum(v[a] != v[b]) == 1:
-                for eje in range(3):
-                    aristas[eje] += [v[a][eje], v[b][eje], None]
+    for n, (tejido, e) in enumerate(capas):
+        v = np.array([[x, y, z] for x in (-m, m) for y in (-m, m) for z in (z0, z0 + e)], dtype=float)
+        vertices.append(v)
+        i += [a + 8 * n for a in i0]; j += [a + 8 * n for a in j0]; k += [a + 8 * n for a in k0]
+        colores += [FONDO_TEJIDO[tejido]] * 12
+        centros.append((NOMBRES[tejido], z0 + e / 2))
+        for a in range(8):
+            for b in range(a + 1, 8):
+                if np.sum(v[a] != v[b]) == 1:
+                    for eje in range(3):
+                        aristas[eje] += [v[a][eje], v[b][eje], None]
+        z0 += e
+    v = np.vstack(vertices)
+    color = dict(color=colores[0], opacity=0.25) if len(capas) == 1 else dict(facecolor=colores, opacity=0.13)
+    caras = go.Mesh3d(x=v[:, 0], y=v[:, 1], z=v[:, 2], i=i, j=j, k=k, hoverinfo="skip", showlegend=False,
+                      visible=visible, **color)
     bordes = go.Scatter3d(x=aristas[0], y=aristas[1], z=aristas[2], mode="lines", hoverinfo="skip",
                           line=dict(color=GRIS, width=2), showlegend=False, visible=visible)
     haz = [[], [], []]
@@ -99,25 +110,37 @@ def trazas_fijas(material, energia_kev, visible):
         haz[0] += [x, x, None]; haz[1] += [0, 0, None]; haz[2] += [-3, -0.2, None]
     rayos = go.Scatter3d(x=haz[0], y=haz[1], z=haz[2], mode="lines", name=f"Haz de {energia_kev:g} keV",
                          line=dict(color=COLOR_FOTON, width=6), hoverinfo="name", visible=visible)
-    return [caras, bordes, rayos]
+    if len(capas) == 1:
+        return [caras, bordes, rayos]
+    nombres = go.Scatter3d(x=[m] * len(centros), y=[-m] * len(centros), z=[z for _, z in centros], mode="text",
+                           text=[t for t, _ in centros], textposition="middle left", hoverinfo="skip",
+                           textfont=dict(size=11, color=GRIS), showlegend=False, visible=visible)
+    return [caras, bordes, rayos, nombres]
 
 
 def construir(materiales, n_fotones, energia_kev, semilla):
-    datos, resumenes = {}, {}
+    datos, resumenes, escenas = {}, {}, {}
     for m in materiales:
         fotones, inicio, n_frames_gif, term = trayectorias(m, n_fotones, energia_kev, semilla)
         fin = n_frames_gif - PAUSA_FINAL
         tiempos = np.linspace(0, fin, N_FRAMES).round().astype(int)
-        datos[m] = [estado(fotones, inicio, t) for t in tiempos]
-        resumenes[m] = (f"{NOMBRES[m]}: {n_fotones} fotones de {energia_kev:g} keV · "
+        _, lado, prof = geometria(m)
+        datos[m] = [estado(fotones, inicio, t, prof) for t in tiempos]
+        resumenes[m] = (f"{CASOS[m]}: {n_fotones} fotones de {energia_kev:g} keV · "
                         f"absorbidos {term['absorbido']}, escapados {term['escapado']}")
+        r = lado / 2 + 1
+        escenas[m] = {"scene.xaxis.range": [-r, r], "scene.yaxis.range": [-r, r],
+                      "scene.zaxis.range": [prof + 0.5, -3.5],
+                      "scene.aspectratio": dict(x=1, y=1, z=round(1.15 * (prof + 4) / (lado + 2) * 12 / 14, 4))}
 
     fig = go.Figure()
-    indices = {}
+    indices, n_fijas = {}, {}
     for n, m in enumerate(materiales):
         visible = n == 0
         primero = len(fig.data)
-        fig.add_traces(trazas_fijas(m, energia_kev, visible) + trazas_animadas(datos[m][-1], visible))
+        fijas = trazas_fijas(m, energia_kev, visible)
+        n_fijas[m] = len(fijas)
+        fig.add_traces(fijas + trazas_animadas(datos[m][-1], visible))
         indices[m] = list(range(primero, len(fig.data)))
 
     camara = {"Perspectiva": dict(eye=dict(x=1.6, y=-1.6, z=0.9)),
@@ -150,10 +173,11 @@ def construir(materiales, n_fotones, energia_kev, semilla):
 
     controles = {
         "fotogramas": [[a_json(d) for d in datos[m]] for m in materiales],
-        "animadas": [indices[m][3:] for m in materiales],
+        "animadas": [indices[m][n_fijas[m]:] for m in materiales],
         "visibles": [[i in indices[m] for i in range(len(fig.data))] for m in materiales],
-        "nombres": [NOMBRES[m] for m in materiales],
+        "nombres": [CASOS[m] for m in materiales],
         "titulos": [resumenes[m] for m in materiales],
+        "escenas": [escenas[m] for m in materiales],
     }
     return fig, SCRIPT_CONTROLES.replace("__DATOS__", json.dumps(controles, ensure_ascii=False))
 
@@ -203,7 +227,9 @@ deslizador.oninput = function () { pausa(); mostrar(parseInt(deslizador.value, 1
 sel.onchange = function () {
   pausa();
   mat = parseInt(sel.value, 10);
-  Plotly.update(gd, {visible: D.visibles[mat]}, {'title.text': D.titulos[mat]});
+  var diseno = {'title.text': D.titulos[mat]};
+  Object.keys(D.escenas[mat]).forEach(function (c) { diseno[c] = D.escenas[mat][c]; });
+  Plotly.update(gd, {visible: D.visibles[mat]}, diseno);
   mostrar(k);
 };
 mostrar(N - 1);
@@ -216,7 +242,7 @@ def main():
     p.add_argument("--energia", type=float, default=60.0)
     p.add_argument("--semilla", type=int, default=12345)
     args = p.parse_args()
-    fig, script = construir(list(NOMBRES), args.fotones, args.energia, args.semilla)
+    fig, script = construir(list(CASOS), args.fotones, args.energia, args.semilla)
     ruta = RAIZ / "figuras" / "visor_3d.html"
     fig.write_html(ruta, include_plotlyjs=True, post_script=script,
                    config=dict(displaylogo=False, scrollZoom=True))

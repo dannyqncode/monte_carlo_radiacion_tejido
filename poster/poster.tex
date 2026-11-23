@@ -136,7 +136,7 @@ Simular el transporte de fotones de \textbf{1--300 keV} en tejidos biológicos y
   \item Bloque de $10\times10\times10$ cm; vóxeles de $0.5\times0.5\times0.2$ cm.
   \item Simulaciones a \textbf{60 keV}, $10^6$ historias por tejido.
   \item También admite phantoms de varias capas.
-  \item Código propio en Python: \textbf{293 pruebas} automáticas, interfaz gráfica y visor 3D interactivo.
+  \item Código propio en Python: \textbf{341 pruebas} automáticas, interfaz gráfica y visor 3D interactivo.
 \end{itemize}
 \end{minipage}\hfill
 \begin{minipage}[c]{0.38\linewidth}\centering
@@ -201,6 +201,11 @@ $E_{\text{dep}}$ (keV/fotón) & 14.74 & 19.23 & 20.47 & 53.11 \\
 \end{tabular}
 \end{center}
 \nota{Incertidumbre de $E_{\text{dep}}$: $\pm 0.02$ keV ($\approx 0.1$\,\%). Balance de energía cerrado con error relativo $< 3\times10^{-14}$.}
+\vspace{0.2em}
+
+\subtitulo{Caso: muslo humano (60 keV, $10^6$ fotones)}
+\figura{0.60}{muslo_poster.png}
+{\small Tras el fémur, el músculo recibe el \textbf{21\,\%} de la dosis sin hueso a 40 keV, \textbf{54\,\%} a 60 keV y \textbf{80\,\%} a 100 keV. Modelo ilustrativo de capas planas.}
 }
 
 \block[titleleft]{\faQrcode\quad Más información}{
@@ -255,6 +260,7 @@ $E_{\text{dep}}$ (keV/fotón) & 14.74 & 19.23 & 20.47 & 53.11 \\
   \item Se implementó un simulador Monte Carlo propio que transporta fotones en tejido biológico (1--300 keV).
   \item Se validó con \textbf{Beer--Lambert} (máx.\ $|z| = 2.9$), \textbf{Klein--Nishina} ($p = 0.29$--$0.43$) y $\mu_{en}/\rho$ del NIST ($\le 1.25$\,\%).
   \item La energía depositada depende mucho del tejido: en hueso se absorbe $\approx 88$\,\% de la energía.
+  \item En el muslo, el fémur reduce la dosis del músculo posterior un \textbf{79\,\%} a 40 keV y un \textbf{20\,\%} a 100 keV.
   \item El modelo conserva la energía con error relativo $< 3\times10^{-14}$.
   \item[\textcolor{udenardorado}{\faExclamationTriangle}] \textbf{Limitaciones:} sin transporte de electrones (deposición local), Rayleigh aproximado y sin comparación con otro código. No es una herramienta clínica.
 \end{itemize}
