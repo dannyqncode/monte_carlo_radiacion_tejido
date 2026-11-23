@@ -1,7 +1,3 @@
-"""Validaciones físicas y numéricas del motor. Se ejecutan con: python main.py --validar
-
-Cada función devuelve una tabla (lista de dict) que se guarda en CSV; las figuras van a figuras/validacion.
-"""
 
 from __future__ import annotations
 

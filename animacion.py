@@ -1,15 +1,3 @@
-"""Animación GIF de trayectorias de fotones simuladas (no modifica el simulador).
-
-Simula pocos fotones con la misma semilla que las corridas guardadas: son exactamente
-las primeras historias de esas simulaciones. La animación recorre sus trayectorias
-reales; entre dos interacciones el fotón viaja en línea recta. La velocidad en
-pantalla es solo visual: el simulador no calcula tiempos.
-
-Uso:
-    python animacion.py                       (los cuatro materiales, 2D y 3D)
-    python animacion.py --vista 3d --materiales hueso_cortical
-    python animacion.py --materiales agua --fotones 60
-"""
 
 import argparse
 import sys

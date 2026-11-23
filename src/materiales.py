@@ -1,7 +1,3 @@
-"""Materiales: densidad, composición y coeficientes de interacción de NIST XCOM.
-
-Energías en keV, coeficientes másicos en cm2/g, coeficientes lineales en 1/cm.
-"""
 
 from __future__ import annotations
 

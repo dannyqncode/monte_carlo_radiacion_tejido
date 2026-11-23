@@ -1,4 +1,3 @@
-"""Estado de un fotón: energía (keV), posición (cm), dirección unitaria y estado de transporte."""
 
 from __future__ import annotations
 

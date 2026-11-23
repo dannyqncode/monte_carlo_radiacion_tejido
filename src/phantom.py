@@ -1,7 +1,3 @@
-"""Phantom: caja dividida en capas perpendiculares al eje z (profundidad).
-
-La capa i ocupa planos_z[i] <= z <= planos_z[i+1] en toda la sección x-y de la caja.
-"""
 
 from __future__ import annotations
 

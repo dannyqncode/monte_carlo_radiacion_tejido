@@ -1,11 +1,3 @@
-"""Punto de entrada del motor Monte Carlo de fotones.
-
-Ejemplos:
-    python main.py                      (abre una ventana para elegir material y número de fotones)
-    python main.py --energia 30 --fotones 20000 --semilla 1
-    python main.py --capas "adiposo:1,musculo:3,hueso_cortical:1,musculo:5"
-    python main.py --validar
-"""
 
 import argparse
 import json

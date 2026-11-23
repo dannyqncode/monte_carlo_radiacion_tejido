@@ -1,9 +1,3 @@
-"""Simulación Monte Carlo completa: fuente, transporte, tallies y balance de energía.
-
-Fuente: haz circular de radio R, uniforme en el disco, en z = 0 con dirección +z.
-Muestreo uniforme en el disco: rho = R sqrt(xi1), phi = 2 pi xi2.
-Las dosis se expresan en Gy por fotón incidente.
-"""
 
 from __future__ import annotations
 

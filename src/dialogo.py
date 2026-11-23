@@ -1,4 +1,3 @@
-"""Ventanas (tkinter, incluido en Python): elegir material y fotones, y progreso de la simulación."""
 
 from __future__ import annotations
 

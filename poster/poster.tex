@@ -1,7 +1,3 @@
-% Póster del Proyecto 16: Monte Carlo de radiación en tejido
-% Compilar con pdfLaTeX (por ejemplo, en Overleaf).
-% Las figuras de figuras/ se regeneran con:  python poster/generar_figuras.py
-% Todos los datos provienen de resultados/ (simulaciones reales, 60 keV, 10^6 fotones por tejido).
 \documentclass[20pt, a0paper, portrait, margin=0mm, innermargin=12mm,
                colspace=12mm, blockverticalspace=10mm,
                titletotopverticalspace=0mm, titletoblockverticalspace=8mm]{tikzposter}
@@ -17,7 +13,7 @@
 \usepackage{fontawesome5}
 \usepackage{qrcode}
 
-% ---------------------------------------------------------------- colores (logo Udenar)
+% colores (logo Udenar)
 \definecolor{udenarverde}{HTML}{1E5B38}
 \definecolor{udenarverdeclaro}{HTML}{3F8A4F}
 \definecolor{udenardorado}{HTML}{E2A229}
@@ -57,7 +53,7 @@
 \usetitlestyle{Wave}
 \useblockstyle{Default}
 
-% ---------------------------------------------------------------- encabezado
+% encabezado
 \title{Monte Carlo}
 \author{D. A. Quenguán \quad y \quad M. F. Mera}
 \institute{Departamento de Física, Facultad de Ciencias Exactas y Naturales, Universidad de Nariño
@@ -84,7 +80,7 @@
 }
 \makeatother
 
-% ---------------------------------------------------------------- utilidades
+% utilidades
 \newcommand{\figura}[2]{\begin{center}\includegraphics[width=#1\linewidth]{figuras/#2}\end{center}}
 \newlength{\anchosubtitulo}
 \newcommand{\subtitulo}[1]{\par\noindent\setlength{\anchosubtitulo}{\linewidth}\addtolength{\anchosubtitulo}{-16pt}%
@@ -102,7 +98,7 @@
 
 \begin{columns}
 
-% =============================================================== COLUMNA 1
+% ===== COLUMNA 1 =====
 \column{0.32}
 
 \block[titleleft]{\faBookOpen\quad Introducción}{
@@ -160,7 +156,7 @@ Simular el transporte de fotones de \textbf{1--300 keV} en tejidos biológicos y
 \end{minipage}
 }
 
-% =============================================================== COLUMNA 2
+% ===== COLUMNA 2 =====
 \column{0.34}
 
 \block[titleleft]{\faDesktop\quad Simulación y ecuaciones}{
@@ -221,7 +217,7 @@ $E_{\text{dep}}$ (keV/fotón) & 14.74 & 19.23 & 20.47 & 53.11 \\
 {\scriptsize Referencias: Berger \textit{et al.}, XCOM, NIST SRD 8 (doi:10.18434/T48G6X); Hubbell y Seltzer, NISTIR 5632 (1995); Klein y Nishina, \textit{Z. Phys.} \textbf{52}, 853 (1929); Rogers, \textit{Phys. Med. Biol.} \textbf{51}, R287 (2006).}
 }
 
-% =============================================================== COLUMNA 3
+% ===== COLUMNA 3 =====
 \column{0.34}
 
 \block[titleleft]{\faChartBar\quad Resultados}{

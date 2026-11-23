@@ -1,14 +1,3 @@
-"""Visor 3D interactivo (HTML) de trayectorias de fotones simuladas, con menú de material.
-
-No modifica el simulador: usa las mismas trayectorias reales que animacion.py
-(misma semilla, primeras historias de las corridas guardadas). Se abre en el navegador:
-girar con el ratón, zoom con la rueda, información al pasar el cursor; arriba, un menú de
-material, botones de reproducir/pausa/reiniciar y una barra deslizante.
-
-Uso:
-    python visor_3d.py
-    python visor_3d.py --fotones 40
-"""
 
 import argparse
 import json

@@ -1,10 +1,3 @@
-"""Transporte de un fotón por el phantom, historia por historia.
-
-En cada vuelo se muestrea la profundidad óptica tau = -ln(xi). La distancia hasta
-la interacción en un medio de coeficiente mu es s = tau / mu. Si antes se llega a
-un plano entre capas, se avanza hasta él, se descuenta mu * d de tau y se sigue
-con el mu de la capa siguiente: tau NO se vuelve a muestrear en la interfaz.
-"""
 
 from __future__ import annotations
 

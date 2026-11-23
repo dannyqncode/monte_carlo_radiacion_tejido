@@ -1,7 +1,3 @@
-"""Geometría inicial: caja rectangular, longitudes en cm.
-
--Lx/2 <= x <= Lx/2,  -Ly/2 <= y <= Ly/2,  0 <= z <= Lz   (z = profundidad)
-"""
 
 import math
 from dataclasses import dataclass

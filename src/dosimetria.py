@@ -1,10 +1,3 @@
-"""Malla de vóxeles, masas y conversión de energía depositada a dosis.
-
-D [Gy] = E [J] / m [kg],  E [J] = E [keV] * 1.602176634e-16,  m [kg] = rho [g/cm3] * V [cm3] / 1000
-
-Sin transporte de electrones, la "dosis" es energía transferida a electrones y
-depositada en el punto de interacción (deposición local). Ver docs/07_calculo_de_dosis.md.
-"""
 
 from __future__ import annotations
 

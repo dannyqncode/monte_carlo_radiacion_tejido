@@ -1,14 +1,3 @@
-"""Interacciones de fotones: selección del proceso, fotoeléctrico, Compton y Rayleigh.
-
-Energías en keV. Las direcciones son vectores unitarios (ux, uy, uz).
-Aproximaciones (ver docs/05_modelo_de_interacciones.md):
-- Fotoeléctrico: toda la energía del fotón se deposita en el punto de interacción
-  (no se transportan el fotoelectrón ni la fluorescencia).
-- Compton: ángulo según Klein-Nishina (electrón libre en reposo); la probabilidad
-  total sí viene de XCOM, que incluye los efectos de ligadura.
-- Rayleigh: sin factores de forma atómicos no hay distribución angular verificable;
-  "thomson" usa (1 + cos^2) como aproximación y "omitir" excluye el proceso.
-"""
 
 from __future__ import annotations
 

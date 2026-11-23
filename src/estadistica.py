@@ -1,15 +1,3 @@
-"""Estimadores Monte Carlo por historia.
-
-La unidad estadística es la historia completa de un fotón primario: todo lo que
-deposita (incluidas sus dispersiones) se suma primero dentro de la historia y
-solo al cerrarla se acumulan x y x^2. Las interacciones de una misma historia
-están correlacionadas y no se tratan como muestras independientes.
-
-Para N historias con contribuciones x_i a un bin:
-    media      = sum(x_i) / N
-    varianza   s^2 = (sum(x_i^2) - N media^2) / (N - 1)
-    error std  = s / sqrt(N)
-"""
 
 from __future__ import annotations
 

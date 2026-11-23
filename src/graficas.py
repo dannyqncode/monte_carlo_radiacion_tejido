@@ -1,8 +1,3 @@
-"""Figuras: geometría de la caja y resultados de la simulación.
-
-Uso (solo la figura de geometría):  python src/graficas.py [--lx 10 --ly 10 --lz 10] [--no-mostrar]
-Las figuras de resultados las genera main.py.
-"""
 
 import argparse
 from itertools import combinations, product
