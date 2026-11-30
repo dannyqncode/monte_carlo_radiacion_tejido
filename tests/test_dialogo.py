@@ -162,6 +162,34 @@ def test_haz_contra_bloque(lx, ly, valido):
     assert (e is not None) == valido and (valido or "haz" in err[0])
 
 
+@pytest.mark.parametrize("radio", ["0", "-1", "", "x", "nan"])
+def test_radio_invalido(radio):
+    e, err = validar_configuracion("60", "1000", [("agua", 10)], 10, 10, radio_haz=radio)
+    assert e is None and len(err) == 1 and "radio" in err[0]
+
+
+def test_ventana_elige_radio(raiz):
+    d = DialogoConfiguracion(raiz, energia=60.0, fotones=1000, capas=[("agua", 5.0)], lado=(16.5, 16.5))
+    assert d.radio.get() == "1" and "diámetro 2 cm" in d.texto_radio.get()
+    d.radio.set("2,5")
+    assert "diámetro 5 cm" in d.texto_radio.get()
+    d.aceptar()
+    assert d.resultado.radio_haz_cm == 2.5
+
+
+def test_ventana_rechaza_haz_mas_ancho_que_bloque(raiz, errores):
+    d = DialogoConfiguracion(raiz, energia=60.0, fotones=1000, capas=[("agua", 5.0)], lado=(10.0, 10.0))
+    d.radio.set("6")
+    d.aceptar()
+    assert d.resultado is None and "haz" in errores[0][1]
+
+
+@pytest.mark.parametrize("radio, esperado", [(1.0, "materiales/agua/60keV_N100"), (2.0, "materiales/agua/R2cm_60keV_N100"),
+                                             (0.5, "materiales/agua/R0.5cm_60keV_N100")])
+def test_carpeta_incluye_radio_si_no_es_1(radio, esperado):
+    assert carpeta_salida([("agua", 10.0)], 60.0, 100, None, 10, 10, radio) == esperado
+
+
 def test_sin_capas():
     assert "capa" in validar_configuracion("60", "1000", [], 10, 10)[1][0]
 
@@ -230,7 +258,8 @@ def test_ventana_cancelar(raiz):
 
 
 @pytest.mark.parametrize("lx, ly, esperado", [
-    (10, 10, "agua/60keV_N100"), (20, 20, "agua/lado20x20_60keV_N100"), (20, 15, "agua/lado20x15_60keV_N100")])
+    (10, 10, "materiales/agua/60keV_N100"), (20, 20, "materiales/agua/lado20x20_60keV_N100"),
+    (20, 15, "materiales/agua/lado20x15_60keV_N100")])
 def test_carpeta_incluye_lado_si_no_es_10(lx, ly, esperado):
     assert carpeta_salida([("agua", 10.0)], 60.0, 100, None, lx, ly) == esperado
 
@@ -238,6 +267,12 @@ def test_carpeta_incluye_lado_si_no_es_10(lx, ly, esperado):
 def test_carpeta_multicapa_con_lado():
     assert carpeta_salida([("agua", 1.0), ("musculo", 2.0)], 60.0, 100, None, 12.5, 12.5) == \
         "multicapa/lado12.5x12.5_agua1_musculo2_60keV_N100"
+
+
+def test_carpeta_de_una_parte_del_cuerpo():
+    from partes.muslo import CAPAS, LADO
+    assert carpeta_salida(CAPAS, 60.0, 1_000_000, None, LADO, LADO) == "anatomia/muslo/60keV_N1000000"
+    assert carpeta_salida(CAPAS, 60.0, 100, None, 10, 10).startswith("multicapa/")
 
 
 @pytest.mark.parametrize("entrada, esperado", [(["--lado", "20"], (20.0, 20.0)), (["--lado", "20", "15"], (20.0, 15.0)), ([], None)])

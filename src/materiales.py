@@ -112,8 +112,9 @@ def _leer_registro() -> dict[str, dict]:
         return {fila["nombre"]: fila for fila in filas}
 
 
-def materiales_disponibles() -> list[str]:
-    return list(_leer_registro())
+def materiales_disponibles(todos: bool = False) -> list[str]:
+    """Materiales del menú de capas; con todos=True, también los que solo usan los casos de partes/."""
+    return [n for n, fila in _leer_registro().items() if todos or fila.get("menu", "si") == "si"]
 
 
 @lru_cache(maxsize=None)

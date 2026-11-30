@@ -4,13 +4,14 @@
 
 ```
 main.py            punto de entrada (simulación y validación)
+partes/            un archivo por parte anatómica (muslo.py, ...) con su geometría y análisis; comun.py con lo compartido
 pytest.ini         configuración de pytest (el código está en src/, las pruebas en tests/)
 .gitignore         excluye la caché de Python (__pycache__/, .pytest_cache/)
 src/               código fuente
 tests/             pruebas automáticas (pytest)
 datos/             datos físicos de NIST, con su fuente en el encabezado de cada archivo
 resultados/        salidas numéricas, una carpeta por material
-figuras/           figuras PNG y PDF, una carpeta por material
+figuras/           figuras PNG y PDF (materiales/, multicapa/, anatomia/, visores_3d/, validacion/, geometria/)
 docs/              esta documentación
 informe/           informe LaTeX (no lo modifica el código)
 ```
@@ -18,22 +19,31 @@ informe/           informe LaTeX (no lo modifica el código)
 ### Organización de las salidas
 
 ```
-resultados/                          figuras/
-├── agua/                            ├── agua/
-│   └── 60keV_N10000/                │   └── 60keV_N10000/
-│       ├── resumen.json             │       ├── phantom.png/.pdf
-│       ├── perfil_z.csv             │       ├── trayectorias.png/.pdf
-│       └── dosis.npz                │       ├── dosis_profundidad.png/.pdf
-├── adiposo/  musculo/               │       ├── dosis_xy.png/.pdf
-├── hueso_cortical/                  │       └── dosis_cortes_3d.png/.pdf
-├── multicapa/   (solo si se simulan varias capas)
-└── validacion/  (python main.py --validar)
+resultados/                              figuras/
+├── materiales/                          ├── materiales/
+│   ├── agua/                            │   ├── agua/
+│   │   └── 60keV_N10000/                │   │   ├── 60keV_N10000/
+│   │       ├── resumen.json             │   │   │   ├── phantom, trayectorias, dosis_profundidad,
+│   │       ├── perfil_z.csv             │   │   │   └── dosis_xy, dosis_cortes_3d (.png/.pdf)
+│   │       └── dosis.npz                │   │   └── animacion/
+│   └── adiposo/ musculo/ hueso_cortical/│   └── adiposo/ musculo/ hueso_cortical/
+├── multicapa/   (capas dadas a mano)     ├── multicapa/
+├── anatomia/    (una carpeta por parte)  ├── anatomia/
+│   ├── muslo/                           │   ├── muslo/   (40-100 keV, animacion/)
+│   └── craneo/                          │   └── craneo/
+└── validacion/  (python main.py --validar) ├── visores_3d/ (visor combinado de materiales)
+                                         ├── validacion/
+                                         └── geometria/  (prueba de la caja: python src/graficas.py)
 ```
 
 El nombre de la subcarpeta lo genera `carpeta_salida` en `main.py`:
 - `<energía>keV_N<fotones>` para un bloque de 10 cm;
 - `<espesor>cm_<energía>keV_N<fotones>` para otro espesor;
-- `<material><espesor>_..._<energía>keV_N<fotones>` dentro de `multicapa/`.
+- `<material><espesor>_..._<energía>keV_N<fotones>` dentro de `multicapa/`;
+- prefijos `lado<x>x<y>_` y `R<radio>cm_` si el lado no es 10 × 10 cm o el radio del haz no es 1 cm;
+- si las capas y el tamaño coinciden con una parte de `partes/` (por ahora el muslo), `anatomia/<parte>/<energía>keV_N<fotones>`.
+
+Las partes del cuerpo (`partes/<parte>.py`) guardan sus análisis en `resultados/anatomia/<parte>/` y `figuras/anatomia/<parte>/`, y sus animaciones (GIF 2D, GIF 3D y visor HTML) en `figuras/anatomia/<parte>/animacion/`. Las genera `partes/animaciones.py` si faltan, o con `--animar` o `--recalcular`: `generar_capas` para partes por capas y `generar_voxeles` para partes de vóxeles.
 
 Si se repite exactamente la misma simulación, su carpeta se sobrescribe.
 
@@ -53,6 +63,10 @@ Si se repite exactamente la misma simulación, su carpeta se sobrescribe.
 | `graficas.py` | Figuras de geometría y resultados | `figuras_simulacion` |
 | `dialogo.py` | Ventanas (tkinter): elegir energía, fotones, phantom y tamaño lateral; validación; barra de progreso; mensaje final | `pedir_configuracion`, `DialogoConfiguracion`, `validar_configuracion`, `DialogoSimulacion`, `VentanaProgreso`, `miles` |
 | `validacion.py` | Validaciones físicas y numéricas | `ejecutar_validaciones` |
+| `voxeles.py` | Fantoma de vóxeles (material y órgano por vóxel), masas; `Lienzo` para construirlo con elipsoides y cáscaras | `PhantomVoxel`, `Lienzo` |
+| `woodcock.py` | Transporte en vóxeles con seguimiento de Woodcock; energía por vóxel y por órgano con su error por historia | `Transporte`, `TallyVoxel`, `distancia_entrada` |
+| `fuente_tc.py` | Haz de tomógrafo: abanico, foco que gira, colimación, inclinación del gantry | `HazTC` |
+| `cabeza.py` | Cabeza adulta geométrica: cuero cabelludo, cráneo, LCR, cerebro, ventrículos, senos, órbitas, ojos con cristalino y retina | `construir_cabeza` |
 
 En `main.py`:
 - `argumentos` lee las opciones de la línea de comandos;
@@ -106,12 +120,12 @@ Otras opciones: `--energia`, `--lado`, `--semilla`, `--voxeles`, `--radio-haz`, 
 
 ## Pruebas (`tests/`)
 
-`python -m pytest`: **341 pruebas**, todas aprobadas (2026-11-23, ~13 s).
+`python -m pytest`: **377 pruebas**, todas aprobadas (2026-11-30, ~22 s).
 
 | Archivo | Pruebas | Qué verifica |
 |---|---|---|
 | `test_materiales.py` | 137 | Coeficientes frente a valores XCOM fuera de la malla, bordes de absorción, sin extrapolación, μ = (μ/ρ)ρ |
-| `test_dialogo.py` | 64 | Ventanas: energía, capas, tamaño lateral, valores inválidos, opciones de terminal, carpeta de salida, cancelación, mensajes finales |
+| `test_dialogo.py` | 75 | Ventanas: energía, capas, tamaño lateral, radio del haz, valores inválidos, opciones de terminal, carpeta de salida, cancelación, mensajes finales |
 | `test_geometria.py` | 33 | Clasificación dentro/frontera/fuera, distancia a la salida |
 | `test_fotones.py` | 23 | Dirección unitaria, energías válidas, fotón terminado inmodificable |
 | `test_interacciones.py` | 23 | Klein-Nishina (χ²), límite de Thomson, conservación E = E' + T, rotación, selección de procesos |
@@ -119,6 +133,9 @@ Otras opciones: `--energia`, `--lado`, `--semilla`, `--voxeles`, `--radio-haz`, 
 | `test_transporte.py` | 15 | Beer-Lambert (también en dos materiales), τ conservada en interfaces, escapes, balance por historia |
 | `test_simulacion.py` | 12 | Balance global, haz uniforme, reproducibilidad, guardado, aviso de avance |
 | `test_dosimetria.py` | 9 | keV → J, masas de vóxeles, índices |
+| `test_voxeles.py` | 12 | Fantomas de vóxeles y herramientas para dibujarlos |
+| `test_cabeza.py` | 7 | Estructuras, masas y simetría de la cabeza; haz de TC fijo, girando e inclinado |
+| `test_woodcock.py` | 6 | Atenuación analítica, balance y coincidencia con el motor de capas |
 | `test_estadistica.py` | 5 | Media, error estándar por historia, 1/√N |
 
 ## Dependencias

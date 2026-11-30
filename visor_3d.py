@@ -21,6 +21,8 @@ TRAZAS_ANIMADAS = ("lineas", "cabezas", "compton", "rayleigh", "fotoelectrico", 
 
 
 def cara_de_salida(z, prof=10.0):
+    if prof is None:
+        return "sale del volumen simulado"
     if z <= 1e-6:
         return "sale por la cara de entrada (retrodispersado)"
     if z >= prof - 1e-6:
@@ -91,8 +93,8 @@ def trazas_fijas(material, energia_kev, visible):
         v = np.array([[x, y, z] for x in (-m, m) for y in (-m, m) for z in (z0, z0 + e)], dtype=float)
         vertices.append(v)
         i += [a + 8 * n for a in i0]; j += [a + 8 * n for a in j0]; k += [a + 8 * n for a in k0]
-        colores += [FONDO_TEJIDO[tejido]] * 12
-        centros.append((NOMBRES[tejido], z0 + e / 2))
+        colores += [FONDO_TEJIDO.get(tejido, "#e8e4da")] * 12
+        centros.append((NOMBRES.get(tejido, tejido), z0 + e / 2))
         for a in range(8):
             for b in range(a + 1, 8):
                 if np.sum(v[a] != v[b]) == 1:
@@ -243,7 +245,7 @@ def main():
     p.add_argument("--semilla", type=int, default=12345)
     args = p.parse_args()
     fig, script = construir(list(CASOS), args.fotones, args.energia, args.semilla)
-    ruta = RAIZ / "figuras" / "visor_3d.html"
+    ruta = RAIZ / "figuras" / "visores_3d" / "materiales_y_muslo.html"
     fig.write_html(ruta, include_plotlyjs=True, post_script=script,
                    config=dict(displaylogo=False, scrollZoom=True))
     print(f"Visor guardado en {ruta.relative_to(RAIZ)} ({ruta.stat().st_size / 1e6:.1f} MB)")

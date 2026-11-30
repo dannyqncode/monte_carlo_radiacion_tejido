@@ -22,6 +22,8 @@ Tipos de comprobación:
 | Conservación de la energía | exacta | error ≤ 3 × 10⁻¹⁴ | 8.5 y 09 |
 | Convergencia 1/√N | estadística | incert. rel. × √N = 1.16–1.17 | 8.6 |
 | Error estándar frente a la dispersión de 40 réplicas | estadística | cociente 0.91 y 1.13 (compatible con 1) | 8.7.2 |
+| Woodcock: fracción sin interactuar frente a exp(−Σμᵢ Lᵢ) | analítica | aprobada (`test_woodcock.py`) | pruebas |
+| Woodcock frente al motor de capas, misma geometría y haz | consistencia interna | compatible dentro del error estadístico (`test_woodcock.py`) | pruebas |
 | Comparación con Geant4/EGSnrc | código externo | **no realizada** | 8.8 |
 
 ## 8.1 Interpolación de coeficientes frente a XCOM (datos de referencia)

@@ -12,11 +12,11 @@ Documentación técnica y científica del Proyecto 16, "Monte Carlo de radiació
 | 06 | [Transporte de fotones](06_transporte_de_fotones.md) | Fuente, algoritmo de una historia, cruce de capas, terminación, balance |
 | 07 | [Cálculo de dosis](07_calculo_de_dosis.md) | Deposición local, contabilidad de la energía, unidades, magnitudes e incertidumbre |
 | 08 | [Validación científica](08_validacion_cientifica.md) | **Resultados reales de las validaciones** y lo que no demuestran |
-| 09 | [Resultados](09_resultados.md) | Los cuatro tejidos con 10⁶ fotones, convergencia, agua, phantom de capas y dependencia con la energía |
+| 09 | [Resultados](09_resultados.md) | Los cuatro tejidos con 10⁶ fotones, convergencia, agua, phantom de capas, dependencia con la energía, muslo, cráneo y otras configuraciones |
 | 10 | [Limitaciones y trabajo futuro](10_limitaciones_y_trabajo_futuro.md) | Física pendiente, lo que falta validar, detalles conocidos del código, próximos pasos |
 
 **Lectura rápida:** 01 → 08 → 09 → 10.
 
 Todos los números de estos documentos provienen de ejecuciones reales del programa (`resultados/`, `figuras/`) o de datos del NIST citados en el documento 02. Las aproximaciones se identifican explícitamente: en particular, **los electrones no se transportan** y las dosis son energía transferida y depositada localmente.
 
-Última revisión: 2026-11-18.
+Última revisión: 2026-11-30.

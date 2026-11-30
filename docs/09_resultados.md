@@ -22,7 +22,7 @@ Como todas usan la semilla 12345, las primeras historias de las corridas de 10�
 
 ## 9.2 Comparación de los cuatro tejidos (N = 1 000 000)
 
-Resultados: `resultados/<material>/60keV_N1000000/`.
+Resultados: `resultados/materiales/<material>/60keV_N1000000/`.
 
 | | Adiposo | Agua | Músculo | Hueso cortical |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ Con 10⁶ fotones, la incertidumbre estadística (≈ 0.1 %) ya es menor que las
 
 ## 9.4 Detalle: agua, N = 10 000
 
-Resultados: `resultados/agua/60keV_N10000/`. Figuras: `figuras/agua/60keV_N10000/` (phantom, trayectorias, dosis_profundidad, dosis_xy, dosis_cortes_3d).
+Resultados: `resultados/materiales/agua/60keV_N10000/`. Figuras: `figuras/materiales/agua/60keV_N10000/` (phantom, trayectorias, dosis_profundidad, dosis_xy, dosis_cortes_3d).
 
 | Magnitud | Valor |
 |---|---|
@@ -174,10 +174,10 @@ Sección media del muslo de un adulto, haz anteroposterior de R = 1 cm, bloque d
 
 ```
 python main.py --energia 60 --fotones 1000000 --semilla 12345 --lado 16.5 --capas "adiposo:1,musculo:2.9,hueso_cortical:0.75,adiposo:1.4,hueso_cortical:0.75,musculo:8.7,adiposo:1"
-python informe/caso_muslo.py     # dosis por capa, caso sin fémur y figuras (--recalcular para repetir)
+python partes/muslo.py           # dosis por capa, caso sin fémur y figuras (--recalcular para repetir)
 ```
 
-Figuras en `figuras/multicapa/lado16.5x16.5_adiposo1_musculo2.9_hueso_cortical0.75_adiposo1.4_hueso_cortical0.75_musculo8.7_adiposo1_<E>keV_N1000000/` (40, 60, 80 y 100 keV). Dosis por capa en `resultados/muslo/dosis_por_capa.json`.
+Figuras en `figuras/anatomia/muslo/<E>keV_N1000000/` (40, 60, 80 y 100 keV). Dosis por capa en `resultados/anatomia/muslo/dosis_por_capa.json`.
 
 **Origen de la geometría.** Diámetro: circunferencia media de 51.7 cm en hombres ≥ 20 años (McDowell et al., 2009, tabla 45), suponiendo sección circular. Grasa y músculo anterior: 9.9 ± 4.7 mm y 28.6 ± 7.1 mm por MRI (Mechelli et al., 2019, tabla 1). Fémur: lectura aproximada de las figuras 6 y 8 de Pueyo et al. (2003) al 50 % de su longitud. La grasa posterior se supone igual a la anterior y el músculo posterior se obtiene por diferencia.
 
@@ -203,3 +203,49 @@ Dosis media por capa a 60 keV (10⁻¹⁵ Gy por fotón; 10 lotes de 10⁵ histo
 **Limitaciones.** Caso ilustrativo, no clínico: capas planas en lugar de un fémur cilíndrico, fuentes de poblaciones distintas, sin piel, cavidad medular como adiposo, haz monoenergético y deposición local de la energía.
 
 **Referencias.** McDowell MA, Fryar CD, Ogden CL. *Anthropometric reference data for children and adults: United States, 1988–1994*. Vital Health Stat 11(249), 2009. · Mechelli F, Arendt-Nielsen L, Stokes M, Agyapong-Badu S. *Methods and Protocols* 2(3):58, 2019, doi:10.3390/mps2030058. · Pueyo J, Ripalda P, Forriol F. *Rev Ortop Traumatol* 47:354–361, 2003.
+
+## 9.9 Cráneo: dosis en el ojo en una TC de cabeza
+
+Cabeza de vóxeles de 1 mm, 60 keV salvo en el barrido de energía, sin protección ocular. Ejecutado el 2026-11-24: 26 escenarios, 1.17 × 10⁸ fotones, `python partes/craneo.py --recalcular`. Datos en `resultados/anatomia/craneo/resultados.json`; figuras en `figuras/anatomia/craneo/`.
+
+Dosis por fotón **emitido** (10⁻¹⁶ Gy, ± error estándar). Los barridos de 15 cm y los cortes de 1 cm no se comparan directamente: la misma cantidad de fotones se reparte en longitudes distintas.
+
+| Escenario | Cristalino | Retina | Humor vítreo | Cerebro |
+|---|---|---|---|---|
+| Barrido, 50 keV | 7.1 ± 0.3 | 6.49 ± 0.15 | 7.01 ± 0.07 | 4.940 ± 0.004 |
+| Barrido, 60 keV | 6.6 ± 0.3 | 6.95 ± 0.15 | 6.84 ± 0.07 | 5.893 ± 0.005 |
+| Barrido, 80 keV | 8.1 ± 0.3 | 7.76 ± 0.15 | 8.02 ± 0.07 | 7.472 ± 0.005 |
+| Barrido, 100 keV | 10.4 ± 0.4 | 9.60 ± 0.16 | 9.90 ± 0.08 | 9.233 ± 0.006 |
+| Corte en los ojos, de frente | 174.0 ± 3.5 | 75.22 ± 1.11 | 99.74 ± 0.58 | 4.209 ± 0.009 |
+| Corte en los ojos, desde atrás | 1.6 ± 0.3 | 2.29 ± 0.19 | 2.58 ± 0.09 | 6.549 ± 0.011 |
+| Corte en los ojos, girando | 80.8 ± 2.4 | 35.11 ± 0.76 | 46.90 ± 0.40 | 6.365 ± 0.011 |
+| Corte 2 cm arriba, girando | 2.1 ± 0.3 | 4.43 ± 0.23 | 3.13 ± 0.08 | 8.030 ± 0.010 |
+| Barrido recto | 6.5 ± 0.3 | 6.85 ± 0.15 | 6.93 ± 0.07 | 5.902 ± 0.005 |
+| Barrido inclinado 20° | 0.6 ± 0.1 | 1.01 ± 0.06 | 0.85 ± 0.02 | 6.544 ± 0.005 |
+
+- **Altura del corte:** a la altura de los ojos el cristalino recibe 40 ± 6 veces más que con el corte 2 cm más arriba. A 5 cm la razón es 310 ± 94, con mucha incertidumbre.
+- **Dirección:** el haz fijo de frente da al cristalino 110 ± 20 veces la dosis del haz desde atrás; con el tubo girando es 0.464 ± 0.017 de la frontal.
+- **Energía:** entre 50 y 100 keV la dosis por fotón aumenta 1.46 ± 0.09 veces en el cristalino y 1.869 ± 0.002 en el cerebro.
+- **Inclinación de 20°:** a igual número de fotones por cm de barrido, la dosis del cristalino se divide por 13.9 ± 2.3 (queda en 7.2 ± 1.2 %) y la de la retina queda en 11.9 ± 0.7 %. Por fotón emitido el factor del cristalino es 11.2 ± 1.9. El barrido recto contiene geométricamente el 99.4 % del volumen del cerebro y el inclinado el **90.0 %**: las órbitas salen del campo, pero la cobertura no es idéntica.
+- `energia_60` e `inclinacion_0` son la misma configuración con semillas distintas: cristalino 6.6 ± 0.3 y 6.5 ± 0.3, compatibles.
+- Balance de energía: error relativo ≤ 2.8 × 10⁻¹⁵ en todos los escenarios.
+
+**Limitaciones.** Cabeza geométrica de dimensiones aproximadas, sin contrastar con valores de referencia; retina de 1 mm por el tamaño de vóxel; haz monoenergético, sin filtro en corbatín; deposición local; dosis por fotón emitido, no mGy. No es un resultado clínico.
+
+## 9.10 Otras configuraciones: orden de las capas, energía y radio del haz
+
+N = 10⁶, semilla 12345. Espesores en cm; haz de R = 1 cm salvo indicación.
+
+| Phantom | E (keV) | E_dep (keV/fotón) | E_dep (%) | Transmitidos (%) | Retrodispersados (%) | Laterales (%) |
+|---|---|---|---|---|---|---|
+| agua 3, hueso 1, adiposo 2, músculo 4 | 30 | 25.752 ± 0.010 | 85.8 | 0.5 | 12.4 | 2.4 |
+| agua 3, hueso 1, adiposo 2, músculo 4 | 60 | 29.651 ± 0.026 | 49.4 | 16.7 | 20.0 | 21.4 |
+| agua 3, hueso 1, adiposo 2, músculo 4 | 100 | 31.958 ± 0.033 | 32.0 | 28.4 | 21.1 | 34.3 |
+| músculo 4, adiposo 2, hueso 1, agua 3 | 60 | 26.711 ± 0.025 | 44.5 | 16.3 | 21.5 | 26.2 |
+| agua 10, haz R = 1 cm | 60 | 19.231 ± 0.022 | 32.1 | 24.1 | 21.7 | 32.4 |
+| agua 10, haz R = 5 cm | 60 | 17.185 ± 0.021 | 28.6 | 21.9 | 18.4 | 41.0 |
+
+- Invertir el orden de las capas cambia la energía depositada de 29.65 a 26.71 keV: con el hueso más profundo le llega un haz más atenuado.
+- Con R = 5 cm el haz llega al borde del bloque y escapan más fotones por los lados (41.0 % frente a 32.4 %).
+- Agua dividida en capas de 3, 4 y 3 cm (N = 10⁵) da exactamente el mismo resultado que el bloque homogéneo: 19.287 ± 0.071 keV. Las fronteras entre capas iguales no alteran el transporte.
+- También se ejecutaron corridas con 10⁴ y 10⁵ fotones, compatibles con estas: R = 5 cm, 17.20 ± 0.21 y 17.28 ± 0.07 keV; agua–hueso–adiposo–músculo a 60 keV, 29.49 ± 0.26 y 29.64 ± 0.08 keV.

@@ -26,12 +26,14 @@
 
 - Python puro, historia por historia: ~0.1 ms por historia a 60 keV. Medido: 10⁶ historias tardaron 89–109 s (una corrida, 208 s). 10⁷ historias llevarían ~15–20 minutos (estimación).
 - Con 10⁶ fotones la incertidumbre estadística de la energía depositada es ≈ 0.1 %, menor que las incertidumbres del modelo (hasta 1.25 % en la energía transferida y ~2 % por Rayleigh a 20 keV). Simular más no mejora la exactitud.
-- No hay paralelización.
+- `main.py` no está paralelizado; los casos de `partes/` reparten lotes independientes entre procesos.
 
 ## Limitaciones geométricas
 
-- Solo capas planas perpendiculares a z, dentro de una caja. No hay inclusiones (por ejemplo, un cilindro de hueso) ni geometría voxelizada desde imágenes.
-- Desde la ventana solo se elige un bloque homogéneo de 10 cm; los phantoms de varias capas se configuran con `--capas`.
+- `main.py` y el muslo usan capas planas perpendiculares a z. La geometría de vóxeles solo se usa en la cabeza (`partes/craneo.py`), que es un modelo de elipsoides, no una imagen de un paciente.
+- Cabeza: dimensiones aproximadas sin contrastar con valores de referencia (por ejemplo ICRP 89); vóxeles de 1 mm, con la retina de un vóxel de espesor.
+- TC de cabeza: haz monoenergético, sin filtro en corbatín ni mesa; las dosis son por fotón emitido, no mGy clínicos.
+- Las partes de vóxeles no se configuran desde la ventana: se ejecutan con `python partes/craneo.py`.
 
 ## Lo que falta validar
 

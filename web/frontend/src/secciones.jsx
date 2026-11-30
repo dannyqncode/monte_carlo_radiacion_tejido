@@ -2,32 +2,11 @@
 // balance, validación Beer-Lambert, comparación de tejidos, descargas y "sobre el modelo".
 import { useState } from 'react'
 import Plot from './grafica'
+import { COLOR_TEJIDO, bandasCapas } from './capasDatos'
+import { CONFIG, eje, layoutBase } from './estiloGraficas'
 
-// Mismos colores por tejido que el póster y las figuras del proyecto
-const COLOR_TEJIDO = {
-  agua: '#2a78d6',
-  adiposo: '#eb6834',
-  musculo: '#1baf7a',
-  hueso_cortical: '#eda100'
-}
 const COLOR_EVENTO = { compton: '#1f77b4', rayleigh: '#2ca02c', fotoelectrico: '#d62728' }
 const ACENTO = '#34d5e4'
-const CONFIG = { responsive: true, displaylogo: false }
-
-function layoutBase(titulo, extra = {}) {
-  return {
-    autosize: true,
-    height: 360,
-    paper_bgcolor: 'rgba(0,0,0,0)',
-    plot_bgcolor: 'rgba(0,0,0,0)',
-    font: { color: '#b8c7d9' },
-    title: { text: titulo, font: { color: '#e8edf5', size: 16 } },
-    margin: { l: 75, r: 25, t: 60, b: 65 },
-    ...extra
-  }
-}
-
-const eje = (titulo, extra = {}) => ({ title: titulo, gridcolor: '#26364b', zerolinecolor: '#52677d', ...extra })
 const pct = (x, d = 1) => `${(100 * x).toFixed(d)} %`
 
 // --- Destino de los fotones e interacciones -----------------------------------------
@@ -78,7 +57,7 @@ export function GraficaInteracciones({ eventos }) {
         type: 'bar',
         x: tipos.map(([nombre]) => nombre),
         y: tipos.map(([, k]) => eventos[k]),
-        text: tipos.map(([, k]) => `${eventos[k]} (${pct(eventos[k] / total)})`),
+        text: tipos.map(([, k]) => `${eventos[k]} (${pct(total ? eventos[k] / total : 0)})`),
         textposition: 'outside',
         marker: { color: tipos.map(([, k]) => COLOR_EVENTO[k]) },
         hovertemplate: '%{x}: %{y} interacciones<extra></extra>'
@@ -116,15 +95,16 @@ export function BalanceEnergia({ resultado }) {
 
 // --- Validación en vivo ----------------------------------------------------------------
 
-export function ValidacionBeerLambert({ bl }) {
+export function ValidacionBeerLambert({ bl, capas }) {
   const z = bl.transmision_z_score
+  const varias = bl.n_capas > 1
   const coincide = Math.abs(z) < 3
   return (
     <>
       <Plot
         data={[
           {
-            x: bl.z_cm, y: bl.teorico, type: 'scatter', mode: 'lines', name: 'Teoría: e^(−μz)',
+            x: bl.z_cm, y: bl.teorico, type: 'scatter', mode: 'lines', name: varias ? 'Teoría: e^(−Σμᵢzᵢ)' : 'Teoría: e^(−μz)',
             line: { color: '#e2a229', width: 2.5 }
           },
           {
@@ -136,7 +116,8 @@ export function ValidacionBeerLambert({ bl }) {
         layout={layoutBase('Fotones que aún no han interactuado: simulación frente a Beer–Lambert', {
           xaxis: eje('Profundidad z (cm)'),
           yaxis: eje('Fracción de fotones primarios', { type: 'log', exponentformat: 'e' }),
-          legend: { x: 0.98, xanchor: 'right', y: 0.98 }
+          legend: { x: 0.98, xanchor: 'right', y: 0.98 },
+          shapes: bandasCapas(capas)
         })}
         config={CONFIG}
         style={{ width: '100%', height: 360 }}
@@ -144,7 +125,8 @@ export function ValidacionBeerLambert({ bl }) {
       <p className={coincide ? 'veredicto veredicto-ok' : 'veredicto veredicto-aviso'}>
         {coincide ? '✔ ' : '⚠ '}
         Transmisión sin colisión a través de todo el espesor: simulada {bl.transmision_simulada.toFixed(4)},
-        teórica e^(−μL) = {bl.transmision_teorica.toFixed(4)} (μ = {bl.mu_cm.toFixed(4)} cm⁻¹ del NIST).
+        teórica {varias ? 'e^(−Σμᵢeᵢ)' : 'e^(−μL)'} = {bl.transmision_teorica.toFixed(4)}
+        {' '}({varias ? 'μ promedio' : 'μ'} = {bl.mu_cm.toFixed(4)} cm⁻¹ del NIST).
         Diferencia de {Math.abs(z).toFixed(1)} desviaciones estándar
         {coincide ? ': la simulación coincide con la teoría.' : ': mayor de lo esperado, conviene revisar.'}
       </p>
@@ -154,7 +136,7 @@ export function ValidacionBeerLambert({ bl }) {
 
 // --- Comparación de tejidos ------------------------------------------------------------
 
-export function ComparacionTejidos({ api, energia, espesor, semilla }) {
+export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
   const [datos, setDatos] = useState(null)
   const [parametros, setParametros] = useState(null)
   const [cargando, setCargando] = useState(false)
@@ -164,7 +146,7 @@ export function ComparacionTejidos({ api, energia, espesor, semilla }) {
   async function comparar() {
     setCargando(true)
     setError('')
-    const p = { energia_kev: Number(energia), espesor_cm: Number(espesor), semilla: Number(semilla), n_fotones: N_FOTONES }
+    const p = { ...haz, energia_kev: Number(energia), espesor_cm: Number(espesor), semilla: Number(semilla), n_fotones: N_FOTONES }
     try {
       const respuesta = await fetch(`${api}/comparar`, {
         method: 'POST',
@@ -191,7 +173,7 @@ export function ComparacionTejidos({ api, energia, espesor, semilla }) {
           {cargando ? 'SIMULANDO LOS 4 TEJIDOS...' : 'COMPARAR LOS 4 TEJIDOS'}
         </button>
         <p className="form-note">
-          Usa la energía, el espesor y la semilla de la configuración, con {N_FOTONES.toLocaleString('es')} fotones
+          Bloques homogéneos con el haz, la sección, el espesor total y la semilla de la configuración, con {N_FOTONES.toLocaleString('es')} fotones
           por tejido (unos segundos).
         </p>
         {error && <p className="error">{error}</p>}
@@ -230,7 +212,8 @@ export function ComparacionTejidos({ api, energia, espesor, semilla }) {
               layout={layoutBase('Dosis en profundidad D(z)', {
                 xaxis: eje('Profundidad z (cm)'),
                 yaxis: eje('Dosis (Gy/fotón)', { type: 'log', exponentformat: 'e' }),
-                legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.25 }
+                legend: { orientation: 'h', x: 0.5, xanchor: 'center', y: -0.34 },
+                margin: { l: 75, r: 25, t: 60, b: 105 }
               })}
               config={CONFIG}
               style={{ width: '100%', height: 360 }}
@@ -287,7 +270,7 @@ function descargar(nombreArchivo, contenido, tipo) {
 
 export function BotonesDescarga({ resultado }) {
   const c = resultado.configuracion
-  const base = `${c.capas[0][0]}_${c.energia_kev}keV_N${resultado.n_fotones}`
+  const base = `${c.capas.length > 1 ? 'multicapa' : c.capas[0][0]}_${c.energia_kev}keV_N${resultado.n_fotones}`
   const csv = () => {
     const p = resultado.perfil_z
     const filas = p.profundidad_cm.map((z, i) =>
@@ -316,13 +299,17 @@ const VALIDACIONES = [
   ['Dispersión Compton', 'Ángulos muestreados frente a Klein–Nishina: prueba χ² con p = 0.29–0.43.'],
   ['Energía transferida', 'Frente a μen/ρ del NIST (agua, 1–300 keV): diferencia ≤ 1.25 %.'],
   ['Conservación de la energía', 'Energía incidente = depositada + escapada, con error < 3 × 10⁻¹⁴.'],
-  ['Estadística', 'La incertidumbre baja como 1/√N y coincide con la dispersión de réplicas independientes.']
+  ['Estadística', 'La incertidumbre baja como 1/√N y coincide con la dispersión de réplicas independientes.'],
+  ['Transporte en vóxeles', 'El seguimiento de Woodcock sigue e^(−Σμᵢ Lᵢ) y da la misma energía por capa que el motor de capas, dentro del error estadístico.']
 ]
 
 const LIMITACIONES = [
   'No se transportan los electrones: su energía se deposita en el punto de interacción (aproximación de deposición local).',
   'La dispersión Rayleigh usa una distribución angular aproximada (sin factores de forma atómicos).',
+  'No hay fluorescencia de rayos X, y en Compton el electrón se supone libre.',
+  'La dosis de los fotones dispersados no se ha comparado con una referencia independiente.',
   'No se ha comparado todavía con otros códigos (Geant4, EGSnrc) ni con mediciones.',
+  'Haces monoenergéticos; la cabeza y el muslo son fantomas geométricos, no anatomía de pacientes.',
   'Es un modelo de estudio: no es una herramienta clínica.'
 ]
 

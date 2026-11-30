@@ -13,13 +13,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
 
+from partes.muslo import CAPAS as CAPAS_MULTICAPA, LADO as LADO_MULTICAPA  # noqa: E402
 from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
 
 NOMBRES = {"agua": "Agua", "adiposo": "Tejido adiposo", "musculo": "Músculo", "hueso_cortical": "Hueso cortical"}
 CASOS = {**NOMBRES, "multicapa": "Phantom multicapa"}
-CAPAS_MULTICAPA = [("adiposo", 1.0), ("musculo", 2.9), ("hueso_cortical", 0.75), ("adiposo", 1.4),
-                   ("hueso_cortical", 0.75), ("musculo", 8.7), ("adiposo", 1.0)]
-LADO_MULTICAPA = 16.5
 FONDO_TEJIDO = {"agua": "#d6eaf8", "adiposo": "#fdebd0", "musculo": "#f5b7b1", "hueso_cortical": "#e5e7e9"}
 COLOR_EVENTO = {"compton": "tab:blue", "rayleigh": "tab:green", "fotoelectrico": "tab:red"}
 COLOR_FOTON = "#e2a229"      # dorado del póster
@@ -28,8 +26,18 @@ SEPARACION = 2               # fotogramas entre la entrada de un fotón y el sig
 PAUSA_FINAL = 25             # fotogramas quietos al final
 
 
+PARTES = {}                  # partes del cuerpo por capas: nombre -> (capas, lado)
+
+
+def registrar_parte(parte, titulo, capas, lado):
+    PARTES[parte], CASOS[parte] = (capas, lado), titulo
+
+
 def geometria(caso):
     """(capas, lado lateral, profundidad total) en cm."""
+    if caso in PARTES:
+        capas, lado = PARTES[caso]
+        return capas, lado, sum(e for _, e in capas)
     capas, lado = (CAPAS_MULTICAPA, LADO_MULTICAPA) if caso == "multicapa" else ([(caso, 10.0)], 10.0)
     return capas, lado, sum(e for _, e in capas)
 
@@ -54,11 +62,13 @@ def posicion(f, s, clave="xz"):
     return f[clave][i - 1] + a * (f[clave][i] - f[clave][i - 1]), i
 
 
-def trayectorias(material, n_fotones, energia_kev, semilla):
+def trayectorias(material, n_fotones, energia_kev, semilla, capas=None, lado=None, **opciones):
     """Simula y devuelve las trayectorias preparadas, el fotograma de entrada de cada una y el total."""
-    capas, lado, _ = geometria(material)
+    capas_caso, lado_caso, _ = geometria(material)
+    capas, lado = capas or capas_caso, lado or lado_caso
     r = simular(ConfiguracionSimulacion(energia_kev=energia_kev, n_fotones=n_fotones, semilla=semilla, capas=capas,
-                                        lado_x_cm=lado, lado_y_cm=lado, voxeles=(2, 2, 2), n_trayectorias=n_fotones))
+                                        lado_x_cm=lado, lado_y_cm=lado, voxeles=(2, 2, 2), n_trayectorias=n_fotones,
+                                        **opciones))
     fotones = [preparar(t) for t in r.trayectorias]
     inicio = [i * SEPARACION for i in range(len(fotones))]
     duracion = [int(np.ceil(f["s"][-1] / VELOCIDAD)) + 1 for f in fotones]
@@ -67,7 +77,8 @@ def trayectorias(material, n_fotones, energia_kev, semilla):
 
 
 def carpeta_salida(material):
-    destino = RAIZ / "figuras" / material / "animacion"
+    grupo = f"anatomia/{material}" if material in PARTES else "multicapa" if material == "multicapa" else f"materiales/{material}"
+    destino = RAIZ / "figuras" / ("anatomia/muslo" if grupo == "multicapa" else grupo) / "animacion"
     destino.mkdir(parents=True, exist_ok=True)
     return destino
 
@@ -80,9 +91,9 @@ def animar(material, n_fotones, energia_kev, semilla):
     capas, lado, prof = geometria(material)
     m, z0 = lado / 2, 0.0
     for tejido, e in capas:
-        ax.add_patch(plt.Rectangle((-m, z0), lado, e, facecolor=FONDO_TEJIDO[tejido], edgecolor="#52514e", lw=1.2))
+        ax.add_patch(plt.Rectangle((-m, z0), lado, e, facecolor=FONDO_TEJIDO.get(tejido, "#e8e4da"), edgecolor="#52514e", lw=1.2))
         if len(capas) > 1:
-            ax.text(m - 0.15, z0 + e / 2, NOMBRES[tejido], ha="right", va="center", fontsize=7.5, color="#52514e")
+            ax.text(m - 0.15, z0 + e / 2, NOMBRES.get(tejido, tejido), ha="right", va="center", fontsize=7.5, color="#52514e")
         z0 += e
     for x in (-0.9, 0, 0.9):
         ax.annotate("", xy=(x, -0.15), xytext=(x, -1.6), arrowprops=dict(arrowstyle="-|>", color=COLOR_FOTON, lw=2))
@@ -155,7 +166,7 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
     z0 = 0.0
     for tejido, e in capas:
         v = np.array([[x, y, h] for x in (-m, m) for y in (-m, m) for h in (prof - z0 - e, prof - z0)])
-        ax.add_collection3d(Poly3DCollection([v[c] for c in caras], facecolor=FONDO_TEJIDO[tejido],
+        ax.add_collection3d(Poly3DCollection([v[c] for c in caras], facecolor=FONDO_TEJIDO.get(tejido, "#e8e4da"),
                                              edgecolor="#52514e", linewidths=0.8,
                                              alpha=0.18 if len(capas) == 1 else 0.09, zorder=1))
         z0 += e

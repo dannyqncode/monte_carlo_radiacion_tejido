@@ -32,7 +32,8 @@ def argumentos(argv=None):
     p.add_argument("--lado", type=float, nargs="+", default=None, metavar="CM",
                    help="tamaño lateral del bloque: un valor (x = y) o dos (x y); 10 cm si no se indica")
     p.add_argument("--voxeles", type=int, nargs=3, default=(20, 20, 50), metavar=("NX", "NY", "NZ"))
-    p.add_argument("--radio-haz", type=float, default=1.0, help="radio del haz (cm)")
+    p.add_argument("--radio-haz", type=float, default=None,
+                   help="radio del haz (cm); 1 cm si no se indica")
     p.add_argument("--corte", type=float, default=1.0, help="energía de corte (keV)")
     p.add_argument("--max-interacciones", type=int, default=1000)
     p.add_argument("--rayleigh", choices=("thomson", "omitir"), default="thomson")
@@ -44,7 +45,8 @@ def argumentos(argv=None):
         p.error("--energia debe estar entre 1 y 300 keV")
     if a.fotones is not None and a.fotones < 2:
         p.error("--fotones debe ser al menos 2")
-    if not (math.isfinite(a.radio_haz) and a.radio_haz > 0):
+    radio = 1.0 if a.radio_haz is None else a.radio_haz
+    if not (math.isfinite(radio) and radio > 0):
         p.error("--radio-haz debe ser mayor que 0 cm")
     if a.capas is not None:
         try:
@@ -62,27 +64,46 @@ def argumentos(argv=None):
         a.lado = (a.lado[0], a.lado[-1])
         if not all(math.isfinite(l) and l > 0 for l in a.lado):
             p.error("--lado debe ser mayor que 0 cm")
-        if a.radio_haz > min(a.lado) / 2:
-            p.error(f"el haz (diámetro {2 * a.radio_haz:g} cm) es más ancho que el bloque")
+        if radio > min(a.lado) / 2:
+            p.error(f"el haz (diámetro {2 * radio:g} cm) es más ancho que el bloque")
     return a
 
 
-def carpeta_salida(capas: list[tuple[str, float]], energia_kev: float, n_fotones: int, nombre: str | None = None,
-                   lado_x_cm: float = 10.0, lado_y_cm: float = 10.0) -> str:
-    """Ruta relativa 'material/simulación' dentro de resultados/ y figuras/.
+def parte_anatomica(capas, lado_x_cm, lado_y_cm) -> str | None:
+    """Nombre de la parte del cuerpo de partes/ cuyas capas y tamaño coinciden, si hay alguna."""
+    from partes import muslo
+    for nombre, mod in (("muslo", muslo),):
+        if [(m, float(e)) for m, e in capas] == [(m, float(e)) for m, e in mod.CAPAS] and lado_x_cm == lado_y_cm == mod.LADO:
+            return nombre
+    return None
 
-    Un solo material va a su carpeta (agua/60keV_N10000); varias capas van a multicapa/.
-    Un tamaño lateral distinto de 10 cm añade un prefijo (lado20x15_60keV_N10000).
+
+def carpeta_salida(capas: list[tuple[str, float]], energia_kev: float, n_fotones: int, nombre: str | None = None,
+                   lado_x_cm: float = 10.0, lado_y_cm: float = 10.0, radio_haz_cm: float = 1.0) -> str:
+    """Ruta relativa 'grupo/simulación' dentro de resultados/ y figuras/.
+
+    Un solo material va a materiales/<material>/ (materiales/agua/60keV_N10000); varias capas van a
+    multicapa/, salvo que coincidan con una parte del cuerpo de partes/ (anatomia/muslo/60keV_N1000000).
+    Un tamaño lateral distinto de 10 cm añade un prefijo (lado20x15_60keV_N10000),
+    y un radio de haz distinto de 1 cm otro (R2cm_60keV_N10000).
     """
+    parte = parte_anatomica(capas, lado_x_cm, lado_y_cm)
+    if parte:
+        sim = f"{energia_kev:g}keV_N{n_fotones}"
+        if radio_haz_cm != 1:
+            sim = f"R{radio_haz_cm:.10g}cm_{sim}"
+        return f"anatomia/{parte}/{nombre or sim}"
     if len(capas) == 1:
         material, espesor = capas[0]
-        grupo = material
+        grupo = f"materiales/{material}"
         sim = f"{energia_kev:g}keV_N{n_fotones}" if espesor == 10 else f"{espesor:g}cm_{energia_kev:g}keV_N{n_fotones}"
     else:
         grupo = "multicapa"
         sim = "_".join(f"{m}{e:g}" for m, e in capas) + f"_{energia_kev:g}keV_N{n_fotones}"
     if (lado_x_cm, lado_y_cm) != (10, 10):
         sim = f"lado{lado_x_cm:.10g}x{lado_y_cm:.10g}_{sim}"
+    if radio_haz_cm != 1:
+        sim = f"R{radio_haz_cm:.10g}cm_{sim}"
     return f"{grupo}/{nombre or sim}"
 
 
@@ -102,18 +123,19 @@ def main():
             print("Simulación cancelada.")
             return
         energia, fotones, capas = eleccion.energia_kev, eleccion.n_fotones, eleccion.capas
-        lado_x, lado_y = eleccion.lado_x_cm, eleccion.lado_y_cm
+        lado_x, lado_y, radio = eleccion.lado_x_cm, eleccion.lado_y_cm, eleccion.radio_haz_cm
     else:
         energia, fotones = 60.0 if args.energia is None else args.energia, args.fotones
         lado_x, lado_y = args.lado or (10.0, 10.0)
+        radio = 1.0 if args.radio_haz is None else args.radio_haz
 
     config = ConfiguracionSimulacion(
         energia_kev=energia, n_fotones=fotones, semilla=args.semilla, capas=capas, lado_x_cm=lado_x, lado_y_cm=lado_y,
-        voxeles=tuple(args.voxeles), radio_haz_cm=args.radio_haz, corte_kev=args.corte,
+        voxeles=tuple(args.voxeles), radio_haz_cm=radio, corte_kev=args.corte,
         max_interacciones=args.max_interacciones, modelo_rayleigh=args.rayleigh, n_trayectorias=args.trayectorias)
-    nombre = carpeta_salida(config.capas, energia, fotones, args.nombre, lado_x, lado_y)
+    nombre = carpeta_salida(config.capas, energia, fotones, args.nombre, lado_x, lado_y, radio)
     medio = " + ".join(f"{mat} ({esp:g} cm)" for mat, esp in config.capas)
-    titulo = f"Simulando {miles(config.n_fotones)} fotones de {config.energia_kev:g} keV en {medio}, sección {lado_x:g} × {lado_y:g} cm"
+    titulo = f"Simulando {miles(config.n_fotones)} fotones de {config.energia_kev:g} keV en {medio}, sección {lado_x:g} × {lado_y:g} cm, haz de radio {radio:g} cm"
 
     ventana = None
     if interactivo:
@@ -164,6 +186,7 @@ def main():
     if ventana:
         ventana.exito(
             f"Material: {resumen['phantom']}\n"
+            f"Haz: radio {radio:g} cm (diámetro {2 * radio:g} cm)\n"
             f"Fotones: {miles(config.n_fotones)}   Tiempo: {resumen['tiempo_s']:.1f} s\n"
             f"Absorbidos: {miles(resumen['terminaciones']['absorbido'])}   "
             f"Escapados: {miles(resumen['terminaciones']['escapado'])}\n"

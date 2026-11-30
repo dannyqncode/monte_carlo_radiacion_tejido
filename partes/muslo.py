@@ -1,24 +1,22 @@
-"""Caso de aplicación: muslo humano como phantom de capas. No modifica el simulador.
+"""Muslo humano como phantom de capas: dosis por capa con y sin fémur a 40-100 keV.
 
-Cada caso (con y sin fémur, cuatro energías) se simula en 10 lotes independientes de 10^5 historias.
-La incertidumbre de la dosis por capa es el error estándar entre lotes.
+Cada caso se simula en 10 lotes independientes de 10^5 historias; la incertidumbre
+de la dosis por capa es el error estándar entre lotes.
 
-Uso, desde la carpeta raíz del proyecto:  python informe/caso_muslo.py  [--recalcular]
+Uso, desde la carpeta raíz:  python partes/muslo.py  [--recalcular] [--animar]
 """
 
-import json
 import sys
 from multiprocessing import Pool
 from pathlib import Path
 
-import matplotlib
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-matplotlib.use("Agg")
+from partes.comun import GRIS, RAIZ, cargar_o_calcular, estilo  # noqa: E402
+from partes.animaciones import generar_capas  # noqa: E402
+
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-
-RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "src"))
 
 from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
 
@@ -30,8 +28,7 @@ COLORES = {"adiposo": "#eb6834", "musculo": "#1baf7a", "hueso_cortical": "#eda10
 ENERGIAS = (40.0, 60.0, 80.0, 100.0)
 LADO, LOTES, N_LOTE, NZ, SEMILLA = 16.5, 10, 100_000, 330, 12345
 PLANOS = np.cumsum([0.0] + [e for _, e in CAPAS])
-JSON = RAIZ / "resultados" / "muslo" / "dosis_por_capa.json"
-GRIS, REJILLA = "#52514e", "#e4e3df"
+JSON = RAIZ / "resultados" / "anatomia" / "muslo" / "dosis_por_capa.json"
 
 
 def sin_femur():
@@ -74,8 +71,6 @@ def calcular():
                 "lotes_capa": por_capa.tolist(),
                 "edep_kev": float(dep.mean()), "edep_error_kev": float(dep.std(ddof=1) / np.sqrt(LOTES)),
                 "balance_max": max(s[4] for s in grupo), "perfil": perfil.mean(axis=1).tolist()}
-    JSON.parent.mkdir(parents=True, exist_ok=True)
-    JSON.write_text(json.dumps(datos, indent=1, ensure_ascii=False), encoding="utf-8")
     return datos
 
 
@@ -92,13 +87,6 @@ def franjas(ax, fuente=9, rotulos=True):
     if rotulos:
         for t, x in (("Grasa", 0.5), ("Cuádriceps", 2.45), ("Fémur", 5.35), ("Músculo posterior", 11.15), ("Grasa", 16.0)):
             ax.text(x, 1.02, t, transform=ax.get_xaxis_transform(), ha="center", fontsize=fuente, color=GRIS)
-
-
-def estilo(ax):
-    ax.grid(True, color=REJILLA, linewidth=0.8)
-    ax.set_axisbelow(True)
-    for lado in ("top", "right"):
-        ax.spines[lado].set_visible(False)
 
 
 def perfil_ax(ax, datos, ancho=1.7):
@@ -150,6 +138,7 @@ def imprimir(datos):
 
 
 if __name__ == "__main__":
-    datos = json.loads(JSON.read_text(encoding="utf-8")) if JSON.exists() and "--recalcular" not in sys.argv else calcular()
+    datos = cargar_o_calcular(JSON, calcular)
     figuras(datos)
+    generar_capas("muslo", "Muslo", CAPAS, LADO)
     imprimir(datos)

@@ -117,7 +117,7 @@ Departamento de Física, Universidad de Nariño
 % RESUMEN
 
 \begin{abstract}
-El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $3\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.\\
+El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $3\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. En una cabeza de vóxeles sometida a una tomografía simulada, inclinar el gantry 20$^\circ$ reduce la dosis del cristalino $13.9 \pm 2.3$ veces a igual número de fotones por centímetro de barrido, con una cobertura del cerebro del 90\,\%. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.\\
 
 \textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
 \end{abstract}
@@ -2572,15 +2572,15 @@ La revisión permitió seleccionar los procesos físicos implementados (efecto f
 
 \subsection{Diseño e implementación computacional}
 
-Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió evaluar cada componente de forma independiente mediante 341 pruebas automáticas e incorporar nuevas capacidades solo después de comprobar las anteriores.
+Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió evaluar cada componente de forma independiente mediante 377 pruebas automáticas e incorporar nuevas capacidades solo después de comprobar las anteriores.
 
 \subsection{Representación geométrica y material}
 
-Se definió una caja rectangular de $10 \times 10 \times 10$ cm, dividida en $20 \times 20 \times 50$ vóxeles para el registro de la energía, con un haz circular de 1 cm de radio incidente en $z = 0$. Primero se utilizó agua homogénea como medio de referencia; después se incorporaron el tejido adiposo, el músculo esquelético y el hueso cortical, y finalmente un phantom de varias capas para estudiar el transporte en medios heterogéneos. Como caso de aplicación se modeló además la sección media del muslo humano mediante siete capas en un bloque de $16.5 \times 16.5 \times 16.5$ cm, con espesores basados en datos anatómicos publicados (Sección~\ref{sec:muslo}).
+Se definió una caja rectangular de $10 \times 10 \times 10$ cm, dividida en $20 \times 20 \times 50$ vóxeles para el registro de la energía, con un haz circular de 1 cm de radio incidente en $z = 0$. Primero se utilizó agua homogénea como medio de referencia; después se incorporaron el tejido adiposo, el músculo esquelético y el hueso cortical, y finalmente un phantom de varias capas para estudiar el transporte en medios heterogéneos. Como caso de aplicación se modeló además la sección media del muslo humano mediante siete capas en un bloque de $16.5 \times 16.5 \times 16.5$ cm, con espesores basados en datos anatómicos publicados (Sección~\ref{sec:muslo}), y una cabeza de vóxeles de 1 mm para estudiar la dosis en el ojo en una tomografía (Sección~\ref{sec:craneo}).
 
 \subsection{Ejecución de las simulaciones}
 
-Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, y un phantom de capas con $10^5$ historias. El modelo del muslo se simuló a 40, 60, 80 y 100 keV con $10^6$ historias, con el fémur y con el fémur reemplazado por músculo. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
+Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, y un phantom de capas con $10^5$ historias. El modelo del muslo se simuló a 40, 60, 80 y 100 keV con $10^6$ historias, con el fémur y con el fémur reemplazado por músculo. Para la cabeza se simularon 26 escenarios, con un total de $1.17\times10^8$ fotones. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
 
 \subsection{Verificación, validación y análisis}
 
@@ -2601,7 +2601,7 @@ El proyecto comprendió el desarrollo de un modelo computacional propio basado e
 
 Asimismo, se verificaron los componentes computacionales y se evaluaron las predicciones mediante comparaciones con soluciones analíticas y datos de referencia. Se caracterizó la influencia del número de historias sobre la incertidumbre estadística y se establecieron las limitaciones asociadas con las aproximaciones físicas adoptadas.
 
-El modelo se extendió a tejidos biológicos de referencia y a un medio heterogéneo de varias capas, incluido un modelo ilustrativo del muslo humano, lo que permitió estudiar problemas concretos de interés en Física Médica.
+El modelo se extendió a tejidos biológicos de referencia y a un medio heterogéneo de varias capas, incluidos modelos ilustrativos del muslo y de la cabeza, lo que permitió estudiar problemas concretos de interés en Física Médica.
 
 \subsection{Limitaciones del proyecto}
 
@@ -2628,7 +2628,7 @@ El modelo descrito en las secciones anteriores se implementó desde cero en Pyth
 
 \subsection{Arquitectura del código}
 
-El motor está organizado en módulos independientes, cada uno con sus propias pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 341 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
+El motor está organizado en módulos independientes, cada uno con sus propias pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 377 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
 
 \begin{table}[H]
 \centering
@@ -2647,6 +2647,9 @@ El motor está organizado en módulos independientes, cada uno con sus propias p
 \texttt{dosimetria} & Malla de vóxeles, masas y conversión de energía depositada a dosis. \\
 \texttt{estadistica} & Estimadores por historia: media, error estándar e incertidumbre relativa. \\
 \texttt{simulacion} & Fuente, ejecución de $N$ historias, tallies y balance de energía. \\
+\texttt{voxeles}, \texttt{cabeza} & Fantomas de vóxeles y modelo geométrico de la cabeza. \\
+\texttt{woodcock} & Transporte en vóxeles con seguimiento de Woodcock. \\
+\texttt{fuente\_tc} & Haz de tomógrafo: abanico, giro, colimación e inclinación. \\
 \texttt{validacion} & Pruebas físicas frente a Beer--Lambert, Klein--Nishina y datos del NIST. \\
 \bottomrule
 \end{tabularx}
@@ -2690,7 +2693,7 @@ while foton.activo:
     foton.direccion = resultado.direccion_final
 \end{lstlisting}
 
-Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas y su tamaño lateral, un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa, y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
+Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa, y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
 
 Antes de simular, la ventana de configuración rechaza energías fuera del intervalo de 1--300 keV, espesores nulos y haces más anchos que el bloque.
 
@@ -2961,6 +2964,95 @@ A 60 keV, la cortical anterior recibe 3.2 veces la dosis que tendría músculo e
 
 Este caso es ilustrativo y no representa a un paciente. Las capas son láminas planas perpendiculares al haz, mientras que el fémur real es aproximadamente cilíndrico y un haz de 1 cm de radio no lo atraviesa con el mismo espesor en todos sus puntos; por ello, el blindaje calculado es solo una estimación simplificada. Además, las fuentes anatómicas corresponden a poblaciones distintas, no se incluye la piel, la cavidad medular se aproxima como tejido adiposo, el haz es monoenergético y la dosis junto a las interfaces hueso--tejido está afectada por la aproximación de deposición local.
 
+\subsection{Otras configuraciones: orden de las capas y radio del haz}
+\label{sec:otras}
+
+La Tabla~\ref{tab:otras} reúne simulaciones adicionales con $10^6$ historias. Al invertir el orden de las capas, la energía depositada a 60 keV cambia de 29.65 a 26.71 keV por fotón, porque el haz llega más atenuado al hueso. Al pasar el radio del haz en agua de 1 a 5 cm, el haz alcanza los bordes del bloque y los escapes laterales aumentan del 32.4 al 41.0\,\%. Como comprobación, un bloque de agua dividido en capas de 3, 4 y 3 cm ($10^5$ historias) dio exactamente el mismo resultado que el bloque homogéneo, $19.287 \pm 0.071$ keV.
+
+\begin{table}[H]
+\centering
+\caption{Otras configuraciones ($10^6$ historias, espesores en cm, bloque de $10 \times 10$ cm de sección). Las tres últimas columnas son el porcentaje de fotones transmitidos (T), retrodispersados (R) y con escape lateral (L).}
+\label{tab:otras}
+\footnotesize
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Phantom} & \textbf{$E$ (keV)} & \textbf{$E_{dep}$ (keV/fotón)} & \textbf{T} & \textbf{R} & \textbf{L} \\
+\midrule
+Agua 3, hueso 1, adiposo 2, músculo 4 & 30 & $25.752 \pm 0.010$ & 0.5 & 12.4 & 2.4 \\
+Agua 3, hueso 1, adiposo 2, músculo 4 & 60 & $29.651 \pm 0.026$ & 16.7 & 20.0 & 21.4 \\
+Agua 3, hueso 1, adiposo 2, músculo 4 & 100 & $31.958 \pm 0.033$ & 28.4 & 21.1 & 34.3 \\
+Músculo 4, adiposo 2, hueso 1, agua 3 & 60 & $26.711 \pm 0.025$ & 16.3 & 21.5 & 26.2 \\
+Agua 10, haz $R=1$ cm & 60 & $19.231 \pm 0.022$ & 24.1 & 21.7 & 32.4 \\
+Agua 10, haz $R=5$ cm & 60 & $17.185 \pm 0.021$ & 21.9 & 18.4 & 41.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Caso de aplicación: cráneo en una tomografía}
+\label{sec:craneo}
+
+Como segunda aplicación se estudió la dosis en el ojo durante una tomografía computarizada (TC) de cabeza, sin protección ocular. La cabeza se construyó con elipsoides sobre vóxeles de 1 mm e incluye cuero cabelludo, cráneo, líquido cefalorraquídeo, cerebro, senos paranasales, órbitas y ojos con humor vítreo, retina y cristalino (Figura~\ref{fig:craneo_fantoma}). La fuente es un haz en abanico de 24 cm de campo, con el foco a 54 cm del isocentro y un corte de 1 cm, que gira alrededor de la cabeza. Se simularon 26 escenarios con un total de $1.17\times10^8$ fotones.
+
+El transporte usa el seguimiento de Woodcock: el fotón avanza con el mayor coeficiente de atenuación de todos los materiales, $\mu_{max}$, y en el punto alcanzado la colisión se acepta como real con probabilidad $\mu/\mu_{max}$; en caso contrario continúa sin cambios. El método se comprobó frente a la atenuación analítica y frente al motor de capas en la misma geometría.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/craneo_fantoma.pdf}
+\caption{Imágenes de TC sintéticas de la cabeza de vóxeles, con números Hounsfield calculados a 70 keV.}
+\label{fig:craneo_fantoma}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Dosis en la cabeza por fotón emitido ($10^{-16}$ Gy), con su error estándar. A 60 keV salvo indicación. Los barridos rectos miden 15 cm, el inclinado 12.1 cm y los cortes 1 cm, por lo que sus valores por fotón no son directamente comparables entre sí.}
+\label{tab:craneo}
+\footnotesize
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Escenario} & \textbf{Cristalino} & \textbf{Retina} & \textbf{Humor vítreo} & \textbf{Cerebro} \\
+\midrule
+Barrido, 50 keV & $7.1 \pm 0.3$ & $6.49 \pm 0.15$ & $7.01 \pm 0.07$ & $4.940 \pm 0.004$ \\
+Barrido, 60 keV & $6.6 \pm 0.3$ & $6.95 \pm 0.15$ & $6.84 \pm 0.07$ & $5.893 \pm 0.005$ \\
+Barrido, 80 keV & $8.1 \pm 0.3$ & $7.76 \pm 0.15$ & $8.02 \pm 0.07$ & $7.472 \pm 0.005$ \\
+Barrido, 100 keV & $10.4 \pm 0.4$ & $9.60 \pm 0.16$ & $9.90 \pm 0.08$ & $9.233 \pm 0.006$ \\
+Corte en los ojos, de frente & $174.0 \pm 3.5$ & $75.22 \pm 1.11$ & $99.74 \pm 0.58$ & $4.209 \pm 0.009$ \\
+Corte en los ojos, desde atrás & $1.6 \pm 0.3$ & $2.29 \pm 0.19$ & $2.58 \pm 0.09$ & $6.549 \pm 0.011$ \\
+Corte en los ojos, girando & $80.8 \pm 2.4$ & $35.11 \pm 0.76$ & $46.90 \pm 0.40$ & $6.365 \pm 0.011$ \\
+Corte 2 cm arriba, girando & $2.1 \pm 0.3$ & $4.43 \pm 0.23$ & $3.13 \pm 0.08$ & $8.030 \pm 0.010$ \\
+Barrido recto & $6.5 \pm 0.3$ & $6.85 \pm 0.15$ & $6.93 \pm 0.07$ & $5.902 \pm 0.005$ \\
+Barrido inclinado 20$^\circ$ & $0.6 \pm 0.1$ & $1.01 \pm 0.06$ & $0.85 \pm 0.02$ & $6.544 \pm 0.005$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{figuras/craneo_posicion.pdf}\hfill
+\includegraphics[width=0.49\textwidth]{figuras/craneo_direccion.pdf}
+\caption{Dosis a 60 keV con un corte de 1 cm. Izquierda: según la altura del corte, con el tubo girando. Derecha: según la dirección del haz, con el corte a la altura de los ojos.}
+\label{fig:craneo_cortes}
+\end{figure}
+
+La dosis del cristalino depende sobre todo de si el ojo queda dentro del haz (Figura~\ref{fig:craneo_cortes}). Con el corte a la altura de los ojos recibe $40 \pm 6$ veces más que con el corte 2 cm más arriba, donde solo llega radiación dispersada. Con el haz fijo de frente recibe $110 \pm 20$ veces más que con el haz desde atrás, atenuado por toda la cabeza; con el tubo girando, la dosis es $0.464 \pm 0.017$ de la frontal. Entre 50 y 100 keV, la dosis por fotón en un barrido completo aumenta $1.46 \pm 0.09$ veces en el cristalino y $1.869 \pm 0.002$ veces en el cerebro (Figura~\ref{fig:craneo_energia}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{figuras/craneo_energia.pdf}
+\caption{Dosis por fotón emitido en un barrido completo de la cabeza, en función de la energía.}
+\label{fig:craneo_energia}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/craneo_inclinacion.pdf}
+\caption{Dosis con el gantry recto e inclinado 20$^\circ$ a 60 keV: mapas en un corte sagital por el ojo derecho y dosis por órgano a igual número de fotones por centímetro de barrido.}
+\label{fig:craneo_inclinacion}
+\end{figure}
+
+Al inclinar el gantry 20$^\circ$ las órbitas quedan fuera del haz primario (Figura~\ref{fig:craneo_inclinacion}). A igual número de fotones por centímetro de barrido, la dosis del cristalino se reduce $13.9 \pm 2.3$ veces y la de la retina queda en $11.9 \pm 0.7$\,\%. La comparación tiene una salvedad: el barrido recto contiene geométricamente el 99.4\,\% del volumen del cerebro y el inclinado el 90.0\,\%, por lo que las coberturas no son idénticas. El balance de energía se cerró con error relativo menor que $3\times10^{-15}$ en todos los escenarios.
+
+Este caso es ilustrativo. Las dimensiones de la cabeza son aproximadas y no se han contrastado con valores de referencia, la retina tiene 1 mm de espesor por el tamaño de vóxel, el haz es monoenergético y sin filtro en corbatín, y la dosis se expresa por fotón emitido. Los cocientes describen este modelo y no deben interpretarse como dosis clínicas.
+
 \subsection{Convergencia estadística}
 
 La Tabla~\ref{tab:convergencia} muestra la energía depositada por fotón al aumentar el número de historias. Cada vez que $N$ se multiplica por 10, la incertidumbre se reduce entre 3.1 y 3.2 veces, en acuerdo con el valor teórico $\sqrt{10} \approx 3.16$. Los resultados con diferentes $N$ son compatibles entre sí dentro de su incertidumbre (Figura~\ref{fig:convergencia}).
@@ -3196,7 +3288,7 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 \label{sec:conclusiones}
 
 \begin{enumerate}
-    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 341 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica, visor 3D y plataforma web.
+    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 377 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica, visor 3D y plataforma web.
 
     \item El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones $D(z)$ y $D(x,y)$ en phantoms homogéneos y de varias capas. A 60 keV, la energía depositada por fotón fue de $14.739 \pm 0.019$ keV en tejido adiposo, $19.231 \pm 0.022$ keV en agua, $20.470 \pm 0.023$ keV en músculo y $53.114 \pm 0.018$ keV en hueso cortical.
 
@@ -3207,6 +3299,8 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
     \item La deposición de energía depende fuertemente del tejido: a 60 keV el hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo. Este contraste es máximo alrededor de 60 keV. En un medio heterogéneo, una capa de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del músculo situado detrás.
 
     \item En el modelo ilustrativo de la sección media del muslo humano, la cortical anterior del fémur recibe a 60 keV 3.2 veces la dosis que tendría músculo en la misma posición. El blindaje sobre el músculo posterior depende fuertemente de la energía: la dosis se reduce un 79\,\% a 40 keV, un 46\,\% a 60 keV, un 29\,\% a 80 keV y un 20\,\% a 100 keV respecto al mismo modelo sin hueso.
+
+    \item En el modelo ilustrativo de TC de cabeza, la dosis del cristalino depende sobre todo de si el ojo queda dentro del haz: es $40 \pm 6$ veces mayor con el corte en los ojos que 2 cm más arriba, y se reduce $13.9 \pm 2.3$ veces al inclinar el gantry 20$^\circ$, a cambio de cubrir el 90.0\,\% del cerebro en lugar del 99.4\,\%.
 
     \item Las principales limitaciones del modelo son la ausencia de transporte de electrones (deposición local), la distribución angular aproximada de la dispersión Rayleigh y la falta de comparación con un código de referencia. Por ello, los resultados son válidos como modelo de estudio y no constituyen una herramienta clínica.
 \end{enumerate}
@@ -3220,7 +3314,7 @@ En conjunto, el objetivo general se cumplió: se simuló el transporte de fotone
     \item Incorporar factores de forma atómicos para describir correctamente la dispersión Rayleigh.
     \item Implementar el transporte de electrones secundarios para estudiar la dosis cerca de las interfaces.
     \item Sustituir el haz monoenergético por espectros reales de tubos de rayos X.
-    \item Extender la geometría a phantoms voxelizados a partir de imágenes médicas.
+    \item Construir los phantoms de vóxeles a partir de imágenes médicas y contrastar las dimensiones de la cabeza con valores de referencia.
 \end{itemize}
 
 \printbibliography

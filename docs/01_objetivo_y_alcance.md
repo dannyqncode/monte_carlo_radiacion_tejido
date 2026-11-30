@@ -32,9 +32,9 @@ Desarrollar un motor Monte Carlo propio, en Python, para el transporte de fotone
 |---|---|
 | Partícula | Fotones (los electrones **no** se transportan) |
 | Energía | 1–300 keV, haz monoenergético |
-| Materiales | Agua líquida; tejido adiposo, músculo esquelético y hueso cortical (ICRU-44) |
-| Geometría | Caja de 10 × 10 × 10 cm (configurable), capas perpendiculares a z |
-| Haz | Circular, radio 1 cm, uniforme, entra por z = 0 en dirección +z |
+| Materiales | Agua líquida; tejido adiposo, músculo esquelético y hueso cortical (ICRU-44). Para la cabeza, además: tejido blando, cerebro, cristalino y aire |
+| Geometría | Caja de 10 × 10 × 10 cm (configurable), capas perpendiculares a z; cabeza de vóxeles de 1 mm |
+| Haz | Circular, radio 1 cm (configurable), uniforme, entra por z = 0 en dirección +z; haz de TC en abanico para la cabeza |
 | Magnitudes | Energía depositada por vóxel, D(z), D(x, y), D 3D, incertidumbres, balance de energía |
 | Unidades | keV, cm, g/cm³, cm²/g, cm⁻¹, Gy (por fotón incidente) |
 

@@ -95,6 +95,7 @@ class Eleccion:
     capas: list[tuple[str, float]]
     lado_x_cm: float
     lado_y_cm: float
+    radio_haz_cm: float = 1.0
 
 
 def leer_numero(texto) -> float | None:
@@ -112,7 +113,7 @@ def leer_entero(texto) -> int | None:
         return None
 
 
-def validar_configuracion(energia, fotones, capas, lado_x, lado_y, radio_haz: float = 1.0,
+def validar_configuracion(energia, fotones, capas, lado_x, lado_y, radio_haz=1.0,
                           fotones_max: int = FOTONES_MAX):
     """Devuelve (Eleccion, []) si todo es válido o (None, lista de errores)."""
     errores = []
@@ -132,10 +133,13 @@ def validar_configuracion(energia, fotones, capas, lado_x, lado_y, radio_haz: fl
     for eje, lado in (("x", lx), ("y", ly)):
         if lado is None or lado <= 0:
             errores.append(f"El tamaño en {eje} debe ser mayor que 0 cm.")
-    if lx and ly and lx > 0 and ly > 0 and radio_haz > min(lx, ly) / 2:
-        errores.append(f"El haz (diámetro {2 * radio_haz:g} cm) es más ancho que el bloque "
+    r = leer_numero(radio_haz)
+    if r is None or r <= 0:
+        errores.append("El radio del haz debe ser mayor que 0 cm.")
+    elif lx and ly and lx > 0 and ly > 0 and r > min(lx, ly) / 2:
+        errores.append(f"El haz (diámetro {2 * r:g} cm) es más ancho que el bloque "
                        f"(lado menor {min(lx, ly):g} cm).")
-    return (None, errores) if errores else (Eleccion(e, n, leidas, lx, ly), [])
+    return (None, errores) if errores else (Eleccion(e, n, leidas, lx, ly, r), [])
 
 
 class DialogoConfiguracion:
@@ -143,8 +147,8 @@ class DialogoConfiguracion:
 
     def __init__(self, raiz: tk.Tk | tk.Toplevel, energia: float | None = None, fotones: int | None = None,
                  capas: list[tuple[str, float]] | None = None, lado: tuple[float, float] | None = None,
-                 radio_haz: float = 1.0):
-        self.raiz, self.radio_haz, self.capas_fijas = raiz, radio_haz, capas
+                 radio_haz: float | None = None):
+        self.raiz, self.capas_fijas = raiz, capas
         self.fotones_max = max(fotones or 0, FOTONES_MAX)
         self.resultado: Eleccion | None = None
         self.materiales = materiales_disponibles()
@@ -155,6 +159,10 @@ class DialogoConfiguracion:
         self.fotones = tk.StringVar(master=raiz, value=str(fotones or 10_000))
         self.lado_x = tk.StringVar(master=raiz, value=f"{lx:g}" if lado is None else str(lx))
         self.lado_y = tk.StringVar(master=raiz, value=f"{ly:g}" if lado is None else str(ly))
+        self.radio = tk.StringVar(master=raiz, value=f"{1.0 if radio_haz is None else radio_haz:g}")
+        self.texto_radio = tk.StringVar(master=raiz)
+        self.radio.trace_add("write", self._actualizar_diametro)
+        self._actualizar_diametro()
 
         raiz.title("Monte Carlo de fotones")
         raiz.resizable(False, False)
@@ -162,7 +170,7 @@ class DialogoConfiguracion:
         marco.grid()
         marco.columnconfigure(0, weight=1)
         fila = 0
-        if energia is None or fotones is None:
+        if energia is None or fotones is None or radio_haz is None:
             haz = ttk.LabelFrame(marco, text="Haz de fotones", padding=8)
             haz.grid(row=fila, column=0, sticky="ew", pady=(0, 8))
             fila += 1
@@ -171,6 +179,8 @@ class DialogoConfiguracion:
                 self.entrada_energia.focus_set()
             if fotones is None:
                 self._campo(haz, 1, "Fotones:", self.fotones, "10 000: ~1 s · 100 000: ~10 s")
+            if radio_haz is None:
+                self._campo(haz, 2, "Radio:", self.radio, self.texto_radio)
         if capas is None:
             self._seccion_phantom(marco, fila)
             fila += 1
@@ -180,7 +190,7 @@ class DialogoConfiguracion:
             fila += 1
             self._campo(caja, 0, "Lado x:", self.lado_x, "cm")
             self._campo(caja, 1, "Lado y:", self.lado_y, "cm")
-            ttk.Label(caja, foreground="gray", text=f"Diámetro del haz: {2 * radio_haz:g} cm · malla de 20 × 20 × 50 vóxeles"
+            ttk.Label(caja, foreground="gray", text="Malla de 20 × 20 × 50 vóxeles"
                       ).grid(row=2, column=0, columnspan=3, sticky="w", pady=(4, 0))
 
         botones = ttk.Frame(marco)
@@ -196,8 +206,13 @@ class DialogoConfiguracion:
         ttk.Label(padre, text=texto, width=10).grid(row=fila, column=0, sticky="w", pady=2)
         entrada = ttk.Entry(padre, textvariable=variable, width=ancho)
         entrada.grid(row=fila, column=1, sticky="w", pady=2)
-        ttk.Label(padre, text=unidad, foreground="gray").grid(row=fila, column=2, sticky="w", padx=(6, 0))
+        texto_unidad = {"textvariable": unidad} if isinstance(unidad, tk.StringVar) else {"text": unidad}
+        ttk.Label(padre, foreground="gray", **texto_unidad).grid(row=fila, column=2, sticky="w", padx=(6, 0))
         return entrada
+
+    def _actualizar_diametro(self, *_) -> None:
+        r = leer_numero(self.radio.get())
+        self.texto_radio.set(f"cm · diámetro {2 * r:g} cm" if r and r > 0 else "cm")
 
     def _combo(self, padre, ancho: int = 28) -> ttk.Combobox:
         combo = ttk.Combobox(padre, values=self.etiquetas, state="readonly", width=ancho)
@@ -279,7 +294,7 @@ class DialogoConfiguracion:
         else:
             capas = self.lista_capas
         eleccion, errores = validar_configuracion(self.energia.get(), self.fotones.get(), capas,
-                                                  self.lado_x.get(), self.lado_y.get(), self.radio_haz,
+                                                  self.lado_x.get(), self.lado_y.get(), self.radio.get(),
                                                   self.fotones_max)
         if errores:
             messagebox.showerror("Revisa los datos", "\n".join(f"• {e}" for e in errores), parent=self.raiz)
@@ -293,7 +308,7 @@ class DialogoConfiguracion:
 
 def pedir_configuracion(energia: float | None = None, fotones: int | None = None,
                         capas: list[tuple[str, float]] | None = None, lado: tuple[float, float] | None = None,
-                        radio_haz: float = 1.0) -> Eleccion | None:
+                        radio_haz: float | None = None) -> Eleccion | None:
     """Abre la ventana y espera. Devuelve la Eleccion o None si se cancela."""
     raiz = tk.Tk()
     raiz.attributes("-topmost", True)

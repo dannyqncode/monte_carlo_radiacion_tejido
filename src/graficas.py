@@ -8,7 +8,7 @@ import numpy as np
 
 from geometria import DENTRO, FRONTERA, FUERA, Caja, clasificar_puntos
 
-CARPETA_FIGURAS = Path(__file__).resolve().parent.parent / "figuras"
+CARPETA_FIGURAS = Path(__file__).resolve().parent.parent / "figuras" / "geometria"
 
 PUNTOS = np.array([
     [0, 0, 5],
@@ -224,7 +224,7 @@ def main():
     for p, c in zip(PUNTOS, clases):
         print(f"({p[0]:g}, {p[1]:g}, {p[2]:g}) -> {c}")
 
-    CARPETA_FIGURAS.mkdir(exist_ok=True)
+    CARPETA_FIGURAS.mkdir(parents=True, exist_ok=True)
     for ext in ("png", "pdf"):
         fig.savefig(CARPETA_FIGURAS / f"geometria_caja.{ext}", dpi=200)
 

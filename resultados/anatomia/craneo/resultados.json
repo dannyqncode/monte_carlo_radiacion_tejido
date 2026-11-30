@@ -1,0 +1,875 @@
+{
+ "voxel_cm": 0.1,
+ "semilla": 2026,
+ "masas_g": {
+  "ninguno": 2926.451774924051,
+  "cerebro": 1653.7185599412028,
+  "humor_vitreo": 8.104000000000498,
+  "retina": 1.6875199999999906,
+  "cristalino": 0.3595199999999975
+ },
+ "escenarios": {
+  "energia_50": {
+   "haz": {
+    "energia_kev": 50.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": 11.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     7.136685255261406e-16,
+     3.299797807662133e-17
+    ],
+    "retina": [
+     6.493733636114395e-16,
+     1.4730468116101245e-17
+    ],
+    "humor_vitreo": [
+     7.011202426044829e-16,
+     7.042949962847281e-18
+    ],
+    "cerebro": [
+     4.939530668101122e-16,
+     4.2309943738419255e-19
+    ]
+   },
+   "longitud_barrido_cm": 15.0,
+   "balance": 9.5367431640625e-16,
+   "eventos": {
+    "fotoelectrico": 4376061,
+    "compton": 7661515,
+    "rayleigh": 1195228
+   }
+  },
+  "energia_60": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": 11.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     6.578599372555317e-16,
+     3.062887331314765e-17
+    ],
+    "retina": [
+     6.948366924775296e-16,
+     1.5271939897519553e-17
+    ],
+    "humor_vitreo": [
+     6.844072884382185e-16,
+     6.855172908749217e-18
+    ],
+    "cerebro": [
+     5.893418086754036e-16,
+     4.7592777130184015e-19
+    ]
+   },
+   "longitud_barrido_cm": 15.0,
+   "balance": 4.967053731282552e-16,
+   "eventos": {
+    "fotoelectrico": 3592598,
+    "compton": 9832183,
+    "rayleigh": 1194407
+   }
+  },
+  "energia_80": {
+   "haz": {
+    "energia_kev": 80.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": 11.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     8.133826431939529e-16,
+     3.171350429326396e-17
+    ],
+    "retina": [
+     7.763509373663162e-16,
+     1.4651078542823258e-17
+    ],
+    "humor_vitreo": [
+     8.021402162495393e-16,
+     7.05519406860119e-18
+    ],
+    "cerebro": [
+     7.472010608164658e-16,
+     5.482669324783785e-19
+    ]
+   },
+   "longitud_barrido_cm": 15.0,
+   "balance": 1.341104507446289e-15,
+   "eventos": {
+    "fotoelectrico": 2394549,
+    "compton": 12330573,
+    "rayleigh": 1032182
+   }
+  },
+  "energia_100": {
+   "haz": {
+    "energia_kev": 100.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": 11.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.0380853983242686e-15,
+     3.687615176736594e-17
+    ],
+    "retina": [
+     9.598564263586542e-16,
+     1.62225637381657e-17
+    ],
+    "humor_vitreo": [
+     9.898415200020166e-16,
+     7.78717243082189e-18
+    ],
+    "cerebro": [
+     9.233417969267435e-16,
+     6.231672742208949e-19
+    ]
+   },
+   "longitud_barrido_cm": 15.0,
+   "balance": 1.5497207641601563e-15,
+   "eventos": {
+    "fotoelectrico": 1678113,
+    "compton": 13390296,
+    "rayleigh": 852679
+   }
+  },
+  "posicion_-3": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": -3.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.636974405125163e-16,
+     2.853220410052604e-17
+    ],
+    "retina": [
+     1.9826025350752649e-16,
+     1.471305020235117e-17
+    ],
+    "humor_vitreo": [
+     1.8058544995575378e-16,
+     6.542890093489698e-18
+    ],
+    "cerebro": [
+     3.768503725763937e-16,
+     7.004084768468779e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 4.13921144273546e-16,
+   "eventos": {
+    "fotoelectrico": 1103168,
+    "compton": 2823293,
+    "rayleigh": 351560
+   }
+  },
+  "posicion_-2.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -2.5,
+    "z_max_cm": -2.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.2378322079229208e-16,
+     1.8918299051582136e-17
+    ],
+    "retina": [
+     2.713993773348113e-16,
+     1.77721396405006e-17
+    ],
+    "humor_vitreo": [
+     2.2347363464476627e-16,
+     7.182510834616831e-18
+    ],
+    "cerebro": [
+     4.349542966426018e-16,
+     7.512936365641806e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 9.106265174018012e-16,
+   "eventos": {
+    "fotoelectrico": 1121834,
+    "compton": 2933552,
+    "rayleigh": 362179
+   }
+  },
+  "posicion_-2": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -2.0,
+    "z_max_cm": -2.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     2.3975765786251847e-16,
+     3.494062073775971e-17
+    ],
+    "retina": [
+     3.673373886515667e-16,
+     1.989441616946988e-17
+    ],
+    "humor_vitreo": [
+     3.310799535187104e-16,
+     8.8077282132316e-18
+    ],
+    "cerebro": [
+     4.824385935736591e-16,
+     7.902370431382587e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 8.27842288547092e-16,
+   "eventos": {
+    "fotoelectrico": 1150008,
+    "compton": 3042721,
+    "rayleigh": 373126
+   }
+  },
+  "posicion_-1.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -1.5,
+    "z_max_cm": -1.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     3.1759168986922633e-16,
+     3.890139098571629e-17
+    ],
+    "retina": [
+     7.110318624069649e-16,
+     2.762928377701461e-17
+    ],
+    "humor_vitreo": [
+     4.686699582609326e-16,
+     1.035167386467226e-17
+    ],
+    "cerebro": [
+     5.248208958668736e-16,
+     8.225394422281682e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 6.622738308376737e-16,
+   "eventos": {
+    "fotoelectrico": 1172320,
+    "compton": 3146059,
+    "rayleigh": 384360
+   }
+  },
+  "posicion_-1": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -1.0,
+    "z_max_cm": -1.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     4.882288153682321e-16,
+     4.862511353500915e-17
+    ],
+    "retina": [
+     2.331573418105911e-15,
+     5.018884843988242e-17
+    ],
+    "humor_vitreo": [
+     1.8365527762439253e-15,
+     2.0525132654629568e-17
+    ],
+    "cerebro": [
+     5.681258699935817e-16,
+     8.534247644606527e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 0.0,
+   "eventos": {
+    "fotoelectrico": 1182356,
+    "compton": 3259831,
+    "rayleigh": 393419
+   }
+  },
+  "posicion_-0.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -0.5,
+    "z_max_cm": -0.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     4.012254344733314e-15,
+     1.3854658819208355e-16
+    ],
+    "retina": [
+     3.565561907543827e-15,
+     6.243473529546267e-17
+    ],
+    "humor_vitreo": [
+     3.997787144418404e-15,
+     3.001898550922565e-17
+    ],
+    "cerebro": [
+     6.047511306781517e-16,
+     8.783602635564406e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.4073318905300563e-15,
+   "eventos": {
+    "fotoelectrico": 1195120,
+    "compton": 3338052,
+    "rayleigh": 399966
+   }
+  },
+  "posicion_0": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 0.0,
+    "z_max_cm": 0.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     8.282934468619608e-15,
+     1.9878594183293433e-16
+    ],
+    "retina": [
+     3.4651692423093836e-15,
+     6.149735940961815e-17
+    ],
+    "humor_vitreo": [
+     4.7949548338206256e-15,
+     3.299571275037957e-17
+    ],
+    "cerebro": [
+     6.360323166566551e-16,
+     8.994029226999323e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 2.7318795522054037e-15,
+   "eventos": {
+    "fotoelectrico": 1214059,
+    "compton": 3390088,
+    "rayleigh": 406398
+   }
+  },
+  "posicion_0.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 0.5,
+    "z_max_cm": 0.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     3.809449944170136e-15,
+     1.3287964996462885e-16
+    ],
+    "retina": [
+     3.3812217381327254e-15,
+     6.05712156394174e-17
+    ],
+    "humor_vitreo": [
+     3.8853555585063594e-15,
+     2.9799206768598256e-17
+    ],
+    "cerebro": [
+     6.642914779032619e-16,
+     9.170386567377823e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.7384688059488932e-15,
+   "eventos": {
+    "fotoelectrico": 1244143,
+    "compton": 3406345,
+    "rayleigh": 411550
+   }
+  },
+  "posicion_1": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 1.0,
+    "z_max_cm": 1.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     4.748151481392077e-16,
+     4.6575323763530377e-17
+    ],
+    "retina": [
+     2.0634526918941114e-15,
+     4.7431635590898797e-17
+    ],
+    "humor_vitreo": [
+     1.6794832850838224e-15,
+     1.954826313668486e-17
+    ],
+    "cerebro": [
+     7.056129372386474e-16,
+     9.399820674306788e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 7.450580596923828e-16,
+   "eventos": {
+    "fotoelectrico": 1262182,
+    "compton": 3430273,
+    "rayleigh": 416924
+   }
+  },
+  "posicion_1.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 1.5,
+    "z_max_cm": 1.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     3.270106299314602e-16,
+     3.889233774585732e-17
+    ],
+    "retina": [
+     6.527427245052739e-16,
+     2.687024502166839e-17
+    ],
+    "humor_vitreo": [
+     4.788595798806714e-16,
+     1.0571240882441958e-17
+    ],
+    "cerebro": [
+     7.614601968232083e-16,
+     9.69514776293128e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.6556845770941841e-16,
+   "eventos": {
+    "fotoelectrico": 1259543,
+    "compton": 3486887,
+    "rayleigh": 421297
+   }
+  },
+  "posicion_2": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 2.0,
+    "z_max_cm": 2.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     2.067119017128038e-16,
+     3.147431185973442e-17
+    ],
+    "retina": [
+     4.4290727331979617e-16,
+     2.2820017683919583e-17
+    ],
+    "humor_vitreo": [
+     3.1251758631611644e-16,
+     8.451819178078186e-18
+    ],
+    "cerebro": [
+     8.030012382888873e-16,
+     9.902915067326102e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 5.794896019829644e-16,
+   "eventos": {
+    "fotoelectrico": 1253270,
+    "compton": 3543187,
+    "rayleigh": 426340
+   }
+  },
+  "posicion_2.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 2.5,
+    "z_max_cm": 2.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.8929507165941752e-16,
+     3.057972404706731e-17
+    ],
+    "retina": [
+     2.9643846602179913e-16,
+     1.81149044393584e-17
+    ],
+    "humor_vitreo": [
+     2.487244325165045e-16,
+     7.615525131110528e-18
+    ],
+    "cerebro": [
+     8.208604218345047e-16,
+     1.0002581233116709e-18
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 6.622738308376737e-16,
+   "eventos": {
+    "fotoelectrico": 1247232,
+    "compton": 3559342,
+    "rayleigh": 426833
+   }
+  },
+  "posicion_3": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 3.0,
+    "z_max_cm": 3.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.0558512968610594e-16,
+     2.168125221412178e-17
+    ],
+    "retina": [
+     2.253330060388177e-16,
+     1.5858899884716673e-17
+    ],
+    "humor_vitreo": [
+     1.8718693007708825e-16,
+     6.5489696497093884e-18
+    ],
+    "cerebro": [
+     8.203955064319319e-16,
+     9.9978074066048e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.0761949751112197e-15,
+   "eventos": {
+    "fotoelectrico": 1240250,
+    "compton": 3546612,
+    "rayleigh": 423835
+   }
+  },
+  "posicion_3.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 3.5,
+    "z_max_cm": 3.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.424809891679614e-16,
+     2.661077679875626e-17
+    ],
+    "retina": [
+     1.582442580014103e-16,
+     1.2892904189927766e-17
+    ],
+    "humor_vitreo": [
+     1.4522786160407535e-16,
+     5.773065676962219e-18
+    ],
+    "cerebro": [
+     8.131891901716872e-16,
+     9.960060358073961e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 9.106265174018012e-16,
+   "eventos": {
+    "fotoelectrico": 1232389,
+    "compton": 3527117,
+    "rayleigh": 421777
+   }
+  },
+  "posicion_4": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 4.0,
+    "z_max_cm": 4.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     8.492182219671118e-17,
+     1.873970067062478e-17
+    ],
+    "retina": [
+     1.3838909920429226e-16,
+     1.2415702506377627e-17
+    ],
+    "humor_vitreo": [
+     1.399316338491463e-16,
+     5.844232935573171e-18
+    ],
+    "cerebro": [
+     7.975557071118941e-16,
+     9.881729918631033e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.4073318905300563e-15,
+   "eventos": {
+    "fotoelectrico": 1216582,
+    "compton": 3485859,
+    "rayleigh": 417184
+   }
+  },
+  "posicion_4.5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 4.5,
+    "z_max_cm": 4.5
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     8.755939677371668e-17,
+     2.0241080366806164e-17
+    ],
+    "retina": [
+     1.2126986838844562e-16,
+     1.1701625944976561e-17
+    ],
+    "humor_vitreo": [
+     1.123984453836185e-16,
+     5.191213845096622e-18
+    ],
+    "cerebro": [
+     7.830713591784141e-16,
+     9.809734708222411e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.7384688059488932e-15,
+   "eventos": {
+    "fotoelectrico": 1200457,
+    "compton": 3430162,
+    "rayleigh": 410668
+   }
+  },
+  "posicion_5": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 5.0,
+    "z_max_cm": 5.0
+   },
+   "fotones": 3000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     2.6724370446338673e-17,
+     8.053385842874939e-18
+    ],
+    "retina": [
+     9.79884489743274e-17,
+     1.0617926641683178e-17
+    ],
+    "humor_vitreo": [
+     8.802614334720914e-17,
+     4.5584374240256796e-18
+    ],
+    "cerebro": [
+     7.652042194281423e-16,
+     9.719259333321393e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 8.278422885470921e-17,
+   "eventos": {
+    "fotoelectrico": 1178434,
+    "compton": 3353626,
+    "rayleigh": 401382
+   }
+  },
+  "direccion_frente": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 0.0,
+    "z_max_cm": 0.0,
+    "angulo_grados": 0.0
+   },
+   "fotones": 2000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.7399661043914288e-14,
+     3.5179416653702426e-16
+    ],
+    "retina": [
+     7.521698686128879e-15,
+     1.1124987028205865e-16
+    ],
+    "humor_vitreo": [
+     9.974148872168138e-15,
+     5.802110747526129e-17
+    ],
+    "cerebro": [
+     4.208937285225949e-16,
+     9.199005444955745e-19
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 3.725290298461914e-16,
+   "eventos": {
+    "fotoelectrico": 708482,
+    "compton": 2000682,
+    "rayleigh": 236320
+   }
+  },
+  "direccion_atras": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 0.0,
+    "z_max_cm": 0.0,
+    "angulo_grados": 180.0
+   },
+   "fotones": 2000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     1.5802384734749238e-16,
+     2.788407076704547e-17
+    ],
+    "retina": [
+     2.287838733910558e-16,
+     1.882962409663797e-17
+    ],
+    "humor_vitreo": [
+     2.5761353263688587e-16,
+     9.431602543317193e-18
+    ],
+    "cerebro": [
+     6.549422053646207e-16,
+     1.1151891265471438e-18
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.986821492513021e-15,
+   "eventos": {
+    "fotoelectrico": 722421,
+    "compton": 2024033,
+    "rayleigh": 244998
+   }
+  },
+  "direccion_giro": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": 0.0,
+    "z_max_cm": 0.0,
+    "angulo_grados": null
+   },
+   "fotones": 2000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     8.081436042862046e-15,
+     2.371090524889401e-16
+    ],
+    "retina": [
+     3.510650295668666e-15,
+     7.567725038153075e-17
+    ],
+    "humor_vitreo": [
+     4.689598903013232e-15,
+     3.9737708299395883e-17
+    ],
+    "cerebro": [
+     6.365233736540791e-16,
+     1.1013332422602707e-18
+    ]
+   },
+   "longitud_barrido_cm": 1.0,
+   "balance": 1.241763432820638e-16,
+   "eventos": {
+    "fotoelectrico": 810642,
+    "compton": 2262532,
+    "rayleigh": 271246
+   }
+  },
+  "inclinacion_0": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -3.0,
+    "z_max_cm": 11.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     6.504161671383077e-16,
+     3.0035137977805474e-17
+    ],
+    "retina": [
+     6.854522283332082e-16,
+     1.5041189771780536e-17
+    ],
+    "humor_vitreo": [
+     6.929116904404721e-16,
+     6.891148107580422e-18
+    ],
+    "cerebro": [
+     5.901773091428757e-16,
+     4.763814395969534e-19
+    ]
+   },
+   "longitud_barrido_cm": 15.0,
+   "balance": 1.2914339701334635e-15,
+   "eventos": {
+    "fotoelectrico": 3594540,
+    "compton": 9823245,
+    "rayleigh": 1192681
+   }
+  },
+  "inclinacion_20": {
+   "haz": {
+    "energia_kev": 60.0,
+    "z_min_cm": -0.6,
+    "z_max_cm": 10.5,
+    "inclinacion_grados": 20.0
+   },
+   "fotones": 10000000,
+   "dosis_gy_por_foton": {
+    "cristalino": [
+     5.806735366368408e-17,
+     9.276956581787827e-18
+    ],
+    "retina": [
+     1.007186402733352e-16,
+     5.771239582152732e-18
+    ],
+    "humor_vitreo": [
+     8.522454420596771e-17,
+     2.4445448552793192e-18
+    ],
+    "cerebro": [
+     6.544360981361343e-16,
+     4.981468135782521e-19
+    ]
+   },
+   "longitud_barrido_cm": 12.1,
+   "balance": 5.960464477539063e-16,
+   "eventos": {
+    "fotoelectrico": 3627807,
+    "compton": 10066934,
+    "rayleigh": 1218827
+   }
+  }
+ }
+}

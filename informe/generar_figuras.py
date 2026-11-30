@@ -50,7 +50,7 @@ def guardar(fig, nombre):
 
 
 def resumen(material, n):
-    with open(RAIZ / "resultados" / material / f"60keV_N{n}" / "resumen.json", encoding="utf-8") as f:
+    with open(RAIZ / "resultados" / "materiales" / material / f"60keV_N{n}" / "resumen.json", encoding="utf-8") as f:
         return json.load(f)
 
 

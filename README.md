@@ -32,7 +32,8 @@ Python 3.13 con NumPy, SciPy, Matplotlib y pytest (versiones probadas: 2.2.5, 1.
 ## Estructura
 
 ```
-├── main.py                 punto de entrada
+├── main.py                 punto de entrada (phantom de capas genérico y validaciones)
+├── partes/                 un archivo por parte anatómica (muslo.py, ...) y comun.py
 ├── pytest.ini              configuración de pytest
 ├── src/
 │   ├── geometria.py        caja, clasificación de puntos, distancia a la salida
@@ -46,7 +47,11 @@ Python 3.13 con NumPy, SciPy, Matplotlib y pytest (versiones probadas: 2.2.5, 1.
 │   ├── simulacion.py       fuente, bucle, tallies, balance, guardado
 │   ├── graficas.py         figuras
 │   ├── dialogo.py          ventana para elegir energía, fotones, phantom y tamaño
-│   └── validacion.py       validaciones físicas y numéricas
+│   ├── validacion.py       validaciones físicas y numéricas
+│   ├── voxeles.py          fantomas de vóxeles y herramientas para dibujarlos
+│   ├── woodcock.py         transporte en vóxeles (seguimiento de Woodcock)
+│   ├── fuente_tc.py        haz de tomógrafo (abanico, giro, inclinación del gantry)
+│   └── cabeza.py           cabeza con cráneo, cerebro y ojos
 ├── tests/                  pruebas (pytest)
 ├── datos/                  datos de NIST con su fuente en el encabezado
 ├── docs/                   documentación técnica y científica (01 a 10)
@@ -70,18 +75,33 @@ python main.py --validar                          # validaciones (~30 s)
 ```
 
 Cada simulación guarda:
-- en `resultados/<material>/<simulación>/` (por ejemplo `resultados/agua/60keV_N10000/`): `resumen.json` (eventos, balance, energía depositada, incertidumbre), `perfil_z.csv` y `dosis.npz` (3D y x-y con errores);
-- en `figuras/<material>/<simulación>/`: phantom, trayectorias, D(z), D(x, y) y cortes 3D, en PNG y PDF.
+- en `resultados/materiales/<material>/<simulación>/` (por ejemplo `resultados/materiales/agua/60keV_N10000/`): `resumen.json` (eventos, balance, energía depositada, incertidumbre), `perfil_z.csv` y `dosis.npz` (3D y x-y con errores);
+- en `figuras/materiales/<material>/<simulación>/`: phantom, trayectorias, D(z), D(x, y) y cortes 3D, en PNG y PDF.
 
-Hay una carpeta por material (`agua`, `adiposo`, `musculo`, `hueso_cortical`); las simulaciones de varias capas van a `multicapa/`. Si el tamaño lateral no es 10 × 10 cm, el nombre lleva un prefijo (`lado20x15_60keV_N10000`). Las validaciones van a `resultados/validacion/` y `figuras/validacion/`.
+Hay una carpeta por material dentro de `materiales/` (`agua`, `adiposo`, `musculo`, `hueso_cortical`); las simulaciones de varias capas van a `multicapa/`, y las partes del cuerpo a `anatomia/<parte>/`. Cada parte guarda sus animaciones (`animacion.gif`, `animacion_3d.gif`, `visor_3d.html`) en `figuras/anatomia/<parte>/animacion/`; el visor combinado de los materiales está en `figuras/visores_3d/`. Si el tamaño lateral no es 10 × 10 cm, el nombre lleva un prefijo (`lado20x15_60keV_N10000`). Las validaciones van a `resultados/validacion/` y `figuras/validacion/`.
 
-## Caso de aplicación: muslo humano
+## Partes anatómicas
 
-Phantom de 7 capas (grasa, cuádriceps, fémur con cavidad medular, músculo posterior y grasa) de 16.5 cm, a 40, 60, 80 y 100 keV con 10⁶ fotones. Las figuras están en `figuras/multicapa/lado16.5x16.5_adiposo1_musculo2.9_hueso_cortical0.75_adiposo1.4_hueso_cortical0.75_musculo8.7_adiposo1_<E>keV_N1000000/`; los datos, la geometría y sus fuentes, en `docs/09_resultados.md` (sección 9.8). Para repetir la comparación con y sin fémur:
+Cada parte del cuerpo tiene su propio archivo en `partes/`, con su geometría y su análisis; lo compartido está en `partes/comun.py`. La web y la animación toman la geometría de ahí.
+
+### Muslo humano
+
+Phantom de 7 capas (grasa, cuádriceps, fémur con cavidad medular, músculo posterior y grasa) de 16.5 cm, a 40, 60, 80 y 100 keV con 10⁶ fotones. Las figuras están en `figuras/anatomia/muslo/<E>keV_N1000000/`; los datos, la geometría y sus fuentes, en `docs/09_resultados.md` (sección 9.8). Para repetir la comparación con y sin fémur:
 
 ```
-python informe/caso_muslo.py --recalcular
+python partes/muslo.py --recalcular
 ```
+
+### Cráneo: dosis en el ojo en una TC de cabeza
+
+Cabeza de vóxeles de 1 mm (cuero cabelludo, cráneo, LCR, cerebro con ventrículos, senos paranasales, órbitas con grasa, ojos con esclera, humor vítreo, retina y cristalino) y un tomógrafo cuyo tubo gira, sin protección ocular. Escenarios: energía, altura del corte respecto de los ojos, haz de frente, de atrás o girando, y gantry recto contra inclinado 20°. El transporte usa seguimiento de Woodcock, validado contra el motor de capas (`tests/test_woodcock.py`). Figuras, imágenes de TC sintéticas, radiografías sintéticas en `figuras/anatomia/craneo/`, animaciones y visor 3D en `figuras/anatomia/craneo/animacion/`; datos en `resultados/anatomia/craneo/`.
+
+```
+python partes/craneo.py --animar          # solo rehace las animaciones (~8 min)
+python partes/craneo.py --recalcular     # ~45 min con 12 núcleos; --rapido usa 10 veces menos fotones
+```
+
+Las dimensiones de la cabeza son aproximadas (adulto típico, no un paciente) y la energía es monoenergética.
 
 ## Pruebas
 

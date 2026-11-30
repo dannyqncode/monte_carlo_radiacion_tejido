@@ -72,7 +72,7 @@ def figura_dz_tejidos():
     fig, ax = plt.subplots(figsize=(9, 6))
     finales = []
     for carpeta, nombre, color in TEJIDOS:
-        z, d, s = np.loadtxt(RAIZ / "resultados" / carpeta / "60keV_N1000000" / "perfil_z.csv",
+        z, d, s = np.loadtxt(RAIZ / "resultados" / "materiales" / carpeta / "60keV_N1000000" / "perfil_z.csv",
                              delimiter=",", skiprows=1, unpack=True)
         ax.fill_between(z, d - s, d + s, color=color, alpha=0.25, linewidth=0)
         ax.plot(z, d, color=color, linewidth=2.2, label=nombre)

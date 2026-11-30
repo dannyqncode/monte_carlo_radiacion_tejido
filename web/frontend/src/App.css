@@ -47,17 +47,10 @@ button, input, select {
   gap: 14px;
 }
 
-.brand-icon {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #24c9e8;
-  border-radius: 12px;
-  color: #24d5ed;
-  font-weight: 800;
-  letter-spacing: -1px;
-  background: #10273a;
+.logo-escudo {
+  display: block;
+  height: 70px;
+  width: auto;
 }
 
 .brand h1 {
@@ -66,17 +59,17 @@ button, input, select {
   margin: 0;
 }
 
-.brand p, .status, .eyebrow {
+.brand p, .eyebrow {
   color: #7f9ab7;
   font-size: 10px;
   letter-spacing: 2px;
   margin: 5px 0 0;
 }
 
-.status {
-  border: 1px solid #29435a;
-  padding: 9px 13px;
-  border-radius: 30px;
+.logo-aniversario {
+  display: block;
+  height: 58px;
+  width: auto;
 }
 
 .intro {
@@ -419,6 +412,76 @@ button[type="submit"]:disabled,
   background: #102b40;
 }
 
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0 16px;
+}
+
+.pestanas button {
+  border: 1px solid #26364b;
+  border-radius: 9px;
+  padding: 9px 15px;
+  color: #b8c7d9;
+  background: #0a1422;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pestanas button.activa {
+  border-color: #26c9e4;
+  color: #34d5e4;
+  background: #102b40;
+}
+
+.selector-corto {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+  margin-bottom: 16px;
+}
+
+.figura-caso {
+  margin: 18px 0;
+}
+
+.figura-caso img {
+  width: 100%;
+  border-radius: 9px;
+  background: #fff;
+}
+
+.figura-caso figcaption {
+  margin-top: 6px;
+  font-size: 0.9rem;
+  color: #8aa0b8;
+}
+
+.animaciones-caso {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 13px;
+  align-items: start;
+}
+
+.tabla-comparacion td.celda-phantom {
+  white-space: normal;
+  min-width: 170px;
+}
+
+.figura-media {
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.enlace-visor {
+  display: inline-block;
+  text-decoration: none;
+  margin-bottom: 8px;
+}
+
 .tarjetas-modelo {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -448,15 +511,182 @@ button[type="submit"]:disabled,
   margin: 0 auto;
 }
 
+.barra-progreso {
+  width: min(100%, 460px);
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0a1422;
+  border: 1px solid #263c53;
+}
+
+.barra-progreso span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #22c7df, #55e0c2);
+  transition: width 0.2s linear;
+}
+
+.empty-state .barra-progreso + p {
+  max-width: 460px;
+  margin: 10px 0 18px;
+}
+
+.empty-state .boton-secundario:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+
+.constructor-capas {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 18px;
+  border: 1px solid #263c53;
+  border-radius: 11px;
+}
+
+.constructor-capas legend {
+  padding: 0 8px;
+  color: #36d1e4;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.constructor-opciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 16px;
+}
+
+.capas-lista {
+  display: grid;
+  gap: 10px;
+}
+
+.capa-fila {
+  display: grid;
+  grid-template-columns: 30px minmax(150px, 1fr) minmax(100px, 150px) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.capa-numero {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 40px;
+  border-radius: 7px;
+  color: #06131e;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.capa-acciones {
+  display: flex;
+  gap: 5px;
+}
+
+.capa-acciones button {
+  width: 36px;
+  height: 40px;
+  color: #b8c7d9;
+  background: #0a1422;
+  border: 1px solid #30465e;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.capa-acciones button:hover:not(:disabled) {
+  color: #34d5e4;
+  border-color: #26c9e4;
+}
+
+.capa-acciones button:disabled,
+.constructor-capas .boton-secundario:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.constructor-capas .form-note,
+.constructor-capas .error {
+  margin: 0;
+}
+
+.barra-capas-tramos {
+  display: flex;
+  height: 22px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #0a1422;
+}
+
+.barra-capas-tramos span {
+  flex-basis: 0;
+  min-width: 2px;
+  border-right: 1px solid #0a1422;
+}
+
+.barra-capas-escala,
+.barra-capas-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 6px;
+  color: #8195ad;
+  font-size: 11px;
+}
+
+.barra-capas-leyenda {
+  justify-content: flex-start;
+}
+
+.barra-capas-leyenda .punto-color {
+  margin-right: 6px;
+}
+
+@media (max-width: 620px) {
+  .capa-fila {
+    grid-template-columns: 30px 1fr 1fr;
+  }
+
+  .capa-acciones {
+    grid-column: 2 / -1;
+    justify-content: flex-end;
+  }
+}
+
 footer {
   border-top: 1px solid #26364b;
   margin-top: 70px;
-  padding: 25px 0;
+  padding: 32px 0 25px;
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
   color: #70859e;
   font-size: 11px;
   letter-spacing: 1px;
+}
+
+.logos-franja {
+  display: block;
+  width: min(100%, 588px);
+  height: auto;
+}
+
+.footer-texto {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.footer-texto p {
+  margin: 0;
 }
 
 @media (max-width: 800px) {
@@ -468,13 +698,18 @@ footer {
     padding: 50px 0 35px;
   }
 
-  .status {
-    display: none;
+  .logo-escudo {
+    height: 58px;
   }
 
-  footer {
+  .logo-aniversario {
+    height: 44px;
+  }
+
+  .footer-texto {
     flex-direction: column;
-    gap: 8px;
+    align-items: center;
+    text-align: center;
   }
 }
 
