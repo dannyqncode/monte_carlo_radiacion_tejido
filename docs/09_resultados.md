@@ -48,7 +48,7 @@ En ninguna simulación hubo fotones terminados por corte, por límite de eventos
 
 ### Interpretación
 
-- **El hueso absorbe casi 4 veces más energía que el tejido adiposo** (88.5 % frente a 24.6 %). Hay dos causas. La densidad es casi el doble, y el camino libre medio es 3 veces más corto. Pero sobre todo, el hueso contiene calcio (Z = 20) y fósforo (Z = 15): el efecto fotoeléctrico crece muy rápido con Z, y en el hueso es el 40 % de las interacciones a 60 keV, frente al 4–8 % en los tejidos blandos.
+- **El hueso absorbe 3.6 veces la energía que absorbe el tejido adiposo** (88.5 % frente a 24.6 %). Hay dos causas. La densidad es casi el doble, y el camino libre medio es 3 veces más corto. Pero sobre todo, el hueso contiene calcio (Z = 20) y fósforo (Z = 15): el efecto fotoeléctrico crece muy rápido con Z, y en el hueso es el 40 % de las interacciones a 60 keV, frente al 4–8 % en los tejidos blandos.
 - **El adiposo deposita menos que el agua:** tiene menos densidad y está formado sobre todo por carbono (Z = 6, fracción de masa 0.598), mientras que el agua es sobre todo oxígeno (Z = 8, 0.888).
 - **El músculo queda algo por encima del agua:** tiene mayor densidad y contiene pequeñas cantidades de P, S, Cl y K.
 - **El hueso retrodispersa menos** (11 % frente a ~22 %): los fotones se absorben antes de poder volver a la superficie.

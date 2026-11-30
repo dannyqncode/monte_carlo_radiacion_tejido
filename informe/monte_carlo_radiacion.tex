@@ -116,11 +116,26 @@ Departamento de Física, Universidad de Nariño
 
 % RESUMEN
 
-\begin{abstract}
-El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $4\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. En una cabeza de vóxeles sometida a una tomografía simulada, inclinar el gantry 20$^\circ$ reduce la dosis del cristalino $13.9 \pm 2.3$ veces a igual número de fotones por centímetro de barrido, con una cobertura del cerebro del 90\,\%. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.\\
+\begin{abstract}\setstretch{1.15}
+El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $4\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. En una cabeza de vóxeles sometida a una tomografía simulada, inclinar el gantry 20$^\circ$ reduce la dosis del cristalino $13.9 \pm 2.3$ veces a igual número de fotones por centímetro de barrido, con una cobertura del cerebro del 90\,\%. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.
 
-\textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
+\medskip
+\noindent\textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
 \end{abstract}
+
+% TABLA DE CONTENIDO
+
+\newpage
+{\singlespacing\setlength{\parskip}{0pt}\makeatletter
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{Tabla de contenido}
+\renewcommand*\l@section[2]{\addpenalty{-300}\addvspace{0.6em}{\bfseries\@dottedtocline{1}{0pt}{1.8em}{#1}{#2}}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{4.5em}{4.2em}}
+\makeatother
+\tableofcontents}
+\newpage
+
 
 
 \section{Introducción}
@@ -2737,10 +2752,13 @@ while foton.activo:
     foton.direccion = resultado.direccion_final
 \end{lstlisting}
 
-Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa, y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
+Además del motor, se desarrollaron dos formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, y un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa.
+
+Como complemento, los autores agregaron por iniciativa propia una página web interactiva de uso académico, destinada únicamente a la simulación demostrativa y a la presentación del proyecto. Permite ejecutar simulaciones en vivo, comparar los cuatro tejidos y mostrar la validación de Beer--Lambert en cada ejecución. La página utiliza el mismo motor descrito en esta sección, no forma parte del modelo físico y no es una herramienta clínica; el objetivo del proyecto es el simulador Monte Carlo.
 
 Antes de simular, la ventana de configuración rechaza energías fuera del intervalo de 1--300 keV, espesores nulos y haces más anchos que el bloque.
 
+\addtocontents{toc}{\protect\setcounter{tocdepth}{3}}
 \subsection{Construcción del simulador paso a paso}
 \label{sec:paso-a-paso}
 
@@ -3251,6 +3269,7 @@ Las colisiones reales usan la misma función \texttt{interactuar} de la etapa 4.
 
 \textbf{Comprobación.} El transporte en vóxeles se comparó con el motor de capas en un mismo medio, además de verificar la fracción de fotones sin interacción y el balance de energía (\texttt{tests/\allowbreak test\_woodcock.py}).
 
+\addtocontents{toc}{\protect\setcounter{tocdepth}{2}}
 \subsection{Correspondencia entre las ecuaciones y el código}
 
 La Tabla~\ref{tab:ecuaciones-codigo} reúne las ecuaciones utilizadas, su ubicación en el programa y su origen. Se distingue entre las ecuaciones tomadas de la \textbf{literatura} (L), las \textbf{deducidas} para el muestreo o la geometría con procedimientos conocidos (D) y las \textbf{hipótesis} o aproximaciones del modelo (H).
@@ -3393,7 +3412,7 @@ Tiempo de cálculo (s) & 97 & 208 & 109 & 89 \\
 \label{fig:destino}
 \end{figure}
 
-El resultado más notable es que \textbf{el hueso cortical absorbe el 88.5\,\% de la energía incidente, casi cuatro veces más que el tejido adiposo (24.6\,\%)}. La causa principal es su composición: el hueso contiene calcio ($Z = 20$) y fósforo ($Z = 15$), y la sección eficaz fotoeléctrica crece aproximadamente como $Z^3$--$Z^4$ \parencite{Attix1986}. A 60 keV, el 39.9\,\% de las interacciones en hueso son fotoeléctricas, frente a un 4--8\,\% en los tejidos blandos. A esto se suma que su densidad es casi el doble y su recorrido libre medio es tres veces más corto.
+El resultado más notable es que \textbf{el hueso cortical absorbe el 88.5\,\% de la energía incidente, 3.6 veces lo que absorbe el tejido adiposo (24.6\,\%)}. La causa principal es su composición: el hueso contiene calcio ($Z = 20$) y fósforo ($Z = 15$), y la sección eficaz fotoeléctrica crece aproximadamente como $Z^3$--$Z^4$ \parencite{Attix1986}. A 60 keV, el 39.9\,\% de las interacciones en hueso son fotoeléctricas, frente a un 4--8\,\% en los tejidos blandos. A esto se suma que su densidad es casi el doble y su recorrido libre medio es tres veces más corto.
 
 Entre los tejidos blandos, el adiposo deposita menos energía que el agua porque tiene menor densidad y está formado principalmente por carbono ($Z = 6$), mientras que el agua está formada sobre todo por oxígeno ($Z = 8$). El músculo queda ligeramente por encima del agua por su mayor densidad y por contener pequeñas cantidades de fósforo, azufre, cloro y potasio.
 
@@ -3894,7 +3913,7 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 \label{sec:conclusiones}
 
 \begin{enumerate}
-    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 377 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica, visor 3D y plataforma web.
+    \item Se implementó desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en tejidos biológicos, con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, usando datos de NIST XCOM y la composición de los tejidos ICRU-44. El código cuenta con 377 pruebas automáticas, es reproducible mediante semillas fijas y dispone de interfaz gráfica y visor 3D. La página web interactiva es un complemento de uso académico agregado por los autores para la simulación demostrativa y la presentación.
 
     \item El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones $D(z)$ y $D(x,y)$ en phantoms homogéneos y de varias capas. A 60 keV, la energía depositada por fotón fue de $14.739 \pm 0.019$ keV en tejido adiposo, $19.231 \pm 0.022$ keV en agua, $20.470 \pm 0.023$ keV en músculo y $53.114 \pm 0.018$ keV en hueso cortical.
 
@@ -3923,6 +3942,6 @@ En conjunto, el objetivo general se cumplió: se simuló el transporte de fotone
     \item Construir los phantoms de vóxeles a partir de imágenes médicas y contrastar las dimensiones de la cabeza con valores de referencia.
 \end{itemize}
 
-\printbibliography
+\printbibliography[heading=bibintoc]
 
 \end{document}
