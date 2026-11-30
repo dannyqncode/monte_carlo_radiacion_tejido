@@ -1,0 +1,62 @@
+{
+  "configuracion": {
+    "energia_kev": 60.0,
+    "n_fotones": 100000,
+    "semilla": 12345,
+    "capas": [
+      [
+        "agua",
+        10.0
+      ]
+    ],
+    "lado_x_cm": 10.0,
+    "lado_y_cm": 10.0,
+    "voxeles": [
+      20,
+      20,
+      50
+    ],
+    "radio_haz_cm": 5.0,
+    "corte_kev": 1.0,
+    "max_interacciones": 1000,
+    "modelo_rayleigh": "thomson",
+    "n_trayectorias": 30
+  },
+  "phantom": "agua 0-10 cm",
+  "aproximacion": "Deposición local: la energía transferida a electrones se deposita en el punto de interacción (sin transporte de electrones). La dosis calculada es aproximada.",
+  "n_fotones": 100000,
+  "eventos": {
+    "fotoelectrico": 18794,
+    "compton": 151364,
+    "rayleigh": 14092
+  },
+  "terminaciones": {
+    "absorbido": 18794,
+    "escapado": 81206,
+    "corte_energia": 0,
+    "limite_eventos": 0,
+    "error_numerico": 0
+  },
+  "fotones_con_dispersion": 80784,
+  "escapes": {
+    "transmitidos_z_max": 21886,
+    "retrodispersados_z0": 18455,
+    "laterales": 40865,
+    "primarios_sin_colision": 12774
+  },
+  "balance_kev": {
+    "incidente": 6000000.0,
+    "depositada": 1727572.371685749,
+    "transferida_fotoelectrico": 978315.8244459501,
+    "transferida_compton": 749256.5472398119,
+    "depositada_corte": 0.0,
+    "escapada": 4272427.628314229,
+    "no_contabilizada": 0.0
+  },
+  "balance_error_relativo": 3.725290298461914e-15,
+  "energia_depositada_media_por_foton_kev": 17.275723716857488,
+  "error_estandar_kev": 0.06742490557409575,
+  "incertidumbre_relativa": 0.00390287010137255,
+  "dosis_media_phantom_gy_por_foton": 2.7678760874588702e-15,
+  "tiempo_s": 14.803789900033735
+}

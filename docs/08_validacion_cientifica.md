@@ -19,7 +19,7 @@ Tipos de comprobación:
 | Primarios sin colisión frente a Beer-Lambert (agua y capas) | analítica | máx \|z\| = 2.87 en 80 puntos; 1.36 en capas | 8.3 |
 | Beer-Lambert en las 12 simulaciones de producción | analítica | máx \|z\| = 1.93 | 8.7.4 |
 | Distribución angular de Klein-Nishina | analítica | χ²: p = 0.29–0.43 | 8.4 |
-| Conservación de la energía | exacta | error ≤ 3 × 10⁻¹⁴ | 8.5 y 09 |
+| Conservación de la energía | exacta | error < 4 × 10⁻¹⁴ | 8.5 y 09 |
 | Convergencia 1/√N | estadística | incert. rel. × √N = 1.16–1.17 | 8.6 |
 | Error estándar frente a la dispersión de 40 réplicas | estadística | cociente 0.91 y 1.13 (compatible con 1) | 8.7.2 |
 | Woodcock: fracción sin interactuar frente a exp(−Σμᵢ Lᵢ) | analítica | aprobada (`test_woodcock.py`) | pruebas |

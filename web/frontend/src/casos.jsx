@@ -4,7 +4,7 @@ import Plot from './grafica'
 import { CONFIG, eje, layoutBase } from './estiloGraficas'
 import { NOMBRE_TEJIDO, bandasCapas } from './capasDatos'
 
-const COLOR_ORGANO = { cristalino: '#4d9fff', retina: '#ff6b5b', humor_vitreo: '#a7b4c2', cerebro: '#e2a229' }
+const COLOR_ORGANO = { cristalino: '#141414', retina: '#b23a3a', humor_vitreo: '#9a9a9a', cerebro: '#c29545' }
 const miles = (n) => n.toLocaleString('es')
 
 function cociente(a, sa, b, sb) {
@@ -103,8 +103,8 @@ function CasoMuslo({ d, api }) {
       <div className="dos-columnas">
         <Plot
           data={[
-            { x: d.bordes_cm, y: escalon(c.con.perfil), type: 'scatter', mode: 'lines', line: { shape: 'hv', color: '#e8edf5', width: 2 }, name: 'Con fémur' },
-            { x: d.bordes_cm, y: escalon(c.sin.perfil), type: 'scatter', mode: 'lines', line: { shape: 'hv', color: '#8aa0b8', width: 2, dash: 'dash' }, name: 'Sin fémur (músculo)' }
+            { x: d.bordes_cm, y: escalon(c.con.perfil), type: 'scatter', mode: 'lines', line: { shape: 'hv', color: '#141414', width: 2 }, name: 'Con fémur' },
+            { x: d.bordes_cm, y: escalon(c.sin.perfil), type: 'scatter', mode: 'lines', line: { shape: 'hv', color: '#8a8a8a', width: 2, dash: 'dash' }, name: 'Sin fémur (músculo)' }
           ]}
           layout={layoutBase(`Dosis en profundidad a ${energia} keV`, {
             height: 380,
@@ -117,8 +117,8 @@ function CasoMuslo({ d, api }) {
         <Plot
           data={[{
             x: d.energias, y: curvaCociente.map(([x]) => 100 * x),
-            error_y: { type: 'data', array: curvaCociente.map(([, s]) => 100 * s), visible: true, color: '#55e0c2' },
-            type: 'scatter', mode: 'lines+markers', line: { color: '#29c9e8', width: 2 }, marker: { size: 8 },
+            error_y: { type: 'data', array: curvaCociente.map(([, s]) => 100 * s), visible: true, color: '#8a8a8a' },
+            type: 'scatter', mode: 'lines+markers', line: { color: '#141414', width: 2 }, marker: { size: 8 },
             hovertemplate: '%{x} keV: %{y:.1f} %<extra></extra>'
           }]}
           layout={layoutBase('Dosis tras el fémur', {
@@ -205,12 +205,12 @@ function GraficaCraneo({ d, escenario }) {
     const claves = Object.keys(d.posicion).sort((a, b) => a - b)
     const { z_cm: z, radio_cm: r, cristalino_semieje_z_cm: c } = d.ojo
     const franja = (a, b, op) => ({ type: 'rect', xref: 'x', yref: 'paper', x0: a, x1: b, y0: 0, y1: 1, layer: 'below',
-      fillcolor: '#4d9fff', opacity: op, line: { width: 0 } })
+      fillcolor: '#141414', opacity: op, line: { width: 0 } })
     return <Plot data={trazasOrganos(d, d.posicion, claves, claves.map(Number), ['cristalino', 'retina'])} config={CONFIG}
       layout={layoutBase('Un corte de 1 cm a 60 keV, tubo girando', {
         height: 420, xaxis: eje('Altura del corte respecto del centro de los ojos (cm)'),
         yaxis: eje('Dosis por fotón emitido (Gy)', log), shapes: [franja(z - r, z + r, 0.08), franja(z - c, z + c, 0.15)],
-        annotations: [{ x: z, y: 1, xref: 'x', yref: 'paper', yanchor: 'bottom', text: 'ojo', showarrow: false, font: { color: '#8aa0b8' } }],
+        annotations: [{ x: z, y: 1, xref: 'x', yref: 'paper', yanchor: 'bottom', text: 'ojo', showarrow: false, font: { color: '#8a8a8a' } }],
         ...leyenda
       })} />
   }

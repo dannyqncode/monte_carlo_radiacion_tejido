@@ -5,8 +5,8 @@ import Plot from './grafica'
 import { COLOR_TEJIDO, bandasCapas } from './capasDatos'
 import { CONFIG, eje, layoutBase } from './estiloGraficas'
 
-const COLOR_EVENTO = { compton: '#1f77b4', rayleigh: '#2ca02c', fotoelectrico: '#d62728' }
-const ACENTO = '#34d5e4'
+const COLOR_EVENTO = { compton: '#141414', rayleigh: '#b8b8b8', fotoelectrico: '#6e6e6e' }
+const ACENTO = '#141414'
 const pct = (x, d = 1) => `${(100 * x).toFixed(d)} %`
 
 // --- Destino de los fotones e interacciones -----------------------------------------
@@ -105,7 +105,7 @@ export function ValidacionBeerLambert({ bl, capas }) {
         data={[
           {
             x: bl.z_cm, y: bl.teorico, type: 'scatter', mode: 'lines', name: varias ? 'Teoría: e^(−Σμᵢzᵢ)' : 'Teoría: e^(−μz)',
-            line: { color: '#e2a229', width: 2.5 }
+            line: { color: '#b23a3a', width: 2.5 }
           },
           {
             x: bl.z_cm, y: bl.simulado, type: 'scatter', mode: 'markers', name: 'Simulación',

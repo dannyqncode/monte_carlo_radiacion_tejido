@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Plot from './grafica'
 import './App.css'
+import { ESCALA_DOSIS } from './estiloGraficas'
 import {
   BalanceEnergia, BotonesDescarga, ComparacionTejidos, DestinoFotones,
   GraficaInteracciones, SobreModelo, ValidacionBeerLambert
@@ -65,17 +66,17 @@ function trazasTrayectorias(datos) {
   })
 
   return [
-    { ...caja, type: 'scatter3d', mode: 'lines', line: { color: '#52677d', width: 3 }, hoverinfo: 'skip', showlegend: false },
-    { ...planos, type: 'scatter3d', mode: 'lines', line: { color: '#3a5068', width: 2 }, hoverinfo: 'skip', showlegend: false },
+    { ...caja, type: 'scatter3d', mode: 'lines', line: { color: '#9a9a9a', width: 3 }, hoverinfo: 'skip', showlegend: false },
+    { ...planos, type: 'scatter3d', mode: 'lines', line: { color: '#c4c4c4', width: 2 }, hoverinfo: 'skip', showlegend: false },
     { x: [-datos.radio_haz_cm, -datos.radio_haz_cm, null, 0, 0, null, datos.radio_haz_cm, datos.radio_haz_cm], y: [0, 0, null, 0, 0, null, 0, 0], z: [-h, -0.07 * h, null, -h, -0.07 * h, null, -h, -0.07 * h],
-      type: 'scatter3d', mode: 'lines', name: 'Haz', line: { color: '#e2a229', width: 6 }, hoverinfo: 'name' },
-    { ...lineas, type: 'scatter3d', mode: 'lines', line: { color: '#8aa0b8', width: 2 }, hoverinfo: 'skip', showlegend: false },
+      type: 'scatter3d', mode: 'lines', name: 'Haz', line: { color: '#141414', width: 6 }, hoverinfo: 'name' },
+    { ...lineas, type: 'scatter3d', mode: 'lines', line: { color: '#8a8a8a', width: 2 }, hoverinfo: 'skip', showlegend: false },
     ...Object.entries(eventos).map(([evento, d]) => ({
       ...d, type: 'scatter3d', mode: 'markers', name: NOMBRE_EVENTO[evento],
       marker: { size: 4, color: COLOR_EVENTO[evento] }, hoverinfo: 'text'
     })),
     { ...escapes, type: 'scatter3d', mode: 'markers', name: 'Escape',
-      marker: { size: 4, color: '#b8c7d9', symbol: 'x' }, hoverinfo: 'text' }
+      marker: { size: 4, color: '#444444', symbol: 'x' }, hoverinfo: 'text' }
   ]
 }
 
@@ -460,12 +461,12 @@ function App() {
                       type: 'data',
                       array: resultado.perfil_z.incertidumbre_gy_por_foton,
                       visible: true,
-                      color: '#55e0c2'
+                      color: '#8a8a8a'
                     },
                     type: 'scatter',
                     mode: 'lines+markers',
                     name: 'Dosis',
-                    line: { color: '#29c9e8', width: 2 },
+                    line: { color: '#141414', width: 2 },
                     marker: { size: 6 }
                   }
                 ]}
@@ -474,21 +475,21 @@ function App() {
                   height: 380,
                   paper_bgcolor: 'rgba(0,0,0,0)',
                   plot_bgcolor: 'rgba(0,0,0,0)',
-                  font: { color: '#b8c7d9' },
+                  font: { color: '#444444' },
                   title: {
                     text: 'Distribución de dosis D(z)',
-                    font: { color: '#e8edf5', size: 16 }
+                    font: { color: '#141414', size: 16 }
                   },
                   xaxis: {
                     title: { text: 'Profundidad z (cm)' },
-                    gridcolor: '#26364b',
-                    zerolinecolor: '#52677d'
+                    gridcolor: '#e2e2e2',
+                    zerolinecolor: '#9a9a9a'
                   },
                   yaxis: {
                     title: { text: 'Dosis (Gy/fotón)' },
                     type: escalaLog ? 'log' : 'linear',
-                    gridcolor: '#26364b',
-                    zerolinecolor: '#52677d',
+                    gridcolor: '#e2e2e2',
+                    zerolinecolor: '#9a9a9a',
                     exponentformat: 'e'
                   },
                   shapes: bandasCapas(resultado.configuracion.capas),
@@ -509,7 +510,7 @@ function App() {
                     y: resultado.mapa_xy.y_cm,
                     z: transponer(resultado.mapa_xy.dosis_gy_por_foton),
                     type: 'heatmap',
-                    colorscale: 'Viridis',
+                    colorscale: ESCALA_DOSIS,
                     colorbar: {
                       title: { text: 'Gy/fotón' },
                       tickformat: '.1e'
@@ -524,19 +525,19 @@ function App() {
                     height: 540,
                     paper_bgcolor: 'rgba(0,0,0,0)',
                     plot_bgcolor: 'rgba(0,0,0,0)',
-                    font: { color: '#b8c7d9' },
+                    font: { color: '#444444' },
                     title: {
                       text: 'Distribución transversal de dosis D(x,y)',
-                      font: { color: '#e8edf5', size: 16 }
+                      font: { color: '#141414', size: 16 }
                     },
                     xaxis: {
-                      title: { text: 'Posición X (cm)' },
-                      gridcolor: '#26364b'
+                      title: { text: 'Posición X (cm)' }, constrain: 'domain',
+                      gridcolor: '#e2e2e2'
                     },
                     yaxis: {
                       title: { text: 'Posición Y (cm)' },
-                      gridcolor: '#26364b',
-                      scaleanchor: 'x',
+                      gridcolor: '#e2e2e2',
+                      scaleanchor: 'x', constrain: 'domain',
                       scaleratio: 1
                     },
                     margin: { l: 75, r: 70, t: 60, b: 65 }
@@ -571,7 +572,7 @@ function App() {
                   y: resultado.mapa_xy.y_cm,
                   z: corteActual,
                   type: 'heatmap',
-                  colorscale: 'Viridis',
+                  colorscale: ESCALA_DOSIS,
                   colorbar: {
                     title: { text: 'Gy/fotón' },
                     tickformat: '.1e'
@@ -586,19 +587,19 @@ function App() {
                   height: 540,
                   paper_bgcolor: 'rgba(0,0,0,0)',
                   plot_bgcolor: 'rgba(0,0,0,0)',
-                  font: { color: '#b8c7d9' },
+                  font: { color: '#444444' },
                   title: {
                     text: `Distribución de dosis a ${profundidadActual.toFixed(2)} cm`,
-                    font: { color: '#e8edf5', size: 16 }
+                    font: { color: '#141414', size: 16 }
                   },
                   xaxis: {
-                    title: { text: 'Posición X (cm)' },
-                    gridcolor: '#26364b'
+                    title: { text: 'Posición X (cm)' }, constrain: 'domain',
+                    gridcolor: '#e2e2e2'
                   },
                   yaxis: {
                     title: { text: 'Posición Y (cm)' },
-                    gridcolor: '#26364b',
-                    scaleanchor: 'x',
+                    gridcolor: '#e2e2e2',
+                    scaleanchor: 'x', constrain: 'domain',
                     scaleratio: 1
                   },
                   margin: { l: 75, r: 70, t: 60, b: 65 }
@@ -702,13 +703,13 @@ function App() {
                   autosize: true,
                   height: 600,
                   paper_bgcolor: 'rgba(0,0,0,0)',
-                  font: { color: '#b8c7d9' },
-                  title: { text: `Trayectorias reales del simulador (espesor de ${Number(totalMostrado.toFixed(4))} cm)`, font: { color: '#e8edf5', size: 16 } },
+                  font: { color: '#444444' },
+                  title: { text: `Trayectorias reales del simulador (espesor de ${Number(totalMostrado.toFixed(4))} cm)`, font: { color: '#141414', size: 16 } },
                   scene: {
-                    xaxis: { title: { text: 'x (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#26364b' },
-                    yaxis: { title: { text: 'y (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#26364b' },
+                    xaxis: { title: { text: 'x (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#e2e2e2' },
+                    yaxis: { title: { text: 'y (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#e2e2e2' },
                     // z es la profundidad: invertida para que el haz entre por arriba
-                    zaxis: { title: { text: 'z, profundidad (cm)' }, range: [1.05 * totalMostrado, -1.15 * alturaHaz(totalMostrado)], gridcolor: '#26364b' },
+                    zaxis: { title: { text: 'z, profundidad (cm)' }, range: [1.05 * totalMostrado, -1.15 * alturaHaz(totalMostrado)], gridcolor: '#e2e2e2' },
                     aspectmode: 'manual',
                     aspectratio: { x: 1, y: 1, z: Math.min(2.5, Math.max(0.5, 1.15 * totalMostrado / ladoMostrado)) },
                     camera: { eye: { x: 1.6, y: -1.6, z: 0.9 } }

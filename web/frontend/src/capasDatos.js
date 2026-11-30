@@ -1,8 +1,8 @@
 export const COLOR_TEJIDO = {
-  agua: '#2a78d6',
-  adiposo: '#eb6834',
-  musculo: '#1baf7a',
-  hueso_cortical: '#eda100'
+  agua: '#5f6368',
+  adiposo: '#c98b5e',
+  musculo: '#a14b4b',
+  hueso_cortical: '#b39a5b'
 }
 
 export const NOMBRE_TEJIDO = {
@@ -33,7 +33,7 @@ export function bandasCapas(capas) {
     z += espesor
     return {
       type: 'rect', xref: 'x', yref: 'paper', x0, x1: z, y0: 0, y1: 1, layer: 'below',
-      fillcolor: COLOR_TEJIDO[material], opacity: 0.13, line: { width: 0 }
+      fillcolor: COLOR_TEJIDO[material], opacity: 0.2, line: { width: 0 }
     }
   })
 }

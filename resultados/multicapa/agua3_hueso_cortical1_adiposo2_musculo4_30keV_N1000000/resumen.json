@@ -1,0 +1,74 @@
+{
+  "configuracion": {
+    "energia_kev": 30.0,
+    "n_fotones": 1000000,
+    "semilla": 12345,
+    "capas": [
+      [
+        "agua",
+        3.0
+      ],
+      [
+        "hueso_cortical",
+        1.0
+      ],
+      [
+        "adiposo",
+        2.0
+      ],
+      [
+        "musculo",
+        4.0
+      ]
+    ],
+    "lado_x_cm": 10.0,
+    "lado_y_cm": 10.0,
+    "voxeles": [
+      20,
+      20,
+      50
+    ],
+    "radio_haz_cm": 1.0,
+    "corte_kev": 1.0,
+    "max_interacciones": 1000,
+    "modelo_rayleigh": "thomson",
+    "n_trayectorias": 30
+  },
+  "phantom": "agua 0-3 cm | hueso_cortical 3-4 cm | adiposo 4-6 cm | musculo 6-10 cm",
+  "aproximacion": "Deposición local: la energía transferida a electrones se deposita en el punto de interacción (sin transporte de electrones). La dosis calculada es aproximada.",
+  "n_fotones": 1000000,
+  "eventos": {
+    "fotoelectrico": 847526,
+    "compton": 592836,
+    "rayleigh": 174844
+  },
+  "terminaciones": {
+    "absorbido": 847526,
+    "escapado": 152474,
+    "corte_energia": 0,
+    "limite_eventos": 0,
+    "error_numerico": 0
+  },
+  "fotones_con_dispersion": 485908,
+  "escapes": {
+    "transmitidos_z_max": 5109,
+    "retrodispersados_z0": 123825,
+    "laterales": 23540,
+    "primarios_sin_colision": 2867
+  },
+  "balance_kev": {
+    "incidente": 30000000.0,
+    "depositada": 25752258.440120015,
+    "transferida_fotoelectrico": 24860670.154448714,
+    "transferida_compton": 891588.2856712741,
+    "depositada_corte": 0.0,
+    "escapada": 4247741.559879849,
+    "no_contabilizada": 0.0
+  },
+  "balance_error_relativo": 4.532436529795329e-15,
+  "energia_depositada_media_por_foton_kev": 25.752258440120016,
+  "error_estandar_kev": 0.010029089732033132,
+  "incertidumbre_relativa": 0.0003894450560657853,
+  "dosis_media_phantom_gy_por_foton": 3.744071392512666e-15,
+  "tiempo_s": 174.4901694
+}
