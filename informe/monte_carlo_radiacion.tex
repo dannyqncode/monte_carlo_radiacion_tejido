@@ -2025,6 +2025,50 @@ El procedimiento general del transporte Monte Carlo de fotones puede resumirse e
     \item Calcular las distribuciones de energía depositada, dosis e incertidumbre estadística.
 \end{enumerate}
 
+La Figura~\ref{fig:flujo-historia} presenta estas etapas como un flujograma. Los óvalos indican el inicio y el final, los rectángulos son operaciones y los rombos son decisiones. Hay dos ciclos: el interno sigue a un mismo fotón de una interacción a la siguiente, y el externo repite el proceso con un fotón nuevo hasta completar las $N$ historias.
+
+\usetikzlibrary{shapes.geometric}%
+\begin{figure}[!htbp]
+\centering\singlespacing
+\begin{tikzpicture}[font=\footnotesize, every node/.style={align=center},
+  op/.style={draw, fill=codebackground, text width=5.4cm, minimum height=0.75cm},
+  de/.style={draw, diamond, aspect=2.6, inner sep=1pt, text width=2.9cm},
+  ex/.style={draw, rounded corners=9pt, fill=codebackground, text width=3.6cm, minimum height=0.7cm},
+  f/.style={-{Stealth[length=2mm]}}]
+\node[ex] (ini) at (0,0) {Inicio};
+\node[op] (cfg) at (0,-1.15) {Leer configuración y datos XCOM;\\construir phantom y vóxeles};
+\node[op] (nace) at (0,-2.5) {Nace un fotón: $E_0$,\\posición en el haz, dirección $+z$};
+\node[op] (mu) at (0,-3.85) {Coeficientes $\mu_i(E)$ del material};
+\node[op] (tau) at (0,-5.0) {Sortear $\tau=-\ln(1-\xi)$};
+\node[op] (mov) at (0,-6.2) {Avanzar hasta gastar $\tau$,\\cruzando capas si es necesario};
+\node[de] (sale) at (0,-8.0) {¿Sale del\\phantom?};
+\node[op] (proc) at (0,-9.95) {Elegir proceso con $P_i=\mu_i/\mu_{\mathrm{total}}$};
+\node[op, text width=3.5cm] (foto) at (-5.0,-11.6) {Fotoeléctrico:\\depositar $E$};
+\node[op, text width=3.9cm] (comp) at (0,-11.6) {Compton: sortear $\theta$,\\depositar $E-E'$};
+\node[op, text width=3.5cm] (ray) at (5.0,-11.6) {Rayleigh: sortear $\theta$,\\$E'=E$};
+\node[de] (corte) at (0,-13.6) {¿$E'$ menor\\que el corte?};
+\node[op, text width=3.2cm] (dep) at (-5.0,-13.6) {Depositar $E'$};
+\node[op, text width=3.6cm] (sig) at (5.0,-13.6) {Nueva energía $E'$ y\\nueva dirección};
+\node[op] (cierra) at (0,-15.7) {Fin de la historia: acumular\\$x_i$ y $x_i^2$ de cada vóxel};
+\node[de] (mas) at (0,-17.5) {¿Se completaron\\$N$ historias?};
+\node[op] (res) at (0,-19.5) {Dosis, incertidumbre,\\balance de energía y figuras};
+\node[ex] (fin) at (0,-20.7) {Fin};
+\draw[f] (ini)--(cfg); \draw[f] (cfg)--(nace); \draw[f] (nace)--(mu); \draw[f] (mu)--(tau);
+\draw[f] (tau)--(mov); \draw[f] (mov)--(sale); \draw[f] (sale)--node[right]{no}(proc);
+\draw[f] (proc)--(foto.north); \draw[f] (proc)--(comp); \draw[f] (proc)--(ray.north);
+\draw[f] (comp)--(corte); \draw (ray.south)--(5.0,-12.45)--(0,-12.45);
+\draw[f] (corte)--node[above]{sí}(dep); \draw[f] (corte)--node[above]{no}(sig);
+\draw[f] (sig.east)--(7.4,-13.6)--(7.4,-3.85)--(mu.east);
+\draw (foto.west)--(-7.2,-11.6); \draw (dep.west)--(-7.2,-13.6);
+\draw (sale.west)--node[above, pos=0.25]{sí (escapa)}(-7.2,-8.0);
+\draw[f] (-7.2,-8.0)--(-7.2,-15.7)--(cierra.west);
+\draw[f] (cierra)--(mas); \draw[f] (mas)--node[right]{sí}(res); \draw[f] (res)--(fin);
+\draw[f] (mas.west)--node[above, pos=0.25]{no}(-7.6,-17.5)--(-7.6,-2.5)--(nace.west);
+\end{tikzpicture}
+\caption{Flujograma del simulador Monte Carlo. Se omiten las protecciones numéricas, como el máximo de 1000 interacciones por historia.}
+\label{fig:flujo-historia}
+\end{figure}
+
 Este procedimiento constituye la estructura conceptual del motor Monte Carlo desarrollado en el presente proyecto. Su implementación permite estudiar el transporte de fotones tanto en medios homogéneos como en geometrías multicapa, y constituye la base para incorporar modelos físicos de mayor complejidad.
 
 
@@ -2696,6 +2740,568 @@ while foton.activo:
 Además del motor, se desarrollaron tres formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa, y una plataforma web que ejecuta simulaciones en vivo, compara los cuatro tejidos y muestra la validación de Beer--Lambert en cada ejecución.
 
 Antes de simular, la ventana de configuración rechaza energías fuera del intervalo de 1--300 keV, espesores nulos y haces más anchos que el bloque.
+
+\subsection{Construcción del simulador paso a paso}
+\label{sec:paso-a-paso}
+
+El simulador se construyó por etapas, de lo más simple a lo más complejo, de modo que cada módulo del motor se apoya en los anteriores. La Figura~\ref{fig:flujo-construccion} resume el recorrido, desde el problema físico hasta los resultados. Cada módulo del motor cuenta con pruebas automáticas que permiten comprobarlo por separado.
+
+\begin{figure}[H]
+\centering\singlespacing
+\begin{tikzpicture}[font=\footnotesize, every node/.style={align=center},
+  et/.style={draw, fill=codebackground, text width=4.5cm, minimum height=1.35cm},
+  ex/.style={draw, rounded corners=9pt, fill=codebackground, text width=4.5cm, minimum height=0.8cm},
+  f/.style={-{Stealth[length=2mm]}}]
+\node[ex] (p) at (0,0) {Problema físico y ecuaciones};
+\node[et] (1) at (0,-1.8) {\textbf{1. Geometría}\\\texttt{geometria.py}\\caja y distancia de salida};
+\node[et] (2) at (5.5,-1.8) {\textbf{2. Materiales}\\\texttt{materiales.py}\\coeficientes de NIST XCOM};
+\node[et] (3) at (10.7,-1.8) {\textbf{3. Fotón}\\\texttt{fotones.py}\\energía, posición, dirección};
+\node[et] (4) at (10.7,-4.0) {\textbf{4. Interacciones}\\\texttt{interacciones.py}\\proceso, energía y ángulo};
+\node[et] (5) at (5.5,-4.0) {\textbf{5. Phantom}\\\texttt{phantom.py}\\capas de materiales};
+\node[et] (6) at (0,-4.0) {\textbf{6. Transporte}\\\texttt{transporte.py}\\historia de un fotón};
+\node[et] (7) at (0,-6.2) {\textbf{7. Dosimetría}\\\texttt{dosimetria.py}\\vóxeles y masas};
+\node[et] (8) at (5.5,-6.2) {\textbf{8. Estadística}\\\texttt{estadistica.py}\\media y error estándar};
+\node[et] (9) at (10.7,-6.2) {\textbf{9. Simulación}\\\texttt{simulacion.py}\\haz y $N$ historias};
+\node[et] (10) at (10.7,-8.4) {\textbf{10. Uso y salidas}\\\texttt{main.py}, \texttt{graficas.py}\\configuración y figuras};
+\node[et] (11) at (5.5,-8.4) {\textbf{11. Validación}\\\texttt{validacion.py}\\teoría y datos del NIST};
+\node[et] (12) at (0,-8.4) {\textbf{12. Aplicaciones}\\\texttt{muslo.py}, \texttt{craneo.py}\\\texttt{voxeles.py}, \texttt{woodcock.py}};
+\node[ex] (r) at (0,-10.2) {Resultados y conclusiones};
+\draw[f] (p)--(1); \draw[f] (1)--(2); \draw[f] (2)--(3); \draw[f] (3)--(4); \draw[f] (4)--(5); \draw[f] (5)--(6);
+\draw[f] (6)--(7); \draw[f] (7)--(8); \draw[f] (8)--(9); \draw[f] (9)--(10); \draw[f] (10)--(11); \draw[f] (11)--(12); \draw[f] (12)--(r);
+\end{tikzpicture}
+\caption{Etapas de construcción del simulador. El orden sigue las dependencias entre los módulos.}
+\label{fig:flujo-construccion}
+\end{figure}
+
+A continuación se describe cada etapa con el mismo esquema: qué se necesitaba, qué ecuación lo resuelve, cómo se escribió en Python y cómo se comprobó. Los fragmentos se copiaron de la carpeta \texttt{src/} del programa, sin la sangría inicial. \textbf{El número a la izquierda de cada fragmento es el número de línea en el archivo original}, de modo que cada ecuación puede localizarse directamente en el código.
+
+En todo el programa, $\xi$ representa un número pseudoaleatorio uniforme en $[0,1)$ que se obtiene con \texttt{rng.random()}; el logaritmo natural se escribe \texttt{math.log}, la exponencial \texttt{math.exp} y la raíz cuadrada \texttt{math.sqrt}. Las longitudes están en cm, las energías en keV y las densidades en g/cm$^3$.
+
+\subsubsection{Etapa 1. Geometría: el bloque de tejido}
+
+Lo primero fue definir el espacio por el que viaja el fotón: una caja de lados $L_x$, $L_y$ y $L_z$, centrada en $x$ y en $y$, con la cara de entrada en $z=0$. La pregunta que debe responder este módulo es a qué distancia está la salida. Si el fotón está en el punto $\vec r$ y avanza en la dirección unitaria $\hat u$, su trayectoria es $\vec r+t\,\hat u$, y la distancia a la cara hacia la que avanza en cada eje es
+\begin{equation}
+t_i=\frac{L_i-r_i}{u_i},\qquad d_{\mathrm{salida}}=\min_i t_i,
+\label{eq:imp-salida}
+\end{equation}
+donde $L_i$ es la coordenada de la cara superior si $u_i$ es positivo, o de la inferior si es negativo. El código recorre los tres ejes y conserva la distancia menor; si $u_i=0$, el fotón nunca alcanza esas caras y el eje se omite.
+
+\begin{lstlisting}[language=Python, firstnumber=66, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/geometria.py}, líneas 66--72. Distancia hasta la salida del bloque, función \texttt{distancia\_a\_salida}. Ecuación~\eqref{eq:imp-salida} en las líneas 69 y 71.}, label={lst:salida}]
+t = math.inf
+for p, u, lo, hi in zip(punto, direccion, caja.minimos, caja.maximos):
+    if u > 0:
+        t = min(t, (hi - p) / u)
+    elif u < 0:
+        t = min(t, (lo - p) / u)
+return max(t, 0.0)
+\end{lstlisting}
+
+\textbf{Comprobación.} Se probaron distancias conocidas, puntos dentro, fuera y en el borde, y que el punto de salida calculado esté sobre la frontera (\texttt{tests/\allowbreak test\_geometria.py}).
+
+\subsubsection{Etapa 2. Materiales: los datos físicos}
+
+Cada material se define con su densidad, su composición y una tabla de XCOM con los coeficientes másicos $\mu/\rho$ de los procesos coherente, incoherente y fotoeléctrico, guardada en un archivo CSV de la carpeta \texttt{datos/}. Como la tabla solo contiene algunas energías, se interpola en escala log--log entre las dos más cercanas, $E_0$ y $E_1$:
+\begin{equation}
+t=\frac{\ln E-\ln E_0}{\ln E_1-\ln E_0},\qquad
+\mu_i(E)=\rho\,\exp\!\left[y_{i,0}+t\,(y_{i,1}-y_{i,0})\right],
+\label{eq:imp-interp}
+\end{equation}
+donde $y_{i,0}$ y $y_{i,1}$ son los logaritmos de $\mu_i/\rho$ en $E_0$ y $E_1$. Los logaritmos de la tabla se calculan una sola vez, al cargar el material, y la función \texttt{bisect\_right} localiza el intervalo mediante una búsqueda binaria.
+
+\begin{lstlisting}[language=Python, firstnumber=90, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/materiales.py}, líneas 90--95. Interpolación log--log de los tres coeficientes, función \texttt{coeficientes\_lineales}. La línea 93 calcula $t$ y la línea 94 aplica la exponencial y multiplica por la densidad (Ecuación~\ref{eq:imp-interp}).}, label={lst:interp}]
+le = self._log_e_lista
+x = math.log(energia_kev)
+i = min(max(bisect_right(le, x), 1), len(le) - 1)
+t = (x - le[i - 1]) / (le[i] - le[i - 1])
+return tuple(self.densidad * math.exp(c[i - 1] + t * (c[i] - c[i - 1]))
+             for c in self._log_coef_listas)
+\end{lstlisting}
+
+Se interpola cada proceso por separado y después se suman, porque la suma no es una recta en escala log--log.
+
+\textbf{Comprobación.} Los valores interpolados se compararon con energías de XCOM que no están en las tablas del proyecto, incluido el comportamiento en los bordes de absorción del hueso. La diferencia máxima fue menor que 0.45\,\% (\texttt{tests/\allowbreak test\_materiales.py}).
+
+\subsubsection{Etapa 3. El fotón}
+
+Un fotón se representa con un objeto de la clase \texttt{Foton}, que guarda su energía, su posición, su dirección y su estado: activo, absorbido, escapado o terminado por otra razón. Moverse una distancia $s$ significa
+\begin{equation}
+\vec r\,'=\vec r+s\,\hat u.
+\label{eq:imp-mover}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=81, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/fotones.py}, líneas 81--85. Movimiento del fotón (Ecuación~\ref{eq:imp-mover}). Los vectores son arreglos de NumPy, por lo que la línea 85 actualiza las tres coordenadas a la vez.}, label={lst:mover}]
+def mover(self, distancia_cm: float) -> None:
+    """r -> r + s u."""
+    if not distancia_cm >= 0:
+        raise ValueError(f"distancia inválida: {distancia_cm}")
+    self.posicion = self._posicion + distancia_cm * self._direccion
+\end{lstlisting}
+
+La clase rechaza energías fuera del intervalo de 1 a 300 keV, normaliza la dirección para que $|\hat u|=1$ e impide modificar un fotón que ya terminó.
+
+\textbf{Comprobación.} Se probaron el movimiento, la normalización y el rechazo de valores inválidos (\texttt{tests/\allowbreak test\_fotones.py}).
+
+\subsubsection{Etapa 4. Interacciones: la física de cada colisión}
+
+\textbf{Elección del proceso.} La probabilidad de cada proceso es la fracción que aporta al coeficiente total:
+\begin{equation}
+P_i=\frac{\mu_i}{\mu_{\mathrm{total}}}.
+\label{eq:imp-prob}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=39, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 39--43. Probabilidad de cada proceso (Ecuación~\ref{eq:imp-prob}).}, label={lst:prob}]
+mu_r = mu_coherente if incluir_rayleigh else 0.0
+total = mu_r + mu_incoherente + mu_fotoelectrico
+if not total > 0:
+    raise ValueError("el coeficiente total debe ser positivo")
+return {FOTOELECTRICO: mu_fotoelectrico / total, COMPTON: mu_incoherente / total, RAYLEIGH: mu_r / total}
+\end{lstlisting}
+
+Para elegir, las probabilidades se colocan una a continuación de otra sobre el intervalo $[0,1)$ y se busca en cuál cae $\xi$: se toma el primer proceso cuya probabilidad acumulada supera $\xi$. En agua a 60 keV, por ejemplo, corresponde efecto fotoeléctrico si $\xi<0.0725$, Compton si $0.0725\le\xi<0.9324$ y Rayleigh en el resto.
+
+\begin{lstlisting}[language=Python, firstnumber=48, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 48--53. Elección del proceso con la probabilidad acumulada, función \texttt{seleccionar\_proceso}.}, label={lst:seleccion}]
+acumulada = 0.0
+for proceso in PROCESOS:
+    acumulada += probs[proceso]
+    if xi < acumulada:
+        return proceso
+return next(p for p in reversed(PROCESOS) if probs[p] > 0)  # xi ~ 1 por redondeo
+\end{lstlisting}
+
+\textbf{Energía tras la dispersión Compton.} La conservación de la energía y el momento, con un electrón libre y en reposo, da
+\begin{equation}
+E'=\frac{E}{1+\dfrac{E}{m_ec^2}\,(1-\cos\theta)}.
+\label{eq:imp-compton}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=56, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 56--58. Energía del fotón dispersado. La línea 58 es la Ecuación~\eqref{eq:imp-compton} escrita en una sola expresión.}, label={lst:compton}]
+def energia_compton(energia_kev: float, cos_theta: float) -> float:
+    """E' = E / (1 + (E / m_e c^2)(1 - cos theta))."""
+    return energia_kev / (1 + energia_kev / ENERGIA_REPOSO_ELECTRON_KEV * (1 - cos_theta))
+\end{lstlisting}
+
+\textbf{Ángulo de Compton.} El ángulo sigue la sección eficaz de Klein--Nishina. Con $r=E'/E$, y sin el factor constante $r_e^2/2$, que no cambia la forma de la distribución, es
+\begin{equation}
+f(\cos\theta)=r^2\left(r+\frac1r-\operatorname{sen}^2\theta\right).
+\label{eq:imp-kn}
+\end{equation}
+
+Como $f$ no se puede integrar e invertir de forma sencilla, se utiliza el \textbf{método de rechazo}. Se propone un valor de $\cos\theta$ uniforme entre $-1$ y $1$ y una altura uniforme entre 0 y 2, que es el máximo de $f$. Si la altura queda por debajo de la curva se acepta el valor; en caso contrario, se repite el sorteo. Los valores con $f$ grande se aceptan con mayor frecuencia, y por eso los ángulos aceptados siguen la distribución deseada.
+
+\begin{lstlisting}[language=Python, firstnumber=66, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 66--67. Función de Klein--Nishina (Ecuación~\ref{eq:imp-kn}). El término $\operatorname{sen}^2\theta$ se escribe como $1-\cos^2\theta$.}, label={lst:kn}]
+r = energia_compton(energia_kev, cos_theta) / energia_kev
+return r * r * (r + 1 / r - (1 - cos_theta * cos_theta))
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, firstnumber=70, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 70--75. Método de rechazo para el ángulo Compton. Aquí la variable \texttt{mu} es $\cos\theta$, no el coeficiente de atenuación.}, label={lst:rechazo}]
+def muestrear_cos_compton(energia_kev: float, rng) -> float:
+    """cos theta con densidad proporcional a Klein-Nishina, por rechazo (cota f <= 2)."""
+    while True:
+        mu = 2 * rng.random() - 1
+        if 2 * rng.random() <= klein_nishina_relativa(energia_kev, mu):
+            return mu
+\end{lstlisting}
+
+\textbf{Ángulo de Rayleigh.} Se aplica el mismo método con la distribución de Thomson, $1+\cos^2\theta$, y la energía no cambia.
+
+\begin{lstlisting}[language=Python, firstnumber=80, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 80--83. Método de rechazo para la dispersión Rayleigh, función \texttt{muestrear\_cos\_thomson}.}, label={lst:thomson}]
+while True:
+    mu = 2 * rng.random() - 1
+    if 2 * rng.random() <= 1 + mu * mu:
+        return mu
+\end{lstlisting}
+
+\textbf{Nueva dirección.} El ángulo $\theta$ se mide respecto a la dirección que traía el fotón, y el ángulo azimutal $\phi=2\pi\xi$ es uniforme. En los ejes del bloque, la nueva dirección es
+\begin{equation}
+\begin{aligned}
+u_x'&=\frac{\operatorname{sen}\theta\,(u_xu_z\cos\phi-u_y\operatorname{sen}\phi)}{\sqrt{1-u_z^2}}+u_x\cos\theta,\\
+u_y'&=\frac{\operatorname{sen}\theta\,(u_yu_z\cos\phi+u_x\operatorname{sen}\phi)}{\sqrt{1-u_z^2}}+u_y\cos\theta,\\
+u_z'&=-\operatorname{sen}\theta\cos\phi\,\sqrt{1-u_z^2}+u_z\cos\theta.
+\end{aligned}
+\label{eq:imp-rotar}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=88, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 88--99. Rotación de la dirección (Ecuación~\ref{eq:imp-rotar}) en las líneas 95 a 97. Las líneas 91 a 93 tratan el caso casi paralelo al eje $z$, en el que el denominador se anula.}, label={lst:rotar}]
+ux, uy, uz = u
+sen_theta = math.sqrt(max(0.0, 1 - cos_theta * cos_theta))
+cp, sp = math.cos(phi), math.sin(phi)
+if abs(uz) > 0.99999999:
+    signo = 1.0 if uz > 0 else -1.0
+    return sen_theta * cp, sen_theta * sp, signo * cos_theta
+a = math.sqrt(1 - uz * uz)
+nx = sen_theta * (ux * uz * cp - uy * sp) / a + ux * cos_theta
+ny = sen_theta * (uy * uz * cp + ux * sp) / a + uy * cos_theta
+nz = -sen_theta * cp * a + uz * cos_theta
+n = math.sqrt(nx * nx + ny * ny + nz * nz)  # corrige el redondeo acumulado
+return nx / n, ny / n, nz / n
+\end{lstlisting}
+
+\textbf{Unión de los tres procesos.} La función \texttt{interactuar} reúne lo anterior y devuelve la energía final, la dirección final y la energía transferida al electrón, que es $E$ en el efecto fotoeléctrico, $E-E'$ en Compton y cero en Rayleigh.
+
+\begin{lstlisting}[language=Python, firstnumber=104, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/interacciones.py}, líneas 104--115. Resultado de cada proceso, función \texttt{interactuar}.}, label={lst:interactuar}]
+if proceso == FOTOELECTRICO:
+    return ResultadoInteraccion(proceso, 0.0, None, energia_kev)
+if proceso == COMPTON:
+    cos_t = muestrear_cos_compton(energia_kev, rng)
+    e_final = energia_compton(energia_kev, cos_t)
+    nueva_u = rotar_direccion(u, cos_t, 2 * math.pi * rng.random())
+    return ResultadoInteraccion(proceso, e_final, nueva_u, energia_kev - e_final)
+if proceso == RAYLEIGH:
+    cos_t = muestrear_cos_thomson(rng)
+    nueva_u = rotar_direccion(u, cos_t, 2 * math.pi * rng.random())
+    return ResultadoInteraccion(proceso, energia_kev, nueva_u, 0.0)
+raise ValueError(f"proceso desconocido: {proceso}")
+\end{lstlisting}
+
+\textbf{Comprobación.} Se verificó que las probabilidades sumen uno, que la selección las reproduzca, que los ángulos muestreados sigan Klein--Nishina y Thomson, que la rotación conserve la norma y el ángulo, y que cada interacción conserve la energía. Las pruebas están en \texttt{tests/\allowbreak test\_interacciones.py}.
+
+\subsubsection{Etapa 5. Phantom: varias capas de tejido}
+
+El phantom es una lista de capas, cada una con su material y su espesor. Las fronteras son planos $z=z_k$, y la distancia a lo largo de la dirección de avance hasta la siguiente es
+\begin{equation}
+d_{\mathrm{capa}}=\frac{z_k-z}{u_z}.
+\label{eq:imp-capa}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=45, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/phantom.py}, líneas 45--51. Distancia hasta la siguiente capa (Ecuación~\ref{eq:imp-capa}). Si el fotón viaja paralelo a las capas, la distancia es infinita.}, label={lst:capa}]
+def distancia_a_frontera_capa(self, z: float, uz: float, i: int) -> float:
+    """Distancia (cm) a lo largo de u hasta el plano de la capa i hacia el que se avanza."""
+    if uz > 0:
+        return max((self._planos[i + 1] - z) / uz, 0.0)
+    if uz < 0:
+        return max((self._planos[i] - z) / uz, 0.0)
+    return math.inf
+\end{lstlisting}
+
+\textbf{Comprobación.} Se probaron la posición de los planos, la capa asignada a puntos situados en una frontera y las masas de las rebanadas que cruzan dos materiales; estas pruebas están en \texttt{tests/\allowbreak test\_phantom.py}.
+
+\subsubsection{Etapa 6. Transporte: la historia completa de un fotón}
+
+Esta es la parte central del simulador. Si $\mu\,ds$ es la probabilidad de interactuar en un tramo $ds$, la distancia recorrida sigue la densidad $p(s)=\mu e^{-\mu s}$. Al igualar su distribución acumulada con un número aleatorio y despejar, se obtiene
+\begin{equation}
+F(s)=\int_0^{s}\mu e^{-\mu s'}\,ds'=1-e^{-\mu s}=\xi
+\quad\Rightarrow\quad
+s=-\frac{\ln(1-\xi)}{\mu}.
+\label{eq:imp-distancia}
+\end{equation}
+
+Este es el método de la transformada inversa. El programa no sortea directamente $s$, sino la profundidad óptica $\tau=\mu s=-\ln(1-\xi)$, porque así el mismo sorteo sirve para varias capas: cada vez que el fotón cruza una frontera a distancia $d$, se descuenta la parte ya recorrida,
+\begin{equation}
+\tau\;\rightarrow\;\tau-\mu\,d,
+\label{eq:imp-tau}
+\end{equation}
+y continúa con el coeficiente del nuevo material. Se usa $1-\xi$ porque \texttt{rng.random()} puede valer 0, y el logaritmo de 0 no existe.
+
+\begin{lstlisting}[language=Python, firstnumber=72, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/transporte.py}, líneas 72--93. Vuelo del fotón hasta la siguiente interacción, función \texttt{transportar\_foton}. Ecuación~\eqref{eq:imp-distancia} en las líneas 73 y 84; Ecuación~\eqref{eq:imp-tau} en la 87.}, label={lst:vuelo}]
+mu = phantom.capas[capa].material.coeficientes_lineales(energia)
+tau = -math.log(1.0 - rng.random())  # 1 - xi está en (0, 1]: nunca ln(0)
+
+# vuelo: puede cruzar varias capas antes de interactuar
+escapa = False
+for _ in range(MAX_CRUCES_POR_VUELO):
+    r, u = foton.posicion, foton.direccion
+    d_salida = distancia_a_salida(caja, r, u)
+    d_capa = phantom.distancia_a_frontera_capa(r[2], u[2], capa)
+    d_frontera = min(d_salida, d_capa)
+    mu_t = _mu_total(mu, incluir_r)
+    if tau < mu_t * d_frontera:
+        foton.mover(tau / mu_t)
+        break
+    foton.mover(d_frontera)
+    tau = max(tau - mu_t * d_frontera, 0.0)
+    siguiente = capa + (1 if u[2] > 0 else -1)
+    if d_salida <= d_capa or not 0 <= siguiente < len(phantom.capas):
+        escapa = True
+        break
+    capa = siguiente
+    mu = phantom.capas[capa].material.coeficientes_lineales(energia)
+\end{lstlisting}
+
+La línea 73 sortea $\tau$. Las líneas 79 a 81 comparan la distancia a la salida con la distancia a la siguiente capa y toman la menor. La línea 83 pregunta si el fotón interactúa antes de esa frontera: si es así, la línea 84 lo mueve $s=\tau/\mu$; si no, las líneas 86 y 87 lo llevan hasta la frontera y aplican la Ecuación~\eqref{eq:imp-tau}. Las líneas 88 a 93 deciden si el fotón escapó o cambió de capa.
+
+Cuando el fotón llega al punto de interacción, se elige el proceso, se calcula su resultado y se deposita la energía:
+
+\begin{lstlisting}[language=Python, firstnumber=105, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/transporte.py}, líneas 105--126. Interacción, depósito de la energía y preparación del siguiente vuelo, función \texttt{transportar\_foton}.}, label={lst:interaccion}]
+# interacción en el punto alcanzado
+r = tuple(foton.posicion.tolist())
+proceso = seleccionar_proceso(probabilidades(*mu, incluir_rayleigh=incluir_r), rng.random())
+resultado = interactuar(proceso, energia, tuple(foton.direccion.tolist()), rng)
+if foton.n_interacciones == 0:
+    historia.z_primera_interaccion = r[2]
+foton.n_interacciones += 1
+historia.eventos[proceso] += 1
+foton.registrar(proceso)
+
+if proceso == FOTOELECTRICO:
+    depositar_en(r, resultado.energia_transferida_kev, "transferida_fotoelectrico")
+    foton.terminar(ABSORBIDO)
+    break
+if proceso == COMPTON:
+    depositar_en(r, resultado.energia_transferida_kev, "transferida_compton")
+if resultado.energia_final_kev < opciones.corte_kev:
+    depositar_en(r, resultado.energia_final_kev, "depositada_corte")
+    foton.terminar(CORTE)
+    break
+foton.energia_kev = resultado.energia_final_kev
+foton.direccion = resultado.direccion_final
+\end{lstlisting}
+
+Si el proceso es fotoeléctrico, la historia termina (líneas 115 a 118). Si la energía restante es menor que el corte, se deposita localmente y también termina (líneas 121 a 124). En los demás casos, el fotón continúa con su nueva energía y dirección (líneas 125 y 126) y el ciclo \texttt{while} vuelve a empezar.
+
+\textbf{Comprobación.} Se verificaron el balance de energía de cada historia, la ley de Beer--Lambert en uno y en dos materiales, que al cruzar una interfaz no se vuelva a sortear $\tau$ y que todos los depósitos estén dentro del phantom (\texttt{tests/\allowbreak test\_transporte.py}).
+
+\subsubsection{Etapa 7. Dosimetría: dónde se deposita la energía}
+
+El bloque se divide en vóxeles de lados $\Delta x$, $\Delta y$ y $\Delta z$. El índice del vóxel en cada eje es la parte entera de la posición medida en unidades del lado, con $x_0$ como borde inicial:
+\begin{equation}
+i=\left\lfloor\frac{x-x_0}{\Delta x}\right\rfloor .
+\label{eq:imp-voxel}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=42, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/dosimetria.py}, líneas 42--47. Índice del vóxel (Ecuación~\ref{eq:imp-voxel}); el operador \texttt{//} es la división entera. La línea 46 asigna al último vóxel los puntos de la cara superior.}, label={lst:voxel}]
+for p, o, d, n in zip((x, y, z), self._origen, self.tamano_cm, self.forma):
+    i = int((p - o) // d)
+    if i < -1 or i > n:
+        raise ValueError(f"punto fuera de la malla: {(x, y, z)}")
+    idx.append(min(max(i, 0), n - 1))
+return tuple(idx)
+\end{lstlisting}
+
+La masa de cada vóxel es $m=\rho V$. Si un vóxel contiene dos capas, se suma la masa de cada parte.
+
+\begin{lstlisting}[language=Python, firstnumber=49, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/dosimetria.py}, líneas 49--53. Masa de los vóxeles en kg.}, label={lst:masa}]
+def masas_kg(self) -> np.ndarray:
+    """Masa de cada vóxel (nx, ny, nz). Un vóxel que cruza capas suma la masa de cada parte."""
+    dx, dy, _ = self.tamano_cm
+    masa_z = self.phantom.masa_rebanadas_g_cm2(self.bordes_z) * dx * dy * G_A_KG
+    return np.broadcast_to(masa_z, self.forma).copy()
+\end{lstlisting}
+
+\textbf{Comprobación.} Se probaron la conversión de keV a joules, los índices en los bordes y las masas, incluidas las de vóxeles mixtos (\texttt{tests/\allowbreak test\_dosimetria.py}).
+
+\subsubsection{Etapa 8. Estadística: la incertidumbre}
+
+Si $x_i$ es la energía que la historia $i$ depositó en un vóxel, la media y su error estándar son
+\begin{equation}
+\bar x=\frac1N\sum_{i=1}^{N}x_i,\qquad
+s^2=\frac{\sum_i x_i^2-N\bar x^2}{N-1},\qquad
+\sigma_{\bar x}=\frac{s}{\sqrt N}.
+\label{eq:imp-error}
+\end{equation}
+
+Para no guardar los $N$ valores, solo se acumulan $\sum x_i$ y $\sum x_i^2$. Los depósitos de una misma historia se agrupan antes de elevar al cuadrado, porque no son independientes entre sí.
+
+\begin{lstlisting}[language=Python, firstnumber=21, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/estadistica.py}, líneas 21--26. Cierre de una historia: se acumulan $\sum x_i$ (línea 23) y $\sum x_i^2$ (línea 24).}, label={lst:cierre}]
+def cerrar_historia(self) -> None:
+    for i, v in self._historia.items():
+        self.suma[i] += v
+        self.suma2[i] += v * v
+    self._historia.clear()
+    self.n_historias += 1
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, firstnumber=33, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/estadistica.py}, líneas 33--38. Error estándar de la media (Ecuación~\ref{eq:imp-error}). La línea 37 calcula $s^2$ y la línea 38, $\sigma_{\bar x}$.}, label={lst:error}]
+def error_estandar(self) -> np.ndarray:
+    self._exigir_historias(2)
+    n = self.n_historias
+    media = self.suma / n
+    varianza = np.maximum(self.suma2 - n * media * media, 0) / (n - 1)
+    return np.sqrt(varianza / n)
+\end{lstlisting}
+
+\textbf{Comprobación.} La media y el error se compararon con los de NumPy, y se verificó que el error disminuya como $1/\sqrt N$ (\texttt{tests/\allowbreak test\_estadistica.py}).
+
+\subsubsection{Etapa 9. Simulación: de un fotón a $N$ fotones}
+
+\textbf{El haz.} Para que los fotones nazcan uniformemente en un círculo de radio $R$, la probabilidad de estar a una distancia menor que $\varrho$ del eje debe ser la fracción de área $\varrho^2/R^2$. Al igualarla con $\xi_1$ y despejar,
+\begin{equation}
+\varrho=R\sqrt{\xi_1},\qquad \phi=2\pi\xi_2,\qquad x=\varrho\cos\phi,\qquad y=\varrho\operatorname{sen}\phi.
+\label{eq:imp-haz}
+\end{equation}
+
+\begin{lstlisting}[language=Python, firstnumber=50, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/simulacion.py}, líneas 50--53. Posición inicial del fotón en el haz (Ecuación~\ref{eq:imp-haz}). Sin la raíz cuadrada, los fotones se concentrarían en el centro.}, label={lst:haz}]
+def muestrear_haz(rng, radio_cm: float) -> tuple[float, float]:
+    rho = radio_cm * math.sqrt(rng.random())
+    phi = 2 * math.pi * rng.random()
+    return rho * math.cos(phi), rho * math.sin(phi)
+\end{lstlisting}
+
+\textbf{El ciclo principal.} Con todas las piezas disponibles, la simulación consiste en repetir $N$ veces lo mismo: nace el fotón (líneas 167 a 169), se transporta (línea 170) y se cierra su historia en los acumuladores (líneas 171 y 172).
+
+\begin{lstlisting}[language=Python, firstnumber=164, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/simulacion.py}, líneas 164--172. Ciclo principal sobre las $N$ historias, función \texttt{simular}.}, label={lst:ciclo}]
+for i in range(config.n_fotones):
+    if progreso is not None and i % paso == 0:
+        progreso(i, config.n_fotones)
+    x, y = muestrear_haz(rng, config.radio_haz_cm)
+    foton = Foton(config.energia_kev, (x, y, 0.0), (0.0, 0.0, 1.0),
+                  registrar_trayectoria=i < config.n_trayectorias)
+    h = transportar_foton(foton, phantom, rng, opciones, depositar)
+    for t in (t_voxel, t_z, t_xy, t_total):
+        t.cerrar_historia()
+\end{lstlisting}
+
+Cada vez que el transporte deposita energía, se llama a la función siguiente, que localiza el vóxel y suma la energía en cuatro acumuladores: por vóxel, por profundidad, por columna $(x,y)$ y total.
+
+\begin{lstlisting}[language=Python, firstnumber=144, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/simulacion.py}, líneas 144--149. Registro de cada depósito de energía, función \texttt{depositar}.}, label={lst:depositar}]
+def depositar(r, energia):
+    ix, iy, iz = malla.indice(*r)
+    t_voxel.sumar((ix * ny + iy) * nz + iz, energia)
+    t_z.sumar(iz, energia)
+    t_xy.sumar(ix * ny + iy, energia)
+    t_total.sumar(0, energia)
+\end{lstlisting}
+
+\textbf{La dosis.} Al terminar, la dosis media por fotón incidente en cada vóxel es
+\begin{equation}
+D=\frac{\bar E_{\mathrm{dep}}}{m}=\frac{\bar E_{\mathrm{dep}}}{\rho V},
+\label{eq:imp-dosis}
+\end{equation}
+donde se aplica el factor $1\ \mathrm{keV}=1.602176634\times10^{-16}$ J (línea 8 de \texttt{dosimetria.py}) para obtener el resultado en gray.
+
+\begin{lstlisting}[language=Python, firstnumber=77, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/simulacion.py}, líneas 77--80. Dosis por vóxel (Ecuación~\ref{eq:imp-dosis}) y su error estándar.}, label={lst:dosis}]
+masas = self.malla.masas_kg().ravel()
+d = self.tally_voxel.media() * KEV_A_J / masas
+s = self.tally_voxel.error_estandar() * KEV_A_J / masas
+return d.reshape(self.malla.forma), s.reshape(self.malla.forma)
+\end{lstlisting}
+
+\textbf{Comprobación.} Se verificaron la uniformidad del haz, el balance total de energía, la coherencia entre los acumuladores y que una misma semilla reproduzca el mismo resultado (\texttt{tests/\allowbreak test\_simulacion.py}).
+
+\subsubsection{Etapa 10. Uso del programa y salidas}
+
+El archivo \texttt{main.py} une todo el programa. Su función \texttt{main} sigue estos pasos:
+
+\begin{enumerate}
+    \item Lee las opciones de la línea de comandos o, si faltan datos, abre la ventana de configuración (\texttt{dialogo.py}).
+    \item Crea la configuración: energía, número de fotones, capas, tamaño del bloque, vóxeles, radio del haz y semilla.
+    \item Llama a \texttt{simular}, que ejecuta las etapas 1 a 9.
+    \item Guarda los resultados: el resumen en \texttt{resumen.json}, la dosis en profundidad en \texttt{perfil\_z.csv} y la dosis tridimensional en \texttt{dosis.npz}.
+    \item Genera las figuras con \texttt{graficas.py}: phantom, trayectorias, dosis en profundidad y cortes de dosis.
+    \item Muestra el balance de energía, el destino de los fotones y la energía depositada con su incertidumbre.
+\end{enumerate}
+
+Por ejemplo, la simulación de agua con $10^6$ fotones se ejecuta con:
+
+\begin{lstlisting}[language=bash, numbers=none]
+python main.py --energia 60 --fotones 1000000 --capas "agua:10"
+\end{lstlisting}
+
+\subsubsection{Etapa 11. Validación}
+
+Una vez terminado el motor, se comparó con soluciones conocidas mediante \texttt{python main.py -{}-validar}. Para Beer--Lambert se cuenta la fracción de fotones cuya primera interacción ocurre más allá de $z$ y se compara con $e^{-\mu z}$, con el error de una proporción, $\sqrt{p(1-p)/N}$:
+
+\begin{lstlisting}[language=Python, firstnumber=78, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/validacion.py}, líneas 78--80. Comparación con la ley de Beer--Lambert, función \texttt{validar\_beer\_lambert}.}, label={lst:bl}]
+sobrevive = np.array([(r.z_primera_interaccion > z).mean() for z in zs])
+teorico = np.exp(-mu * zs)
+sigma = np.sqrt(teorico * (1 - teorico) / n)
+\end{lstlisting}
+
+Para Klein--Nishina se comparan las cuentas observadas $O_k$ y esperadas $E_k$ en 40 intervalos de $\cos\theta$ mediante $\chi^2=\sum_k (O_k-E_k)^2/E_k$:
+
+\begin{lstlisting}[language=Python, firstnumber=121, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/validacion.py}, líneas 121--123. Prueba $\chi^2$ del muestreo angular, función \texttt{validar\_klein\_nishina}.}, label={lst:chi}]
+obs, _ = np.histogram(cos_t, bordes)
+esp = np.array([np.trapezoid(f[(x >= a) & (x <= b)], x[(x >= a) & (x <= b)]) for a, b in zip(bordes[:-1], bordes[1:])]) / norma * n
+chi2 = float(np.sum((obs - esp) ** 2 / esp))
+\end{lstlisting}
+
+Por último, el coeficiente de transferencia de energía del modelo, que se compara con $\mu_{en}/\rho$ del NIST, es la contribución fotoeléctrica completa más la de Compton multiplicada por la fracción media de energía cedida al electrón, que se integra numéricamente con la regla del trapecio:
+
+\begin{lstlisting}[language=Python, firstnumber=50, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/validacion.py}, líneas 50--54. Coeficiente de transferencia de energía del modelo, función \texttt{coef\_transferencia\_modelo}.}, label={lst:mutr}]
+mu = np.linspace(-1, 1, 20001)
+f = np.array([klein_nishina_relativa(energia_kev, m) for m in mu])
+t = energia_kev - np.array([energia_compton(energia_kev, m) for m in mu])
+fraccion = np.trapezoid(f * t, mu) / np.trapezoid(f, mu) / energia_kev
+return material.coef_masico(energia_kev, "fotoelectrico") + material.coef_masico(energia_kev, "incoherente") * fraccion
+\end{lstlisting}
+
+Los resultados de estas comparaciones se presentan en la sección de validación del modelo.
+
+\subsubsection{Etapa 12. Aplicaciones: muslo y cráneo}
+
+\textbf{Muslo.} Utiliza sin cambios el motor de capas. El archivo \texttt{partes/muslo.py} solo define las siete capas, ejecuta 10 lotes independientes de $10^5$ fotones con y sin fémur, y calcula el error a partir de la dispersión entre los lotes.
+
+\textbf{Cráneo.} La cabeza no se puede describir con capas planas, por lo que se añadió un phantom de vóxeles (\texttt{voxeles.py} y \texttt{cabeza.py}) y la fuente del tomógrafo (\texttt{fuente\_tc.py}). Calcular la distancia a cada cara de vóxel sería costoso, y en su lugar se usa el seguimiento de Woodcock: el fotón avanza siempre con el mayor coeficiente de todos los materiales, $\mu_{\max}$, y en el punto alcanzado la colisión se acepta como real con probabilidad
+\begin{equation}
+s=-\frac{\ln(1-\xi)}{\mu_{\max}},\qquad
+P_{\mathrm{real}}=\frac{\mu_{\mathrm{local}}}{\mu_{\max}}.
+\label{eq:imp-woodcock}
+\end{equation}
+
+Si la colisión es ficticia, el fotón continúa con la misma energía y dirección. El procedimiento es equivalente a muestrear el recorrido en el medio heterogéneo.
+
+\begin{lstlisting}[language=Python, firstnumber=132, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/woodcock.py}, líneas 132--146. Seguimiento de Woodcock (Ecuación~\ref{eq:imp-woodcock}), método \texttt{foton} de la clase \texttt{Transporte}. La línea 133 sortea la distancia y las líneas 145 y 146 descartan las colisiones ficticias.}, label={lst:woodcock}]
+while True:
+    s = -math.log(1.0 - rng.random()) / mu_max
+    x, y, z = x + s * ux, y + s * uy, z + s * uz
+    if not (x0 <= x < x1 and y0 <= y < y1 and z0 <= z < z1):
+        tally.escapada += energia
+        estado = "escapado"
+        if recorrido is not None:      # retrocede hasta la cara por la que salió
+            b = distancia_entrada(ph.minimos, ph.maximos, (x, y, z), (-ux, -uy, -uz)) or 0.0
+            recorrido.append((x - b * ux, y - b * uy, z - b * uz, energia, "escapado"))
+        break
+    i, j, k = min(int((x - x0) / dx), nx - 1), min(int((y - y0) / dy), ny - 1), min(int((z - z0) / dz), nz - 1)
+    n = i * px + j * py + k
+    m = mat[n]
+    if rng.random() * mu_max >= totales[m]:
+        continue                                   # colisión ficticia
+\end{lstlisting}
+
+Las colisiones reales usan la misma función \texttt{interactuar} de la etapa 4.
+
+\textbf{Comprobación.} El transporte en vóxeles se comparó con el motor de capas en un mismo medio, además de verificar la fracción de fotones sin interacción y el balance de energía (\texttt{tests/\allowbreak test\_woodcock.py}).
+
+\subsection{Correspondencia entre las ecuaciones y el código}
+
+La Tabla~\ref{tab:ecuaciones-codigo} reúne las ecuaciones utilizadas, su ubicación en el programa y su origen. Se distingue entre las ecuaciones tomadas de la \textbf{literatura} (L), las \textbf{deducidas} para el muestreo o la geometría con procedimientos conocidos (D) y las \textbf{hipótesis} o aproximaciones del modelo (H).
+
+\begin{table}[H]
+\centering
+\caption{Ubicación de cada ecuación en el código. Los archivos están en la carpeta \texttt{src/} y tienen extensión \texttt{.py}.}
+\label{tab:ecuaciones-codigo}
+\footnotesize
+\begin{tabularx}{\textwidth}{Xlllc}
+\toprule
+\textbf{Concepto} & \textbf{Ecuación} & \textbf{Archivo} & \textbf{Líneas} & \textbf{Origen} \\
+\midrule
+Distancia de salida & \eqref{eq:imp-salida} & \texttt{geometria} & 66--72 & D \\
+Interpolación log--log & \eqref{eq:imp-interp} & \texttt{materiales} & 90--95 & H \\
+Movimiento del fotón & \eqref{eq:imp-mover} & \texttt{fotones} & 85 & D \\
+Probabilidad de cada proceso & \eqref{eq:imp-prob} & \texttt{interacciones} & 39--43 & L \\
+Energía Compton & \eqref{eq:imp-compton} & \texttt{interacciones} & 58 & L \\
+Klein--Nishina & \eqref{eq:imp-kn} & \texttt{interacciones} & 66--67 & L \\
+Método de rechazo & -- & \texttt{interacciones} & 72--75 & L \\
+Rayleigh con distribución de Thomson & -- & \texttt{interacciones} & 80--83 & H \\
+Nueva dirección & \eqref{eq:imp-rotar} & \texttt{interacciones} & 88--99 & D \\
+Distancia a la siguiente capa & \eqref{eq:imp-capa} & \texttt{phantom} & 45--51 & D \\
+Profundidad óptica y distancia & \eqref{eq:imp-distancia} & \texttt{transporte} & 73 y 84 & D \\
+Cruce de una interfaz & \eqref{eq:imp-tau} & \texttt{transporte} & 87 & D \\
+Deposición local de la energía & -- & \texttt{transporte} & 115--124 & H \\
+Índice del vóxel & \eqref{eq:imp-voxel} & \texttt{dosimetria} & 42--47 & D \\
+Media y error estándar & \eqref{eq:imp-error} & \texttt{estadistica} & 21--38 & L \\
+Posición en el haz & \eqref{eq:imp-haz} & \texttt{simulacion} & 51--53 & D \\
+Dosis absorbida & \eqref{eq:imp-dosis} & \texttt{simulacion} & 77--80 & L \\
+Beer--Lambert & -- & \texttt{validacion} & 78--80 & L \\
+Seguimiento de Woodcock & \eqref{eq:imp-woodcock} & \texttt{woodcock} & 133--146 & L \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ejemplo numérico: un fotón paso a paso}
+
+Para mostrar cómo se encadenan las ecuaciones, se sigue una interacción de un fotón de 60 keV en agua, con números aleatorios elegidos como ejemplo. A esta energía, $\mu=0.2059$ cm$^{-1}$.
+
+\begin{enumerate}
+    \item \textbf{Distancia.} Con $\xi=0.5$ se obtiene $s=-\ln(0.5)/0.2059=3.37$ cm. Es menor que los 10 cm del bloque, por lo que el fotón interactúa dentro.
+    \item \textbf{Proceso.} Con $\xi=0.40$, que está entre 0.0725 y 0.9324, la interacción es Compton.
+    \item \textbf{Ángulo.} Se propone $\cos\theta=0$. Entonces $r=1/(1+60/510.999)=0.8949$ y $f=0.811$. Con una altura de 0.60, menor que 0.811, el ángulo de $90^\circ$ se acepta.
+    \item \textbf{Energía.} El fotón conserva $E'=0.8949\times60=53.695$ keV y cede $E-E'=6.305$ keV al electrón.
+    \item \textbf{Dosis.} El vóxel tiene un volumen de 0.05 cm$^3$ y una masa de $5\times10^{-5}$ kg. Este depósito equivale a
+    \[
+    D=\frac{6.305\times1.602\times10^{-16}\ \mathrm{J}}{5\times10^{-5}\ \mathrm{kg}}=2.02\times10^{-11}\ \mathrm{Gy}.
+    \]
+    \item \textbf{Siguiente vuelo.} El fotón continúa con 53.695 keV a $90^\circ$ de su dirección anterior. Se calculan los nuevos coeficientes y se vuelve a sortear la distancia, hasta que se absorbe, escapa o baja del corte. Al final, la dosis se promedia sobre las $N$ historias.
+\end{enumerate}
 
 \subsection{Condiciones de simulación}
 
