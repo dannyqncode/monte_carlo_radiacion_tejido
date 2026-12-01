@@ -1,4 +1,4 @@
-"""Figuras del póster 2 a partir de los resultados guardados. No modifica el simulador.
+"""Figuras del póster 3 a partir de los resultados guardados. No modifica el simulador.
 
 Uso, desde la carpeta raíz del proyecto:  python poster/generar_figuras2.py
 """

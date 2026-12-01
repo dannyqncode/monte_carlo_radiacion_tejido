@@ -1,7 +1,7 @@
 # Monte Carlo de radiación en tejido
 
-Proyecto 16 (nivel III) de Física Computacional.
-Autores: M. F. Mera y D. A. Quenguán.
+Proyecto 16 (nivel III) de Herramientas Computacionales para la Física II.
+Autores: D. A. Quenguán, M. F. Mera y A. L. Naranjo.
 
 Motor Monte Carlo propio, en Python, para el transporte de fotones de 1–300 keV en phantoms de capas (agua, tejido adiposo, músculo, hueso cortical) y de vóxeles (cabeza), y el cálculo de la energía depositada y la dosis con su incertidumbre estadística.
 
@@ -65,7 +65,7 @@ La plataforma web tiene su propio entorno (`web/backend/requirements.txt`) y nec
 ├── resultados/             salidas numéricas (se generan al ejecutar)
 ├── figuras/                figuras (se generan al ejecutar)
 ├── informe/                informe LaTeX
-├── poster/                 pósteres LaTeX y sus figuras
+├── poster/                 póster 1 (construcción), 2 (validación) y 3 (muslo y cráneo), en LaTeX y PDF
 └── web/
     ├── backend/            API en FastAPI
     │   ├── main.py         rutas, validación de parámetros y simulación
@@ -73,6 +73,27 @@ La plataforma web tiene su propio entorno (`web/backend/requirements.txt`) y nec
     │   ├── anatomia.py     partes del selector de capas (muslo)
     │   └── casos.py        resultados guardados de muslo, cráneo y otras configuraciones
     └── frontend/           página en React, Vite y Plotly
+```
+
+Equivalencia con la estructura de carpetas de la guía del curso:
+
+| Guía | En este proyecto |
+|---|---|
+| `datos/datos.txt` | `datos/*.csv` (coeficientes y materiales) |
+| `src/modelo.py` | `src/materiales.py`, `interacciones.py`, `transporte.py`, `geometria.py`, `phantom.py`, `fotones.py` |
+| `src/simulacion.py`, `src/graficas.py` | `src/simulacion.py`, `src/graficas.py` |
+| `main` | `main.py` |
+| `figuras/figura_01.png`, `.pdf` | `figuras/`, cada figura en PNG y PDF |
+| `datos/resultados.txt`, `resultados/resultados.csv` | `resultados/resultados.csv` y una carpeta por simulación |
+| `informe/informe.tex` | `informe/monte_carlo_radiacion.tex` |
+
+## Instalación
+
+Desde la carpeta raíz del proyecto:
+
+```
+python -m pip install numpy==2.2.5 scipy==1.15.3 matplotlib==3.10.3 pytest==9.1.1 pillow==11.2.1
+python -m pip install plotly==7.1.0     # solo para los visores 3D
 ```
 
 ## Cómo ejecutar
@@ -89,6 +110,8 @@ python main.py --rayleigh omitir --voxeles 20 20 100
 python main.py --help                             # todas las opciones
 python main.py --validar                          # validaciones (~30 s)
 ```
+
+`resultados/resultados.csv` resume los cuatro tejidos a 60 keV con 10⁶ fotones: destino de los fotones, energía depositada con su error estándar, dosis media y balance de energía.
 
 Cada simulación guarda:
 - en `resultados/materiales/<material>/<simulación>/` (por ejemplo `resultados/materiales/agua/60keV_N10000/`): `resumen.json` (eventos, balance, energía depositada, incertidumbre), `perfil_z.csv` y `dosis.npz` (3D y x-y con errores);

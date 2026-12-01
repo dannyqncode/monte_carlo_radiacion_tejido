@@ -1,0 +1,291 @@
+\documentclass[20pt, a0paper, portrait, margin=0mm, innermargin=12mm,
+               colspace=12mm, blockverticalspace=10mm,
+               titletotopverticalspace=0mm, titletoblockverticalspace=8mm]{tikzposter}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish, es-noshorthands]{babel}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{fontawesome5}
+\usepackage{qrcode}
+\usepackage{listings}
+\usetikzlibrary{shapes.geometric}
+
+% colores (logo Udenar)
+\definecolor{udenarverde}{HTML}{1E5B38}
+\definecolor{udenarverdeclaro}{HTML}{3F8A4F}
+\definecolor{udenardorado}{HTML}{E2A229}
+\definecolor{fondo}{HTML}{EEF3EE}
+\definecolor{capaadiposo}{HTML}{FDEBD0}
+\definecolor{capamusculo}{HTML}{F5B7B1}
+\definecolor{capahueso}{HTML}{E5E7E9}
+\definecolor{compton}{HTML}{1F77B4}
+\definecolor{rayleigh}{HTML}{2CA02C}
+\definecolor{fotoelectrico}{HTML}{D62728}
+
+\definecolorstyle{Udenar}{
+  \colorlet{colorOne}{udenarverde}
+  \colorlet{colorTwo}{udenarverdeclaro}
+  \colorlet{colorThree}{udenardorado}
+}{
+  \colorlet{backgroundcolor}{fondo}
+  \colorlet{framecolor}{udenarverde}
+  \colorlet{titlefgcolor}{white}
+  \colorlet{titlebgcolor}{udenarverde}
+  \colorlet{blocktitlebgcolor}{udenarverde}
+  \colorlet{blocktitlefgcolor}{white}
+  \colorlet{blockbodybgcolor}{white}
+  \colorlet{blockbodyfgcolor}{black}
+  \colorlet{innerblocktitlebgcolor}{udenardorado}
+  \colorlet{innerblocktitlefgcolor}{udenarverde}
+  \colorlet{innerblockbodybgcolor}{white}
+  \colorlet{innerblockbodyfgcolor}{black}
+  \colorlet{notefgcolor}{black}
+  \colorlet{notebgcolor}{udenardorado!20}
+  \colorlet{notefrcolor}{udenardorado}
+}
+\tikzposterlatexaffectionproofoff
+\usetheme{Default}
+\usecolorstyle{Udenar}
+\usebackgroundstyle{Default}
+\usetitlestyle{Wave}
+\useblockstyle{Default}
+
+% encabezado
+\title{Monte Carlo}
+\author{D. A. Quenguán, \quad M. F. Mera \quad y \quad A. L. Naranjo}
+\institute{Departamento de Física, Facultad de Ciencias Exactas y Naturales, Universidad de Nariño
+           \quad$\bullet$\quad Herramientas Computacionales para la Física II, Proyecto 16}
+
+\makeatletter
+\settitle{%
+  \begin{minipage}[c]{0.24\linewidth}\centering
+    \includegraphics[width=0.66\linewidth]{figuras/logo_blanco.png}
+  \end{minipage}%
+  {\color{udenardorado}\vrule width 3pt height 7.5cm}\hfill
+  \begin{minipage}[c]{0.56\linewidth}\centering
+    {\color{white}\bfseries\fontsize{120}{130}\selectfont MONTE CARLO\par}
+    \vspace{0.4em}
+    {\color{white}\bfseries\fontsize{46}{56}\selectfont Construcción de un simulador propio en Python\\ para el transporte de fotones\par}
+  \end{minipage}\hfill
+  {\color{udenardorado}\vrule width 3pt height 7.5cm}%
+  \begin{minipage}[c]{0.17\linewidth}\centering
+    \includegraphics[width=0.85\linewidth]{figuras/logo_122_blanco.png}
+  \end{minipage}\par
+  \vspace{1.2em}
+  \centering
+  {\color{udenardorado}\rule[0.4ex]{0.12\linewidth}{3pt}}\quad
+  {\color{white}\bfseries\fontsize{40}{48}\selectfont \@author}\quad
+  {\color{udenardorado}\rule[0.4ex]{0.12\linewidth}{3pt}}\par
+  \vspace{0.4em}
+  {\color{white}\itshape\large \@institute\par}
+}
+\makeatother
+
+% utilidades
+\newcommand{\figura}[2]{\begin{center}\includegraphics[width=#1\linewidth]{figuras/#2}\end{center}}
+\newlength{\anchosubtitulo}
+\newcommand{\subtitulo}[1]{\par\noindent\setlength{\anchosubtitulo}{\linewidth}\addtolength{\anchosubtitulo}{-16pt}%
+  \tikz{\node[fill=udenardorado, rounded corners=8pt, text width=\anchosubtitulo, inner sep=8pt,
+  font=\bfseries\large, text=udenarverde]{#1};}\par\vspace{0.3em}}
+\DeclareRobustCommand{\paso}[1]{\tikz[baseline=(n.base)]{\node[circle, fill=udenardorado, text=white,
+  inner sep=3pt, minimum size=1.5em, font=\bfseries](n){#1};}}
+\newcommand{\ecuacion}[1]{\begin{center}\colorbox{udenardorado!18}{\ensuremath{\displaystyle #1}}\end{center}}
+\newcommand{\nota}[1]{\par\noindent\colorbox{udenardorado!18}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\small #1}}\par}
+\newcommand{\cuadrito}{\textcolor{udenarverde}{\rule{0.55em}{0.55em}}}
+\setlist[itemize]{label=\cuadrito, leftmargin=1.4em, itemsep=0.25em}
+
+\lstset{language=Python, basicstyle=\ttfamily\footnotesize, keywordstyle=\color{udenarverde}\bfseries,
+  commentstyle=\color{black!50}, numbers=left, numberstyle=\tiny\color{black!50}, numbersep=8pt, xleftmargin=1.6em,
+  backgroundcolor=\color{fondo}, columns=fullflexible, keepspaces=true, showstringspaces=false, breaklines=true,
+  aboveskip=0.2em, belowskip=0.2em,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+\newcommand{\codigo}[3]{{\small\color{udenarverde}\faFileCode\ \texttt{src/#1.py}, l\ifnum#2=#3 ínea #2\else íneas #2--#3\fi}\par
+  \lstinputlisting[firstline=#2, lastline=#3, firstnumber=#2, gobble=4]{../src/#1.py}}
+\newcommand{\modulo}[2]{\texttt{#1} & #2 \\}
+
+\begin{document}
+\maketitle
+
+\begin{columns}
+
+% ===== COLUMNA 1 =====
+\column{0.32}
+
+\block[titleleft]{\faQuestionCircle\quad El problema}{
+¿Cuánta energía deja un haz de rayos X en un tejido? Con un haz finito y dispersiones múltiples \textbf{no hay solución analítica}. El método Monte Carlo sigue cada fotón y sortea lo que le ocurre con las probabilidades físicas.
+}
+
+\block[titleleft]{\faBullseye\quad Objetivo}{
+Crear desde cero, en Python, un \textbf{simulador Monte Carlo propio} que transporte fotones de 1--300 keV en tejidos y calcule la energía depositada y la dosis con su incertidumbre.
+}
+
+\block[titleleft]{\faTools\quad Construcción en 12 etapas}{
+\begin{center}
+\begin{tikzpicture}[font=\small, every node/.style={align=center},
+  et/.style={draw=udenarverde, line width=1.5pt, fill=fondo, rounded corners=6pt, text width=6.6cm, minimum height=2.5cm},
+  fl/.style={-latex, line width=2.5pt, udenardorado}]
+\foreach \n/\x/\y/\t/\a/\d in {
+  1/0/0/Geometría/geometria.py/caja y salida,
+  2/7.9/0/Materiales/materiales.py/datos NIST XCOM,
+  3/15.8/0/Fotón/fotones.py/energía y dirección,
+  4/15.8/-3.4/Interacciones/interacciones.py/proceso y ángulo,
+  5/7.9/-3.4/Phantom/phantom.py/capas de tejido,
+  6/0/-3.4/Transporte/transporte.py/historia del fotón,
+  7/0/-6.8/Dosimetría/dosimetria.py/vóxeles y masas,
+  8/7.9/-6.8/Estadística/estadistica.py/error estándar,
+  9/15.8/-6.8/Simulación/simulacion.py/haz y $N$ historias,
+  10/15.8/-10.2/Uso y salidas/main.py/figuras y datos,
+  11/7.9/-10.2/Validación/validacion.py/teoría y NIST,
+  12/0/-10.2/Aplicaciones/partes/muslo y cráneo}
+  \node[et] (e\n) at (\x,\y) {\textbf{\n. \t}\\\texttt{\a}\\\d};
+\foreach \a/\b in {1/2,2/3,3/4,4/5,5/6,6/7,7/8,8/9,9/10,10/11,11/12} \draw[fl] (e\a)--(e\b);
+\end{tikzpicture}
+\end{center}
+{\small El orden sigue las dependencias: cada módulo del motor se apoya en los anteriores.}
+}
+
+\block[titleleft]{\faDatabase\quad Datos e hipótesis}{
+\subtitulo{Datos de la literatura}
+\begin{itemize}
+  \item Coeficientes de interacción: \textbf{NIST XCOM}.
+  \item Densidad y composición: \textbf{ICRU-44} (NISTIR 5632).
+\end{itemize}
+\subtitulo{Hipótesis del modelo}
+\begin{itemize}
+  \item La energía del electrón se deposita en el punto de interacción.
+  \item Compton con electrón libre y en reposo.
+  \item Rayleigh con la distribución de Thomson.
+  \item Sin fluorescencia; haz monoenergético.
+\end{itemize}
+}
+
+\block[titleleft]{\faCalculator\quad Un fotón paso a paso}{
+\begin{enumerate}[label=\paso{\arabic*}, leftmargin=2.3em, itemsep=0.3em]
+  \item \textbf{Distancia}, en agua, 60 keV, con $\xi=0.5$:
+    \ecuacion{s=-\frac{\ln(0.5)}{0.2059}=3.37\ \text{cm} < 10\ \text{cm}}
+  \item \textbf{Proceso}, con $\xi=0.40$: Compton, porque
+    \ecuacion{0.0725\le 0.40<0.9324}
+  \item \textbf{Ángulo}: se propone $\cos\theta=0$ y se acepta, pues $0.60\le f=0.811$.
+  \item \textbf{Energía}: el fotón queda con
+    \ecuacion{E'=\frac{60}{1+\frac{60}{511}}=53.70\ \text{keV}}
+  \item \textbf{Depósito}: $60-53.70=6.30$ keV en el vóxel.
+\end{enumerate}
+{\small Números aleatorios elegidos como ejemplo.}
+}
+
+% ===== COLUMNA 2 =====
+\column{0.34}
+
+\block[titleleft]{\faProjectDiagram\quad Flujograma del simulador}{
+\begin{center}
+\begin{tikzpicture}[font=\normalsize, yscale=0.9, every node/.style={align=center},
+  op/.style={draw=udenarverde, line width=1.5pt, fill=fondo, text width=11.4cm, minimum height=1.6cm, rounded corners=3pt},
+  de/.style={draw=udenardorado, line width=2pt, fill=udenardorado!15, diamond, aspect=2.4, inner sep=1pt, text width=5.2cm},
+  ex/.style={draw=udenarverde, line width=1.5pt, fill=udenarverde, text=white, font=\bfseries, rounded corners=20pt, text width=7cm, minimum height=1.5cm},
+  pr/.style={draw=#1, line width=2.5pt, fill=#1!10, text width=6.6cm, minimum height=2.2cm, rounded corners=3pt},
+  f/.style={-latex, line width=2pt}, l/.style={line width=2pt}]
+\node[ex] (ini) at (0,0) {Inicio};
+\node[op] (cfg) at (0,-2.5) {Leer configuración y datos XCOM;\\construir phantom y vóxeles};
+\node[op] (nace) at (0,-5.5) {Nace un fotón: $E_0$, posición\\en el haz, dirección $+z$};
+\node[op] (mu) at (0,-8.4) {Coeficientes $\mu_i(E)$ del material};
+\node[op] (tau) at (0,-11.1) {Sortear $\tau=-\ln(1-\xi)$};
+\node[op] (mov) at (0,-13.9) {Avanzar hasta gastar $\tau$,\\cruzando capas si es necesario};
+\node[de] (sale) at (0,-17.9) {¿Sale del\\phantom?};
+\node[op] (proc) at (0,-22) {Elegir proceso con $P_i=\mu_i/\mu_{\text{total}}$};
+\node[pr=fotoelectrico] (foto) at (-8.2,-25.9) {\textbf{Fotoeléctrico}\\depositar $E$};
+\node[pr=compton] (comp) at (0,-25.9) {\textbf{Compton}\\sortear $\theta$,\\depositar $E-E'$};
+\node[pr=rayleigh] (ray) at (8.2,-25.9) {\textbf{Rayleigh}\\sortear $\theta$, $E'=E$};
+\node[de] (corte) at (0,-30.7) {¿$E'$ menor\\que el corte?};
+\node[op, text width=5.2cm] (dep) at (-8.6,-30.7) {Depositar $E'$};
+\node[op, text width=4.6cm] (sig) at (8.9,-30.7) {Nueva energía\\y dirección};
+\node[op] (cierra) at (0,-35.2) {Fin de la historia: acumular\\$x_i$ y $x_i^2$ de cada vóxel};
+\node[de] (mas) at (0,-39.2) {¿Se completaron\\$N$ historias?};
+\node[op] (res) at (0,-43.3) {Dosis, incertidumbre,\\balance de energía y figuras};
+\node[ex] (fin) at (0,-46) {Fin};
+\draw[f] (ini)--(cfg); \draw[f] (cfg)--(nace); \draw[f] (nace)--(mu); \draw[f] (mu)--(tau); \draw[f] (tau)--(mov);
+\draw[f] (mov)--(sale); \draw[f] (sale)--node[right]{no}(proc);
+\draw[f] (proc)--(foto.north); \draw[f] (proc)--(comp); \draw[f] (proc)--(ray.north);
+\draw[f] (comp)--(corte); \draw[l] (ray.south)--(8.2,-27.7)--(0,-27.7);
+\draw[f] (corte)--node[above]{sí}(dep); \draw[f] (corte)--node[above]{no}(sig);
+\draw[f] (sig.east)--(12.3,-30.7)--(12.3,-8.4)--(mu.east);
+\draw[l] (foto.west)--(-12.2,-25.9); \draw[l] (dep.west)--(-12.2,-30.7);
+\draw[l] (sale.west)--node[above, pos=0.3]{sí (escapa)}(-12.2,-17.9);
+\draw[f] (-12.2,-17.9)--(-12.2,-35.2)--(cierra.west);
+\draw[f] (cierra)--(mas); \draw[f] (mas)--node[right]{sí}(res); \draw[f] (res)--(fin);
+\draw[f] (mas.west)--node[above, pos=0.3]{no}(-12.7,-39.2)--(-12.7,-5.5)--(nace.west);
+\end{tikzpicture}
+\end{center}
+}
+
+\block[titleleft]{\faDesktop\quad Página web interactiva}{
+\figura{0.86}{web_captura.png}
+{\small \textbf{Complemento de uso académico} agregado por los autores para mostrar el simulador: cambia los parámetros, ejecuta el mismo motor y compara con Beer--Lambert en la misma pantalla. Captura real: agua, 60 keV, $10^5$ fotones, $19.29\pm0.07$ keV por fotón.}
+}
+
+\block[titleleft]{\faQrcode\quad Más información}{
+\begin{minipage}[c]{0.30\linewidth}\centering
+  \qrcode[height=3.7cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.66\linewidth}
+  {\color{udenarverde}\faFile\ \textbf{Código, datos y reporte}}\par\vspace{0.4em}
+  {\small\textbf{Póster 2:} transporte y validación.\\ \textbf{Póster 3:} aplicación al muslo y al cráneo.}\par\vspace{0.4em}
+  {\scriptsize Referencias: Berger \textit{et al.}, XCOM, NIST SRD 8 (doi:10.18434/T48G6X); Hubbell y Seltzer, NISTIR 5632 (1995); Klein y Nishina, \textit{Z. Phys.} \textbf{52}, 853 (1929).}
+\end{minipage}
+}
+
+% ===== COLUMNA 3 =====
+\column{0.34}
+
+\block[titleleft]{\faCode\quad De la ecuación al código}{
+\subtitulo{Distancia hasta la interacción}
+\ecuacion{F(s)=1-e^{-\mu s}=\xi\ \Rightarrow\ s=-\frac{\ln(1-\xi)}{\mu}=\frac{\tau}{\mu}}
+\codigo{transporte}{73}{73}
+\codigo{transporte}{82}{84}
+
+\subtitulo{Elección del proceso}
+\ecuacion{P_i=\frac{\mu_i}{\mu_{\text{total}}}}
+\codigo{interacciones}{48}{52}
+
+\subtitulo{Energía tras Compton}
+\ecuacion{E'=\frac{E}{1+\frac{E}{m_ec^2}(1-\cos\theta)}}
+\codigo{interacciones}{58}{58}
+
+\subtitulo{Ángulo Compton: Klein--Nishina y rechazo}
+\ecuacion{f=r^2\left(r+\frac1r-\operatorname{sen}^2\theta\right),\quad r=\frac{E'}{E}}
+\codigo{interacciones}{66}{67}
+\codigo{interacciones}{72}{75}
+{\small Se propone un $\cos\theta$ uniforme y se acepta si una altura al azar, entre 0 y 2, queda bajo la curva.}
+
+\vspace{0.4em}
+\subtitulo{Dosis e incertidumbre}
+\ecuacion{D=\frac{\bar E_{\text{dep}}}{\rho V},\qquad \sigma_{\bar x}=\frac{s}{\sqrt N}}
+\codigo{simulacion}{77}{79}
+\codigo{estadistica}{35}{38}
+}
+
+\block[titleleft]{\faCheckCircle\quad Comprobación}{
+\begin{center}
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{udenarverde}\bfseries\fontsize{58}{64}\selectfont 377}\par{\small pruebas automáticas}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{udenarverde}\bfseries\fontsize{58}{64}\selectfont 1.25\,\%}\par{\small diferencia máxima con $\mu_{en}/\rho$ del NIST}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\linewidth}\centering{\color{udenarverde}\bfseries\fontsize{58}{64}\selectfont $\mathbf{10^{6}}$}\par{\small fotones por tejido, 0.1\,\% de incertidumbre}\end{minipage}
+\end{center}
+{\small Cada módulo del motor tiene sus propias pruebas. La validación completa está en el póster 2.}
+}
+
+\block[titleleft]{\faTrophy\quad Conclusiones}{
+\begin{itemize}[label=\textcolor{udenarverdeclaro}{\faCheckCircle}, leftmargin=1.6em, itemsep=0.3em]
+  \item Se creó un simulador Monte Carlo propio, modular y reproducible con semilla fija.
+  \item Cada ecuación se puede ubicar en un archivo y una línea del código.
+  \item El mismo motor se usa en la validación, el muslo y la página web.
+  \item[\textcolor{udenardorado}{\faExclamationTriangle}] \textbf{Limitaciones:} sin transporte de electrones y Rayleigh aproximado. No es una herramienta clínica.
+\end{itemize}
+}
+
+\end{columns}
+
+\end{document}

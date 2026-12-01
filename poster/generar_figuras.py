@@ -1,4 +1,4 @@
-"""Figuras del póster a partir de los resultados ya guardados del simulador.
+"""Figuras del póster 2 a partir de los resultados ya guardados del simulador.
 
 No modifica el simulador. Solo la figura de Klein-Nishina vuelve a muestrear
 ángulos (con las funciones del simulador y semilla fija), igual que --validar.

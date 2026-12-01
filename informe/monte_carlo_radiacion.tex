@@ -85,7 +85,7 @@
 
 \vspace*{-1cm}
 
-\includegraphics[width=0.3\textwidth]{logo/logo.png}
+\includegraphics[width=0.85\textwidth]{logo/logos_color.png}
 
 \vspace{0.3cm}
 
@@ -94,22 +94,24 @@
 \vspace{0.3cm}
 
 {\large
-D. A. Quenguán\textsuperscript{1}
+D. A. Quenguán,
+\quad
+M. F. Mera
 \quad\textbf{y}\quad
-M. F. Mera\textsuperscript{2}
+A. L. Naranjo
 }
 
 \vspace{0.2cm}
 
 {\small
-\textsuperscript{1}Facultad de Ciencias Exactas y Naturales,
+Facultad de Ciencias Exactas y Naturales,
 Departamento de Física, Universidad de Nariño
 }
 
 \vspace{0.1cm}
 
 {\small
-\textsuperscript{2}Herramientas Computacionales para Física
+Herramientas Computacionales para la Física II
 }
 
 \end{center}
@@ -123,7 +125,6 @@ El método Monte Carlo es la herramienta de referencia para estudiar el transpor
 \noindent\textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
 \end{abstract}
 
-% TABLA DE CONTENIDO
 
 \newpage
 {\singlespacing\setlength{\parskip}{0pt}\makeatletter
@@ -138,7 +139,7 @@ El método Monte Carlo es la herramienta de referencia para estudiar el transpor
 
 
 
-\section{Introducción}
+\section{Introducción}\label{parte:intro}
 
 El estudio del transporte de radiación ionizante en la materia constituye un área de interés para la física y sus aplicaciones médicas. Cuando la radiación interactúa con un medio material, puede experimentar procesos de absorción, dispersión y transferencia de energía que dependen de la energía de las partículas incidentes y de las propiedades físicas del medio. La descripción de estos fenómenos requiere considerar tanto los mecanismos de interacción como su carácter probabilístico.
 
@@ -150,6 +151,34 @@ En este contexto, en el presente proyecto se desarrolló un modelo computacional
 
 La investigación se orientó primero a establecer una base física y computacional verificable en un medio homogéneo de agua, de modo que las capacidades y limitaciones del modelo pudieran caracterizarse antes de abordar geometrías más complejas. A partir de esa base, la simulación se extendió a tejidos biológicos de referencia y a phantoms formados por varias capas, y se analizaron la energía depositada y la distribución espacial de la dosis. La implementación se describe en la Sección~\ref{sec:implementacion}, los resultados y su validación en las Secciones~\ref{sec:resultados} y \ref{sec:validacion}, y las conclusiones en la Sección~\ref{sec:conclusiones}.
 
+
+Este informe contiene las partes solicitadas en la guía del curso. La Tabla~\ref{tab:partes} indica dónde se encuentra cada una.
+
+\begin{table}[H]
+\centering\singlespacing
+\caption{Ubicación de las partes solicitadas en el informe.}
+\label{tab:partes}
+\small
+\begin{tabularx}{\textwidth}{Xll}
+\toprule
+\textbf{Parte solicitada} & \textbf{Sección} & \textbf{Página} \\
+\midrule
+Introducción & \ref{parte:intro} & \pageref{parte:intro} \\
+Objetivos & \ref{parte:obj} & \pageref{parte:obj} \\
+Fundamento físico & \ref{parte:fund} & \pageref{parte:fund} \\
+Modelo matemático: interacciones, transporte y dosis & \ref{parte:inter}, \ref{parte:transp} y \ref{parte:dosim} & \pageref{parte:inter}, \pageref{parte:transp} y \pageref{parte:dosim} \\
+Método numérico: algoritmo, discretización y medios heterogéneos & \ref{parte:algo}, \ref{parte:discr} y \ref{parte:heter} & \pageref{parte:algo}, \pageref{parte:discr} y \pageref{parte:heter} \\
+Implementación computacional & \ref{parte:impl} & \pageref{parte:impl} \\
+Resultados & \ref{parte:result} & \pageref{parte:result} \\
+Análisis de incertidumbre & \ref{parte:incert}, \ref{parte:conv} y \ref{sec:errores} & \pageref{parte:incert}, \pageref{parte:conv} y \pageref{sec:errores} \\
+Validación & \ref{parte:valid} & \pageref{parte:valid} \\
+Discusión & \ref{parte:disc} & \pageref{parte:disc} \\
+Conclusiones & \ref{parte:concl} & \pageref{parte:concl} \\
+Referencias & -- & \pageref{parte:refs} \\
+Ecuaciones de la literatura, hipótesis y resultados propios & \ref{sec:origen} & \pageref{sec:origen} \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \section{Planteamiento del problema}
 
@@ -168,7 +197,7 @@ En consecuencia, el problema central de este proyecto consiste en desarrollar y 
 
 
 
-\section{Objetivos}
+\section{Objetivos}\label{parte:obj}
 
 \subsection{Objetivo general}
 
@@ -202,7 +231,7 @@ incluyendo las interacciones, los cambios de energía y las modificaciones
 en la dirección de movimiento. En física médica, estos métodos han
 adquirido especial relevancia para la dosimetría, la caracterización de
 detectores y el análisis de la interacción entre radiación y materiales
-biológicos \cite{Rogers2006}.
+biológicos \parencite{Rogers2006}.
 
 El desarrollo de códigos especializados ha permitido pasar de modelos
 simplificados de penetración y atenuación a simulaciones que representan
@@ -233,7 +262,7 @@ herramienta permite obtener secciones eficaces y coeficientes de
 atenuación para elementos, compuestos y mezclas en un amplio intervalo
 energético, a partir de los cuales pueden caracterizarse distintos
 procesos de interacción de los fotones con la materia
-\cite{Berger2010}.
+\parencite{Berger2010}.
 
 Los coeficientes de atenuación másicos y los coeficientes de absorción
 energética constituyen magnitudes diferentes y cumplen funciones
@@ -245,7 +274,7 @@ transferida que contribuye a la energía impartida al medio, considerando
 las pérdidas radiativas pertinentes. Las tablas de Hubbell y Seltzer
 proporcionan datos de referencia para elementos y materiales de interés
 dosimétrico, incluidos diversos compuestos relevantes para aplicaciones
-radiológicas \cite{HubbellSeltzer1995}.
+radiológicas \parencite{HubbellSeltzer1995}.
 
 Estas fuentes permiten establecer una base física reproducible para
 calcular las probabilidades de interacción y comparar los resultados de
@@ -278,7 +307,7 @@ energéticas y el tratamiento de los límites entre regiones materiales.
 Kawrakow presentó modificaciones destinadas a mejorar la exactitud del
 transporte electrónico mediante algoritmos de historia condensada y un
 tratamiento más preciso de los cruces de frontera
-\cite{Kawrakow2000}.
+\parencite{Kawrakow2000}.
 
 Otro sistema de referencia es PENELOPE, diseñado para simular el
 transporte acoplado de electrones, positrones y fotones en materiales
@@ -287,14 +316,14 @@ procedimientos de simulación detallada y técnicas de historia
 condensada para las partículas cargadas. La documentación de
 PENELOPE 2018 describe su aplicación en un intervalo energético amplio
 y presenta tanto los fundamentos físicos como los algoritmos
-computacionales empleados \cite{PENELOPE2018}.
+computacionales empleados \parencite{PENELOPE2018}.
 
 Por su parte, Geant4 constituye un conjunto de herramientas de
 simulación que integra geometría, seguimiento de partículas, modelos
 físicos y registro de resultados. Su arquitectura permite seleccionar
 modelos de interacción y representar configuraciones geométricas
 diversas, por lo que se utiliza en numerosas aplicaciones, incluida
-la física médica \cite{Agostinelli2003}. Su flexibilidad lo convierte
+la física médica \parencite{Agostinelli2003}. Su flexibilidad lo convierte
 en una referencia potencial para contrastar modelos desarrollados de
 forma independiente, siempre que se especifiquen de manera coherente
 la configuración física, los materiales, las condiciones de irradiación
@@ -321,7 +350,7 @@ acumulación de dosis. También analizaron distribuciones de partículas
 y efectos asociados a interfaces entre materiales de distinto número
 atómico, mostrando que la elección de los modelos físicos y de los
 parámetros de transporte puede afectar los resultados
-\cite{PoonVerhaegen2005}.
+\parencite{PoonVerhaegen2005}.
 
 Este antecedente demuestra que la validación debe realizarse para
 magnitudes y configuraciones específicas. La concordancia obtenida
@@ -363,7 +392,7 @@ diferentes modelos y configuraciones, el transporte acoplado de
 fotones y partículas cargadas. Su capacidad de seguir electrones
 secundarios permite estudiar el desplazamiento espacial de la energía
 y evaluar situaciones en las que la deposición local puede ser una
-aproximación insuficiente \cite{Kawrakow2000,PENELOPE2018,Agostinelli2003}.
+aproximación insuficiente \parencite{Kawrakow2000,PENELOPE2018,Agostinelli2003}.
 
 La distinción entre energía transferida y energía depositada es
 particularmente importante en regiones próximas a interfaces. Un fotón
@@ -418,7 +447,7 @@ En este marco, el presente proyecto abordó la primera de esas etapas: desarroll
 
 
 
-\section{Fundamento teórico}
+\section{Fundamento teórico}\label{parte:fund}
 
 
 \subsection{Método Monte Carlo aplicado al transporte de radiación}
@@ -580,7 +609,7 @@ En consecuencia, el transporte de fotones puede describirse mediante procesos pr
 Para el presente proyecto se estableció un intervalo energético comprendido entre 1 y 300 keV. Este intervalo permite estudiar el comportamiento de fotones de baja energía, característicos de la radiología diagnóstica, y analizar su transporte en agua y en materiales representativos de los tejidos biológicos.
 
 
-\subsection{Interacción de los fotones con la materia}
+\subsection{Interacción de los fotones con la materia}\label{parte:inter}
 
 Cuando un haz de fotones atraviesa un medio material, sus partículas pueden interactuar con los átomos y electrones que constituyen dicho medio. Estos procesos producen modificaciones en la energía, dirección y número de fotones que continúan propagándose a través del material.
 
@@ -734,7 +763,7 @@ El efecto fotoeléctrico adquiere mayor importancia relativa a bajas energías, 
 La consideración conjunta de estos procesos permite describir con mayor precisión la evolución de un haz de fotones a través de un material. En el modelo desarrollado, los coeficientes de interacción proporcionan las probabilidades relativas de los eventos, mientras que los modelos físicos de cada proceso determinan los cambios en la energía y dirección de los fotones.
 
 
-\subsection{Transporte de fotones en un medio material}
+\subsection{Transporte de fotones en un medio material}\label{parte:transp}
 
 El transporte de fotones en un medio material describe el desplazamiento de la radiación a través de una sustancia y los procesos probabilísticos que determinan la ocurrencia de interacciones durante su trayectoria.
 
@@ -1358,7 +1387,7 @@ En el modelo computacional, estas relaciones permiten establecer pruebas de cons
 De esta manera, el balance energético constituye una herramienta de verificación esencial para evaluar la consistencia del transporte de fotones y de las aproximaciones utilizadas para representar la deposición de energía.
 
 
-\section{Dosimetría y dosis absorbida}
+\section{Dosimetría y dosis absorbida}\label{parte:dosim}
 
 La dosimetría estudia la cuantificación de la energía impartida por la radiación ionizante a un medio material. En el contexto de la interacción de fotones con tejidos biológicos, una de las magnitudes fundamentales es la dosis absorbida, que permite relacionar la energía depositada por la radiación con la masa del material que recibe dicha energía.
 
@@ -1524,7 +1553,7 @@ Esta estimación debe considerar las historias completas como unidades estadíst
 La evaluación de la incertidumbre permite determinar si el número de fotones simulados es suficiente para obtener resultados estadísticamente estables.
 
 
-\section{Incertidumbre estadística, convergencia y validación del modelo Monte Carlo}
+\section{Incertidumbre estadística, convergencia y validación del modelo Monte Carlo}\label{parte:incert}
 
 El método Monte Carlo utiliza procesos aleatorios para representar el transporte y las interacciones de las partículas con la materia. Debido a esta naturaleza probabilística, los resultados obtenidos mediante una simulación presentan fluctuaciones estadísticas asociadas al número finito de historias transportadas.
 
@@ -1766,7 +1795,7 @@ Para organizar el proceso de validación, pueden establecerse diferentes niveles
 La aplicación progresiva de estos criterios permite evaluar la confiabilidad del modelo y establecer sus límites de validez.
 
 
-\section{Algoritmo general del transporte Monte Carlo de fotones}
+\section{Algoritmo general del transporte Monte Carlo de fotones}\label{parte:algo}
 
 El transporte Monte Carlo de fotones consiste en simular individualmente la evolución de un conjunto de partículas a través de un medio material. Cada fotón constituye una historia independiente, cuya trayectoria está determinada por las distribuciones probabilísticas de los procesos de interacción con la materia.
 
@@ -2087,7 +2116,7 @@ La Figura~\ref{fig:flujo-historia} presenta estas etapas como un flujograma. Los
 Este procedimiento constituye la estructura conceptual del motor Monte Carlo desarrollado en el presente proyecto. Su implementación permite estudiar el transporte de fotones tanto en medios homogéneos como en geometrías multicapa, y constituye la base para incorporar modelos físicos de mayor complejidad.
 
 
-\section{Modelado computacional, discretización espacial y estructura de datos}
+\section{Modelado computacional, discretización espacial y estructura de datos}\label{parte:discr}
 
 La simulación computacional del transporte de radiación requiere representar matemáticamente el medio material y establecer procedimientos para localizar las partículas y registrar las interacciones que ocurren durante su trayectoria.
 
@@ -2286,7 +2315,7 @@ permite analizar la distribución de dosis en todo el volumen de simulación.
 Estas representaciones constituyen herramientas para estudiar el comportamiento espacial de la radiación y evaluar los efectos de la geometría y las propiedades de los materiales sobre la energía depositada.
 
 
-\section{Transporte de fotones en medios heterogéneos e interfaces entre tejidos}
+\section{Transporte de fotones en medios heterogéneos e interfaces entre tejidos}\label{parte:heter}
 
 Los tejidos biológicos presentan diferencias en su composición elemental, densidad y propiedades físicas. Estas variaciones influyen en la probabilidad de interacción de los fotones y, por consiguiente, en su transporte a través del medio.
 
@@ -2399,7 +2428,7 @@ En una aproximación de deposición local, la energía transferida se asigna al 
 
 Por consiguiente, esta aproximación no describe completamente los efectos asociados al transporte electrónico en las interfaces entre tejidos.
 
-El estudio de estas diferencias constituye una motivación para ampliar el modelo, en un trabajo futuro, mediante el transporte explícito de partículas cargadas.
+El estudio de estas diferencias constituye una motivación para ampliar el modelo mediante el transporte explícito de partículas cargadas.
 
 \subsection{Importancia de los medios heterogéneos en el modelo computacional}
 
@@ -2609,13 +2638,11 @@ Su implementación progresiva facilita la verificación de los algoritmos, la co
 
 En particular, el estudio de la deposición local de energía constituye un punto de partida para investigar las limitaciones de los modelos que no representan explícitamente el transporte de electrones secundarios.
 
-La comparación con códigos de referencia, que queda como trabajo futuro, permitirá evaluar dichas diferencias bajo condiciones geométricas y físicas equivalentes, contribuyendo a establecer el alcance y las limitaciones del modelo desarrollado.
+La comparación con códigos de referencia permitirá evaluar dichas diferencias bajo condiciones geométricas y físicas equivalentes, contribuyendo a establecer el alcance y las limitaciones del modelo desarrollado.
 
 En consecuencia, el proyecto no se limitó a construir una herramienta computacional de simulación: la utilizó para estudiar cuestiones físicas concretas, como la dependencia de la energía depositada con la composición del tejido y con la energía del haz, el papel de la radiación dispersada en la dosis en profundidad y el efecto de una capa ósea en un medio heterogéneo.
 
 
-%=======================================
-%=======================================
 
 
 
@@ -2673,14 +2700,10 @@ De igual manera, una reducción de la incertidumbre estadística no garantiza po
 Finalmente, el modelo no es una herramienta de planificación clínica ni debe utilizarse para formular recomendaciones de tratamiento. Cualquier aplicación médica futura tendrá un carácter de investigación computacional y requerirá una validación específica antes de sustentar conclusiones clínicas.
 
 
-%=======================================
-% IMPLEMENTACIÓN, RESULTADOS Y CONCLUSIONES
-%=======================================
 
-% Punto decimal también dentro de las fórmulas (babel en español usa coma)
 \decimalpoint
 
-\section{Implementación del simulador}
+\section{Implementación del simulador}\label{parte:impl}
 \label{sec:implementacion}
 
 El modelo descrito en las secciones anteriores se implementó desde cero en Python, usando NumPy para el cálculo numérico \parencite{Harris2020} y Matplotlib para las figuras \parencite{Hunter2007}. No se utilizó ningún código de transporte externo: el muestreo, la geometría, las interacciones y el cálculo de la dosis son propios, siguiendo la idea original del método Monte Carlo de estimar magnitudes físicas mediante el muestreo aleatorio de historias individuales \parencite{MetropolisUlam1949}. Las constantes físicas, como la energía en reposo del electrón $m_e c^2 = 510.99895$ keV y la carga elemental, se tomaron de los valores recomendados CODATA 2018 \parencite{Tiesinga2021}. El código, los datos y los resultados están disponibles en el repositorio público del proyecto\footnote{\url{https://github.com/dannyqncode/monte_carlo_radiacion_tejido}}.
@@ -2754,7 +2777,7 @@ while foton.activo:
 
 Además del motor, se desarrollaron dos formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, y un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa.
 
-Como complemento, los autores agregaron por iniciativa propia una página web interactiva de uso académico, destinada únicamente a la simulación demostrativa y a la presentación del proyecto. Permite ejecutar simulaciones en vivo, comparar los cuatro tejidos y mostrar la validación de Beer--Lambert en cada ejecución. La página utiliza el mismo motor descrito en esta sección, no forma parte del modelo físico y no es una herramienta clínica; el objetivo del proyecto es el simulador Monte Carlo.
+Como complemento, los autores agregaron por iniciativa propia una página web interactiva de uso académico. Se creó porque el simulador se ejecuta desde la línea de comandos o una ventana de configuración y entrega sus resultados en archivos y figuras, lo que dificulta mostrar en una exposición cómo cambia la dosis al variar la energía o el tejido. La página permite modificar esos parámetros y observar en la misma pantalla la dosis en profundidad, las trayectorias de los fotones y la comparación con la ley de Beer--Lambert, sin necesidad de conocer Python. Su finalidad es únicamente la simulación demostrativa y la presentación del proyecto. Utiliza el mismo motor descrito en esta sección, no forma parte del modelo físico y no es una herramienta clínica; el objetivo del proyecto es el simulador Monte Carlo.
 
 Antes de simular, la ventana de configuración rechaza energías fuera del intervalo de 1--300 keV, espesores nulos y haces más anchos que el bloque.
 
@@ -3306,6 +3329,44 @@ Seguimiento de Woodcock & \eqref{eq:imp-woodcock} & \texttt{woodcock} & 133--146
 \end{tabularx}
 \end{table}
 
+\subsection{Origen de las ecuaciones, hipótesis y resultados propios}
+\label{sec:origen}
+
+La Tabla~\ref{tab:origen} distingue lo que se tomó de la literatura, las hipótesis que se adoptaron para construir el modelo y los resultados que se obtuvieron en este trabajo. Los métodos de muestreo son conocidos; el aporte propio consiste en haberlos implementado desde cero, aplicado a este problema y validado.
+
+\begin{table}[H]
+\centering\singlespacing
+\caption{Literatura, hipótesis del modelo y resultados propios.}
+\label{tab:origen}
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Categoría} & \textbf{Contenido} \\
+\midrule
+Literatura & Ley de Beer--Lambert, energía del fotón Compton y sección eficaz de Klein--Nishina. \\
+ & Distribución angular de Thomson y definición de dosis absorbida. \\
+ & Coeficientes de NIST XCOM, $\mu_{en}/\rho$ del NIST, y densidades y composiciones ICRU-44. \\
+ & Transformada inversa, método de rechazo, seguimiento de Woodcock y error estándar de la media. \\
+\midrule
+Hipótesis & Los electrones no se transportan: su energía se deposita en el punto de interacción. \\
+ & El ángulo Compton supone un electrón libre y en reposo. \\
+ & La dispersión Rayleigh usa la distribución de Thomson, sin factor de forma. \\
+ & No se emite radiación de fluorescencia después del efecto fotoeléctrico. \\
+ & El haz es monoenergético y cada material es homogéneo. \\
+ & Entre las energías tabuladas, los coeficientes se interpolan en escala log--log. \\
+ & Por debajo de 1 keV, la energía restante se deposita localmente. \\
+ & El muslo (capas planas) y la cabeza (modelo geométrico) son ilustrativos. \\
+\midrule
+Resultados & Simulador propio en Python, con 377 pruebas automáticas. \\
+propios & Energía depositada a 60 keV, en keV por fotón: 14.74 (adiposo), 19.23 (agua), 20.47 (músculo) y 53.11 (hueso cortical). \\
+ & Distribuciones $D(z)$ y $D(x,y)$ con su incertidumbre. \\
+ & Muslo: el fémur reduce la dosis del músculo posterior un 79, 46, 29 y 20\,\% a 40, 60, 80 y 100 keV. \\
+ & Cabeza: dosis en el cristalino y la retina según la energía, el corte y la inclinación del gantry. \\
+ & Validación: $|z|\le 2.9$ en Beer--Lambert, $p=0.29$--$0.43$ en Klein--Nishina, diferencia máxima de 1.25\,\% con $\mu_{en}/\rho$ y balance de energía con error relativo menor que $4\times10^{-14}$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection{Ejemplo numérico: un fotón paso a paso}
 
 Para mostrar cómo se encadenan las ecuaciones, se sigue una interacción de un fotón de 60 keV en agua, con números aleatorios elegidos como ejemplo. A esta energía, $\mu=0.2059$ cm$^{-1}$.
@@ -3359,7 +3420,7 @@ Semilla & 12345 \\
 La energía de 60 keV se eligió porque está en el intervalo de la radiología diagnóstica y en ella compiten el efecto fotoeléctrico y la dispersión Compton, de modo que las diferencias entre tejidos son apreciables.
 
 
-\section{Resultados}
+\section{Resultados}\label{parte:result}
 \label{sec:resultados}
 
 Todos los valores de esta sección provienen de simulaciones ejecutadas con el motor desarrollado. Las dosis se expresan en gray por fotón incidente y corresponden a la aproximación de deposición local; por tanto, no son dosis clínicas.
@@ -3678,7 +3739,7 @@ Al inclinar el gantry 20$^\circ$ las órbitas quedan fuera del haz primario (Fig
 
 Este caso es ilustrativo. Las dimensiones de la cabeza son aproximadas y no se han contrastado con valores de referencia, la retina tiene 1 mm de espesor por el tamaño de vóxel, el haz es monoenergético y sin filtro en corbatín, y la dosis se expresa por fotón emitido. Los cocientes describen este modelo y no deben interpretarse como dosis clínicas.
 
-\subsection{Convergencia estadística}
+\subsection{Convergencia estadística}\label{parte:conv}
 
 La Tabla~\ref{tab:convergencia} muestra la energía depositada por fotón al aumentar el número de historias. Cada vez que $N$ se multiplica por 10, la incertidumbre se reduce entre 3.1 y 3.2 veces, en acuerdo con el valor teórico $\sqrt{10} \approx 3.16$. Los resultados con diferentes $N$ son compatibles entre sí dentro de su incertidumbre (Figura~\ref{fig:convergencia}).
 
@@ -3720,7 +3781,7 @@ Para comprobar que el error estándar calculado es correcto, y no solo que dismi
 Con $10^6$ historias, la incertidumbre estadística ($\approx 0.1$\,\%) ya es menor que las incertidumbres propias del modelo físico, como la diferencia de hasta 1.25\,\% en la energía transferida (Sección~\ref{sec:validacion}) o el efecto de hasta 2\,\% del modelo de Rayleigh a 20 keV. A partir de este punto, simular más fotones produce resultados más precisos, pero no más exactos.
 
 
-\section{Validación del modelo}
+\section{Validación del modelo}\label{parte:valid}
 \label{sec:validacion}
 
 Siguiendo los niveles de comprobación definidos en la sección de criterios de validación, cada componente del motor se contrastó con una solución analítica o con datos de referencia independientes. La Tabla~\ref{tab:validacion} resume los resultados.
@@ -3796,7 +3857,7 @@ Se comparó la fracción de historias cuya primera interacción ocurre más all�
 \end{tabular}
 \end{table}
 
-Ningún punto supera $|z| = 3$. A 300 keV todos los puntos se desviaron en el mismo sentido, lo que se explica porque la curva es acumulativa y sus puntos están correlacionados; al repetir con $10^5$ historias y dos semillas distintas, los $z$-scores fueron $+0.59$, $+0.69$, $-0.50$ y $-1.39$, sin sesgo sistemático. En un phantom de capas (2 cm de adiposo, 3 cm de músculo, 1 cm de hueso y 4 cm de músculo; $2	imes10^4$ historias), la comparación con $\exp(-\sum_j \mu_j d_j)$ dio un máximo $|z| = 1.36$, lo que valida el tratamiento de la profundidad óptica en las interfaces. En las doce simulaciones de producción ($10^4$ a $10^6$ historias en cada tejido), la transmisión de primarios a 10 cm también coincidió con la teoría (máx.\ $|z| = 1.93$); por ejemplo, con $10^6$ historias en agua se obtuvo 0.1281 frente a 0.1276.
+Ningún punto supera $|z| = 3$. A 300 keV todos los puntos se desviaron en el mismo sentido, lo que se explica porque la curva es acumulativa y sus puntos están correlacionados; al repetir con $10^5$ historias y dos semillas distintas, los $z$-scores fueron $+0.59$, $+0.69$, $-0.50$ y $-1.39$, sin sesgo sistemático. En un phantom de capas (2 cm de adiposo, 3 cm de músculo, 1 cm de hueso y 4 cm de músculo; $2\times10^4$ historias), la comparación con $\exp(-\sum_j \mu_j d_j)$ dio un máximo $|z| = 1.36$, lo que valida el tratamiento de la profundidad óptica en las interfaces. En las doce simulaciones de producción ($10^4$ a $10^6$ historias en cada tejido), la transmisión de primarios a 10 cm también coincidió con la teoría (máx.\ $|z| = 1.93$); por ejemplo, con $10^6$ historias en agua se obtuvo 0.1281 frente a 0.1276.
 
 \subsection{Distribución angular de Klein--Nishina}
 
@@ -3876,12 +3937,13 @@ Las comprobaciones anteriores validan los datos físicos, el muestreo de los rec
 Tampoco se realizó todavía la comparación con un código de referencia como Geant4 \parencite{Agostinelli2003} o EGSnrc \parencite{Kawrakow2000}. Una comparación justa debería fijar el mismo phantom, el mismo haz y la misma física: desactivar en esos códigos el transporte de electrones y la fluorescencia, y usar el mismo tratamiento de la dispersión Rayleigh.
 
 
-\section{Discusión}
+\newpage
+\section{Discusión}\label{parte:disc}
 \label{sec:discusion}
 
 La pregunta de investigación planteaba cómo influyen el número de historias y las aproximaciones físicas en la precisión y la confiabilidad del modelo. Los resultados permiten separar claramente ambos efectos.
 
-\textbf{El número de historias controla la precisión.} La incertidumbre estadística disminuye exactamente como $1/\sqrt{N}$, y el error estándar calculado coincide con la dispersión real de réplicas independientes. Con $10^6$ historias por tejido, la energía depositada se conoce con una incertidumbre de 0.03--0.13\,\%, en tiempos de 1.5 a 3.5 minutos en un computador personal. La convergencia es más rápida en el hueso, donde las historias son más parecidas entre sí.
+\textbf{El número de historias controla la precisión.} La incertidumbre estadística disminuye de forma compatible con $1/\sqrt{N}$, y el error estándar calculado coincide con la dispersión real de réplicas independientes. Con $10^6$ historias por tejido, la energía depositada se conoce con una incertidumbre de 0.03--0.13\,\%, en tiempos de 1.5 a 3.5 minutos en un computador personal. La convergencia es más rápida en el hueso, donde las historias son más parecidas entre sí.
 
 \textbf{Las aproximaciones físicas controlan la exactitud.} Una vez alcanzada esa precisión, el error dominante ya no es estadístico. La aproximación de electrón libre en la dispersión Compton produce diferencias de hasta 1.25\,\% en la energía transferida, y el tratamiento aproximado de Rayleigh puede modificar la energía depositada en aproximadamente un 2\,\% a 20 keV (Tabla~\ref{tab:rayleigh}). Por esta razón, aumentar el número de historias más allá de $10^6$ no mejoraría la exactitud de los resultados; para ello sería necesario mejorar el modelo físico.
 
@@ -3909,7 +3971,56 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 \textbf{La principal limitación es la deposición local.} En medios homogéneos y a energías de hasta 300 keV, el alcance de los electrones secundarios es mucho menor que el tamaño de los vóxeles (0.2 cm en $z$), por lo que la aproximación es razonable para $D(z)$ lejos de las interfaces. En cambio, en el phantom de capas el salto de dosis en la interfaz músculo--hueso es más abrupto que en la realidad. Este es precisamente el tipo de situación donde los códigos que transportan electrones, como EGSnrc o PENELOPE \parencite{Kawrakow2000,PENELOPE2018}, aportan información que el modelo actual no puede dar.
 
 
-\section{Conclusiones}
+\subsection{Fluctuaciones estadísticas y errores sistemáticos}
+\label{sec:errores}
+
+Las \textbf{fluctuaciones estadísticas} se deben al número finito de historias y disminuyen como $1/\sqrt{N}$. Los \textbf{errores sistemáticos} provienen de las aproximaciones y los datos del modelo, y no disminuyen al simular más fotones. La Tabla~\ref{tab:errores} los separa.
+
+\begin{table}[H]
+\centering\singlespacing
+\caption{Fuentes de incertidumbre y error del modelo.}
+\label{tab:errores}
+\small
+\begin{tabularx}{\textwidth}{XlX}
+\toprule
+\textbf{Fuente} & \textbf{Tipo} & \textbf{Magnitud} \\
+\midrule
+Número finito de historias ($10^6$) & Estadístico & 0.03--0.13\,\% en la energía depositada \\
+Interpolación de XCOM & Sistemático & Máximo 0.45\,\% en los coeficientes \\
+Electrón libre en Compton & Sistemático & Hasta 1.25\,\% en la energía transferida (agua) \\
+Modelo de Rayleigh & Sistemático & Cerca de 2\,\% a 20 keV; $0.8\pm1.2$\,\% a 60 keV, compatible con cero \\
+Deposición local y ausencia de fluorescencia & Sistemático & No cuantificado \\
+Geometría del muslo y de la cabeza & Sistemático & No cuantificado \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La magnitud de Rayleigh es la diferencia en la energía depositada en agua entre usar la distribución de Thomson y omitir el proceso (Tabla~\ref{tab:rayleigh}). Por tanto, es una estimación de la sensibilidad al modelo y no el error real.
+
+\newpage
+\textbf{Incertidumbre de los conteos.} En un conteo sin un total fijo, como el de un detector, la incertidumbre es la de Poisson, $\sigma_N=\sqrt{N}$. En esta simulación el número de historias $N$ es fijo, de modo que el número $n$ de fotones con un destino determinado sigue una distribución binomial:
+\begin{equation}
+\sigma_n=\sqrt{Np(1-p)},\qquad p\approx\frac{n}{N},
+\end{equation}
+que se reduce a $\sqrt{n}$ cuando $p\ll1$. La Tabla~\ref{tab:conteos} compara ambas expresiones. En el hueso coinciden, porque pocos fotones atraviesan el bloque; en agua, $\sqrt{n}$ sobrestima la incertidumbre en un 15\,\%. La incertidumbre de una tasa de conteo, $\sigma_R=\sqrt{N}/t$, no se aplica, porque la simulación no tiene un tiempo de medición.
+
+\begin{table}[H]
+\centering\singlespacing
+\caption{Incertidumbre del número de fotones transmitidos (60 keV, $N=10^6$ historias, 10 cm).}
+\label{tab:conteos}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Material} & $n$ & $p$ & $\sqrt{Np(1-p)}$ & $\sqrt{n}$ \\
+\midrule
+Agua & 240\,776 & 0.2408 & 428 & 491 \\
+Hueso cortical & 5\,173 & 0.0052 & 71.7 & 71.9 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+\section{Conclusiones}\label{parte:concl}
 \label{sec:conclusiones}
 
 \begin{enumerate}
@@ -3932,16 +4043,7 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 
 En conjunto, el objetivo general se cumplió: se simuló el transporte de fotones de 1--300 keV en tejidos biológicos, se calcularon la energía depositada y la dosis absorbida con su incertidumbre estadística, y cada componente del modelo fue verificado de forma independiente.
 
-\subsection{Trabajo futuro}
-
-\begin{itemize}
-    \item Comparar los resultados con Geant4 o EGSnrc en condiciones físicas equivalentes.
-    \item Incorporar factores de forma atómicos para describir correctamente la dispersión Rayleigh.
-    \item Implementar el transporte de electrones secundarios para estudiar la dosis cerca de las interfaces.
-    \item Sustituir el haz monoenergético por espectros reales de tubos de rayos X.
-    \item Construir los phantoms de vóxeles a partir de imágenes médicas y contrastar las dimensiones de la cabeza con valores de referencia.
-\end{itemize}
-
-\printbibliography[heading=bibintoc]
+\newpage
+\phantomsection\label{parte:refs}\printbibliography[heading=bibintoc]
 
 \end{document}

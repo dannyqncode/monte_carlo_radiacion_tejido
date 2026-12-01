@@ -5,7 +5,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
-\usepackage[spanish, es-noshorthands]{babel}  % sin atajos: evitan conflictos con TikZ
+\usepackage[spanish, es-noshorthands]{babel}
 \usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
@@ -46,7 +46,7 @@
   \colorlet{notebgcolor}{udenardorado!20}
   \colorlet{notefrcolor}{udenardorado}
 }
-\tikzposterlatexaffectionproofoff  % quita la marca "LaTeX TikZposter" de la esquina
+\tikzposterlatexaffectionproofoff
 \usetheme{Default}
 \usecolorstyle{Udenar}
 \usebackgroundstyle{Default}
@@ -55,9 +55,9 @@
 
 % encabezado
 \title{Monte Carlo}
-\author{D. A. Quenguán \quad y \quad M. F. Mera}
+\author{D. A. Quenguán, \quad M. F. Mera \quad y \quad A. L. Naranjo}
 \institute{Departamento de Física, Facultad de Ciencias Exactas y Naturales, Universidad de Nariño
-           \quad$\bullet$\quad Física Computacional, Proyecto 16}
+           \quad$\bullet$\quad Herramientas Computacionales para la Física II, Proyecto 16}
 
 \makeatletter
 \settitle{%
@@ -68,7 +68,7 @@
   \begin{minipage}[c]{0.56\linewidth}\centering
     {\color{white}\bfseries\fontsize{120}{130}\selectfont MONTE CARLO\par}
     \vspace{0.4em}
-    {\color{white}\bfseries\fontsize{46}{56}\selectfont Dosis de fotones en tejidos heterogéneos:\\ aplicación al muslo y al cráneo\par}
+    {\color{white}\bfseries\fontsize{46}{56}\selectfont para el transporte de fotones y la deposición\\ de energía en tejido biológico\par}
   \end{minipage}\hfill
   {\color{udenardorado}\vrule width 3pt height 7.5cm}%
   \begin{minipage}[c]{0.17\linewidth}\centering
@@ -97,8 +97,6 @@
 \newcommand{\cuadrito}{\textcolor{udenarverde}{\rule{0.55em}{0.55em}}}
 \setlist[itemize]{label=\cuadrito, leftmargin=1.4em, itemsep=0.25em}
 
-\newcommand{\dato}[2]{\begin{minipage}[t]{0.32\linewidth}\centering{\color{udenarverde}\bfseries\fontsize{58}{64}\selectfont #1}\par\vspace{0.2em}{\small #2}\end{minipage}}
-
 \begin{document}
 \maketitle
 
@@ -107,171 +105,167 @@
 % ===== COLUMNA 1 =====
 \column{0.32}
 
-\block[titleleft]{\faQuestionCircle\quad Pregunta central}{
-\textbf{¿Cómo cambia la dosis cuando un haz de fotones atraviesa grasa, músculo y hueso?}
+\block[titleleft]{\faBookOpen\quad Introducción}{
+Cuando un haz de rayos X entra en un tejido, cada fotón viaja en línea recta hasta interactuar en un punto aleatorio: puede ser \textbf{absorbido} (efecto fotoeléctrico), \textbf{dispersado} perdiendo energía (Compton) o \textbf{desviado} sin perderla (Rayleigh). Con un haz finito y dispersiones múltiples, el reparto de la energía no tiene solución analítica.
 
 \vspace{0.5em}
-Con el simulador Monte Carlo propio, validado en el póster 1, comparamos cuatro tejidos, diez energías y dos modelos anatómicos: el \textbf{muslo} y el \textbf{cráneo} en una TC.
+El \textbf{método Monte Carlo} lo resuelve simulando fotones uno a uno con números aleatorios y promediando. Construimos un simulador propio en Python, desde cero, y lo validamos frente a soluciones analíticas y datos del \textbf{NIST}.
 }
 
-\block[titleleft]{\faChartPie\quad ¿Qué le pasa a cada fotón?}{
-\subtitulo{Destino final (60 keV, bloque de 10 cm, $10^6$ fotones)}
-\figura{1.0}{p2_destino.png}
-{\small En hueso se absorbe el \textbf{86.8\,\%} de los fotones y solo el 0.5\,\% atraviesa el bloque. En los tejidos blandos se absorbe el 12.9--23.9\,\% y más del 30\,\% escapa por los lados: la radiación dispersada es parte central del problema.}
+\block[titleleft]{\faBullseye\quad Objetivo}{
+Simular el transporte de fotones de \textbf{1--300 keV} en tejidos biológicos y calcular la energía depositada y la dosis absorbida, con su incertidumbre estadística, verificando cada componente del modelo.
 }
 
-\block[titleleft]{\faBolt\quad Dependencia con la energía}{
-\subtitulo{Energía depositada en 10 cm de tejido}
-\figura{1.0}{p2_energia.png}
+\block[titleleft]{\faCog\quad Metodología}{
+{\bfseries Una historia de fotón:}\par\vspace{0.3em}
+\begin{enumerate}[label=\paso{\arabic*}, leftmargin=2.3em, itemsep=0.45em]
+  \item El fotón nace en un haz circular ($R = 1$ cm) en $z = 0$, hacia $+z$.
+  \item Distancia hasta la siguiente interacción:
+    \ecuacion{s = -\frac{\ln(1-\xi)}{\mu}, \qquad \xi \sim U[0,1)}
+  \item Si sale del bloque antes, \textbf{escapa}.
+  \item Se elige la interacción con probabilidad
+    \ecuacion{P_i = \frac{\mu_i}{\mu_{\text{total}}}}
+  \item Compton: ángulo según Klein--Nishina y energía
+    \ecuacion{E' = \frac{E}{1 + \frac{E}{m_e c^2}(1-\cos\theta)}}
+  \item La energía cedida al electrón se deposita en el vóxel.
+  \item Se repite hasta que el fotón se absorbe o escapa.
+\end{enumerate}
+}
+
+\block[titleleft]{\faLayerGroup\quad Datos físicos y geometría}{
+\begin{minipage}[c]{0.60\linewidth}
 \begin{itemize}
-  \item A \textbf{20 keV} casi toda la energía queda en el bloque ($\ge 89$\,\%).
-  \item En tejidos blandos cae hasta un mínimo de 21.5--25.5\,\% cerca de \textbf{100 keV}.
-  \item La diferencia entre hueso y músculo es máxima cerca de \textbf{60 keV} (54 puntos), por el efecto fotoeléctrico en calcio y fósforo.
+  \item Coeficientes de interacción: \textbf{NIST XCOM} (1--300 keV).
+  \item Densidad y composición: tejidos \textbf{ICRU-44} (NISTIR 5632).
+  \item Bloque de $10\times10\times10$ cm; vóxeles de $0.5\times0.5\times0.2$ cm.
+  \item Simulaciones a \textbf{60 keV}, $10^6$ historias por tejido.
+  \item También admite phantoms de varias capas.
+  \item Código propio en Python: \textbf{377 pruebas} automáticas, interfaz gráfica y visor 3D interactivo.
 \end{itemize}
-\begin{center}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{lccccc}
-\toprule
-\textbf{\% depositado} & \textbf{20} & \textbf{40} & \textbf{60} & \textbf{100} & \textbf{300 keV} \\
-\midrule
-Adiposo & 89.1 & 40.5 & 24.4 & 21.5 & 26.5 \\
-Agua & 93.6 & 55.8 & 32.0 & 24.2 & 27.7 \\
-Músculo & 93.9 & 58.5 & 34.0 & 25.5 & 28.6 \\
-Hueso cortical & 98.6 & 94.6 & 88.5 & 68.4 & 47.6 \\
-\bottomrule
-\end{tabular}
-\end{center}
-{\small $2\times10^4$ historias por punto; incertidumbre $\le 0.3$ puntos.}
-}
-
-\block[titleleft]{\faLightbulb\quad Clave física}{
-El efecto fotoeléctrico crece con el número atómico y cae rápidamente con la energía, de forma aproximada:
-\ecuacion{\frac{\mu_{\text{fot}}}{\rho} \propto \frac{Z^{3}}{E^{3}}}
-Por eso el calcio ($Z=20$) y el fósforo ($Z=15$) hacen que el hueso absorba mucho a baja energía. A energías mayores domina Compton, que depende poco de $Z$, y el contraste entre tejidos disminuye.
+\end{minipage}\hfill
+\begin{minipage}[c]{0.38\linewidth}\centering
+\begin{tikzpicture}[scale=0.62]
+  \foreach \y/\h/\c in {0/1/capaadiposo, 1/3/capamusculo, 4/1/capahueso, 5/5/capamusculo} {
+    \fill[\c] (0,{-\y}) rectangle (6,{-\y-\h});
+    \fill[\c!80!black!20] (6,{-\y}) -- (7.5,{-\y+1.2}) -- (7.5,{-\y-\h+1.2}) -- (6,{-\y-\h}) -- cycle;
+  }
+  \fill[capaadiposo!90!black] (0,0) -- (1.5,1.2) -- (7.5,1.2) -- (6,0) -- cycle;
+  \draw[black!50] (0,0) rectangle (6,-10) (0,0) -- (1.5,1.2) -- (7.5,1.2) -- (6,0) (7.5,1.2) -- (7.5,-8.8) -- (6,-10);
+  \foreach \x in {2.2,3.4,4.6} \draw[-latex, ultra thick, udenardorado] (\x,4.2) -- (\x,0.6);
+  \draw[-latex, thick] (-1.8,0) -- (-1.8,-2.4) node[below] {$z$};
+  \draw[-latex, thick] (-1.8,0) -- (-0.4,0) node[above] {$x$};
+\end{tikzpicture}
+\end{minipage}
 }
 
 % ===== COLUMNA 2 =====
 \column{0.34}
 
-\block[titleleft]{\faMap\quad Distribución espacial de la dosis}{
-\subtitulo{Corte central x--z (60 keV, $10^6$ fotones, misma escala)}
-\figura{1.0}{p2_mapas.png}
-{\small En agua la dosis se extiende por todo el bloque. En hueso se concentra en los primeros centímetros. En el modelo de muslo, las dos corticales del fémur aparecen como franjas de alta dosis.}
-}
+\block[titleleft]{\faDesktop\quad Simulación y ecuaciones}{
+\subtitulo{Trayectorias simuladas (60 keV, 30 fotones)}
+\figura{1.0}{trayectorias_3d.png}
+{\small Datos reales del simulador. En agua los fotones se dispersan por todo el bloque; en hueso casi todos se absorben en los primeros centímetros.}
+\vspace{0.6em}
 
-\block[titleleft]{\faBone\quad Modelo del muslo humano}{
-\begin{minipage}[c]{0.54\linewidth}
-\includegraphics[width=\linewidth]{figuras/p2_capas.png}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.43\linewidth}\small
-{\bfseries Origen de los espesores}
+\subtitulo{Procesos de interacción}
 \begin{itemize}
-  \item \textbf{Diámetro:} circunferencia media de 51.7 cm (NHANES).
-  \item \textbf{Grasa y cuádriceps:} 9.9 y 28.6 mm por MRI.
-  \item \textbf{Fémur:} lectura aproximada de gráficas de TAC.
-  \item \textbf{Parte posterior:} grasa supuesta igual a la anterior; músculo por diferencia.
+  \item \textbf{Fotoeléctrico:} absorción total del fotón.
+  \item \textbf{Compton:} dispersión inelástica, $E' < E$ (Klein--Nishina).
+  \item \textbf{Rayleigh:} dispersión elástica, $E' = E$.
 \end{itemize}
-\end{minipage}
-\vspace{0.4em}
-\nota{Bloque de $16.5\times16.5\times16.5$ cm, haz de $R=1$ cm y 7 capas planas. Cada caso se simuló con el fémur y con el fémur reemplazado por músculo.}
-\vspace{0.4em}
-\subtitulo{Dosis media por capa a 60 keV ($10^{-15}$ Gy por fotón)}
+
+\subtitulo{Ecuaciones principales}
+\begin{itemize}
+  \item Dosis en un vóxel e incertidumbre (por historia):
+\end{itemize}
+\ecuacion{D = \frac{E_{\text{dep}}}{\rho V}\ [\text{Gy}], \qquad \sigma_{\bar D} = \frac{s_D}{\sqrt{N}}}
+\begin{itemize}
+  \item Atenuación de los fotones sin colisión (Beer--Lambert):
+\end{itemize}
+\ecuacion{\frac{I(z)}{I_0} = e^{-\mu z}}
+
+\subtitulo{Tejidos (60 keV, $10^6$ fotones)}
 \begin{center}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{lccc}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{lcccc}
 \toprule
-\textbf{Capa} & \textbf{Con fémur} & \textbf{Sin fémur} & \textbf{Cociente} \\
+\textbf{Propiedad} & \textbf{Adiposo} & \textbf{Agua} & \textbf{Músculo} & \textbf{Hueso} \\
 \midrule
-Grasa anterior & 1.421 & 1.488 & 0.955 \\
-Cuádriceps & 1.699 & 1.902 & 0.893 \\
-Cortical anterior & 5.311 & 1.654 & \textbf{3.21} \\
-Cavidad medular & 0.652 & 1.461 & 0.447 \\
-Cortical posterior & 3.189 & 1.260 & \textbf{2.53} \\
-Músculo posterior & 0.353 & 0.652 & \textbf{0.542} \\
-Grasa posterior & 0.085 & 0.147 & 0.581 \\
+$\rho$ (g/cm$^3$) & 0.95 & 1.00 & 1.05 & 1.92 \\
+$\mu$ (cm$^{-1}$) & 0.187 & 0.206 & 0.215 & 0.604 \\
+$P$ fotoeléctrica & 4.4\,\% & 7.3\,\% & 7.7\,\% & 39.9\,\% \\
+Absorbidos & 12.9\,\% & 21.8\,\% & 23.9\,\% & 86.8\,\% \\
+Transmitidos & 28.2\,\% & 24.1\,\% & 22.5\,\% & 0.5\,\% \\
+Retrodispersados & 22.3\,\% & 21.7\,\% & 22.0\,\% & 11.3\,\% \\
+$E_{\text{dep}}$ (keV/fotón) & 14.74 & 19.23 & 20.47 & 53.11 \\
+\% de la energía & 24.6\,\% & 32.1\,\% & 34.1\,\% & 88.5\,\% \\
 \bottomrule
 \end{tabular}
 \end{center}
+\nota{Incertidumbre de $E_{\text{dep}}$: $\pm 0.02$ keV ($\approx 0.1$\,\%). El resto de los fotones sale por los lados: 36.6, 32.4, 31.6 y 1.4\,\%. Balance de energía cerrado con error relativo $< 4\times10^{-14}$.}
+\vspace{0.2em}
+
+\subtitulo{Caso: muslo humano (60 keV, $10^6$ fotones)}
+\figura{0.60}{muslo_poster.png}
+{\small Tras el fémur, el músculo recibe el \textbf{21\,\%} de la dosis sin hueso a 40 keV, \textbf{54\,\%} a 60 keV y \textbf{80\,\%} a 100 keV. Modelo ilustrativo de capas planas. \textbf{Resultados completos en el póster 3.}}
 }
 
-\block[titleleft]{\faEye\quad Cráneo: dosis en el ojo en una TC}{
-{\small Cabeza de vóxeles de 1 mm, transporte de Woodcock, tubo que gira, 60 keV y sin protección ocular. Mapas en la misma escala: más claro, más dosis.}
-
-\vspace{0.3em}
-\begin{minipage}[c]{0.64\linewidth}\centering
-\includegraphics[width=\linewidth, trim=0 50 430 20, clip]{figuras/p2_craneo.png}
+\block[titleleft]{\faQrcode\quad Más información}{
+\begin{minipage}[c]{0.48\linewidth}\centering
+  \qrcode[height=5.2cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido}\\[0.4em]
+  {\color{udenarverde}\faFile\ \textbf{Código, datos y reporte}}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.34\linewidth}\small
-\textbf{Dosis en el cristalino}
-\begin{itemize}
-  \item Gantry a 20$^\circ$: \textbf{13.9 $\pm$ 2.3 veces menos} a igual fluencia por cm. Cubre el 90\,\% del cerebro (recto: 99\,\%).
-  \item Corte en los ojos: \textbf{40 $\pm$ 6 veces} más que 2 cm arriba.
-  \item Haz de frente: \textbf{110 $\pm$ 20 veces} más que desde atrás.
-\end{itemize}
+\begin{minipage}[c]{0.48\linewidth}\centering
+  \qrcode[height=5.2cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido/blob/main/docs/animaciones.md}\\[0.4em]
+  {\color{udenarverde}\faPlayCircle\ \textbf{Fotones en movimiento (2D y 3D)}}
 \end{minipage}
-}
 
-\block[titleleft]{\faCheckCircle\quad Calidad de los resultados}{
-\begin{itemize}
-  \item \textbf{Reproducibles:} simulaciones con semilla fija.
-  \item \textbf{Incertidumbre:} 10 lotes de $10^5$ fotones (muslo); 117 millones de fotones (cráneo).
-  \item \textbf{Energía conservada:} error relativo $< 4\times10^{-14}$; \textbf{377 pruebas} aprobadas.
-\end{itemize}
+\vspace{0.6em}
+{\scriptsize Referencias: Berger \textit{et al.}, XCOM, NIST SRD 8 (doi:10.18434/T48G6X); Hubbell y Seltzer, NISTIR 5632 (1995); Klein y Nishina, \textit{Z. Phys.} \textbf{52}, 853 (1929); Rogers, \textit{Phys. Med. Biol.} \textbf{51}, R287 (2006).}
 }
 
 % ===== COLUMNA 3 =====
 \column{0.34}
 
-\block[titleleft]{\faBullseye\quad Resultado: el fémur como blindaje}{
-\subtitulo{Dosis en profundidad a 60 keV}
-\figura{1.0}{p2_dz.png}
+\block[titleleft]{\faChartBar\quad Resultados}{
+\subtitulo{Dosis en profundidad}
+\figura{1.0}{dz_tejidos.png}
+{\small El hueso absorbe 3.6 veces la energía que absorbe el tejido adiposo: contiene calcio ($Z=20$) y fósforo ($Z=15$), y el efecto fotoeléctrico crece muy rápido con $Z$.}
+}
+
+\block[titleleft]{\faCheckCircle\quad Validación}{
+\begin{minipage}[t]{0.49\linewidth}
+\subtitulo{\centering Beer--Lambert}
+\includegraphics[width=\linewidth]{figuras/bl_poster.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\subtitulo{\centering Klein--Nishina}
+\includegraphics[width=\linewidth]{figuras/kn_poster.png}
+\end{minipage}
 \vspace{0.2em}
-\begin{center}
-\dato{3.2$\times$}{dosis en la cortical anterior frente a músculo}\hfill
-\dato{$-46$\,\%}{dosis en el músculo tras el fémur}\hfill
-\dato{+29\,\%}{energía depositada en todo el muslo}
-\end{center}
-\vspace{0.3em}
-\subtitulo{Dosis tras el fémur según la energía}
-\figura{0.94}{p2_blindaje.png}
-{\small Al subir la energía, el efecto fotoeléctrico pierde importancia y \textbf{el hueso protege menos}: la reducción pasa de 79\,\% a 40 keV a 20\,\% a 100 keV. Incertidumbre $\le 0.2$ puntos.}
-\begin{center}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{cccc}
-\toprule
-\textbf{Energía} & \textbf{$E_{\text{dep}}$ con fémur} & \textbf{$E_{\text{dep}}$ sin fémur} & \textbf{Reducción} \\
-\midrule
-40 keV & 79.4\,\% & 70.7\,\% & 79\,\% \\
-60 keV & 65.0\,\% & 50.2\,\% & 46\,\% \\
-80 keV & 54.5\,\% & 41.9\,\% & 29\,\% \\
-100 keV & 48.9\,\% & 39.2\,\% & 20\,\% \\
-\bottomrule
-\end{tabular}
-\end{center}
+{\small Primarios sin colisión: 80 puntos en agua, máx.\ $|z| = 2.9$. Ángulos Compton: prueba $\chi^2$ con $p = 0.29$--$0.43$.}
+
+\vspace{0.5em}
+\subtitulo{Absorción de energía y convergencia}
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figuras/muen_poster.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figuras/conv_poster.png}
+\end{minipage}
+\vspace{0.2em}
+{\small Energía transferida frente a $\mu_{en}/\rho$ del NIST: diferencia $\le 1.25$\,\%; la simulación completa en una lámina delgada lo reproduce (p.\,ej.\ $-0.9 \pm 1.3$\,\% a 20 keV). La incertidumbre baja como $1/\sqrt{N}$ y coincide con la dispersión de 40 réplicas independientes.}
 }
 
 \block[titleleft]{\faTrophy\quad Conclusiones}{
-\begin{itemize}[label=\textcolor{udenarverdeclaro}{\faCheckCircle}, leftmargin=1.6em, itemsep=0.3em]
-  \item El tejido y la energía determinan dónde queda la dosis.
-  \item El hueso concentra la dosis y atenúa el haz hacia los tejidos posteriores.
-  \item El blindaje del fémur depende fuertemente de la energía del haz.
-  \item En la TC, sacar los ojos del haz reduce mucho la dosis del cristalino.
-  \item[\textcolor{udenardorado}{\faExclamationTriangle}] \textbf{Limitaciones:} capas planas en lugar de un fémur cilíndrico, sin piel, médula como adiposo, cabeza geométrica sin contrastar, haz monoenergético y deposición local. Casos ilustrativos, no clínicos.
+\begin{itemize}[label=\textcolor{udenarverdeclaro}{\faCheckCircle}, leftmargin=1.6em, itemsep=0.35em]
+  \item Se implementó un simulador Monte Carlo propio que transporta fotones en tejido biológico (1--300 keV).
+  \item Se validó con \textbf{Beer--Lambert} (máx.\ $|z| = 2.9$), \textbf{Klein--Nishina} ($p = 0.29$--$0.43$) y $\mu_{en}/\rho$ del NIST ($\le 1.25$\,\%).
+  \item La energía depositada depende mucho del tejido: en hueso se absorbe $88.5$\,\% de la energía.
+  \item En el muslo, el fémur reduce la dosis del músculo posterior un \textbf{79\,\%} a 40 keV y un \textbf{20\,\%} a 100 keV.
+  \item El modelo conserva la energía con error relativo $< 4\times10^{-14}$.
+  \item[\textcolor{udenardorado}{\faExclamationTriangle}] \textbf{Limitaciones:} sin transporte de electrones (deposición local), Rayleigh aproximado y sin comparación con otro código. No es una herramienta clínica.
 \end{itemize}
-}
-
-\block[titleleft]{\faQrcode\quad Más información}{
-\begin{minipage}[c]{0.48\linewidth}\centering
-  \qrcode[height=4.6cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido}\\[0.3em]
-  {\color{udenarverde}\faFile\ \textbf{Código, datos y reporte}}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.48\linewidth}\centering
-  \qrcode[height=4.6cm]{https://github.com/dannyqncode/monte_carlo_radiacion_tejido/blob/main/docs/animaciones.md}\\[0.3em]
-  {\color{udenarverde}\faPlayCircle\ \textbf{Fotones en movimiento}}
-\end{minipage}
-
-\vspace{0.4em}
-{\scriptsize Referencias: McDowell \textit{et al.}, \textit{Vital Health Stat} \textbf{11}(249) (2009); Mechelli \textit{et al.}, \textit{Methods Protoc.} \textbf{2}(3), 58 (2019); Pueyo \textit{et al.}, \textit{Rev. Ortop. Traumatol.} \textbf{47}, 354 (2003); Berger \textit{et al.}, XCOM, NIST SRD 8.}
 }
 
 \end{columns}
