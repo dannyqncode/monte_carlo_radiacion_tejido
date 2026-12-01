@@ -68,9 +68,8 @@ def escribir_html(fig, script, ruta):
                    config=dict(displaylogo=False, scrollZoom=True))
 
 
-# --- geometría de vóxeles
 def unidades_hounsfield(ph, energia=70.0):
-    mu = lambda m: sum(m.coeficientes_lineales(energia))  # noqa: E731
+    mu = lambda m: sum(m.coeficientes_lineales(energia))
     agua, aire = mu(cargar_material("agua")), mu(cargar_material("aire"))
     return (1000 * (np.array([mu(m) for m in ph.materiales]) - agua) / (agua - aire))[ph.indices]
 
@@ -80,7 +79,7 @@ def superficie(mascara, tam, origen, suavizado=12):
     from scipy import sparse
     m = np.pad(mascara, 1)
     n0, n1, n2 = (s + 1 for s in m.shape)
-    vid = lambda a, b, c: (a * n1 + b) * n2 + c  # noqa: E731
+    vid = lambda a, b, c: (a * n1 + b) * n2 + c
     quads = []
     for eje in range(3):
         d = np.diff(m.astype(np.int8), axis=eje)
@@ -92,7 +91,7 @@ def superficie(mascara, tam, origen, suavizado=12):
             u, v = [(eje + 1) % 3, (eje + 2) % 3]
             e_u, e_v = np.eye(3, dtype=int)[u], np.eye(3, dtype=int)[v]
             esquinas = [p, p + e_u, p + e_u + e_v, p + e_v]
-            if signo == 1:          # dentro -> fuera hacia -eje: invertir el orden
+            if signo == 1:
                 esquinas = esquinas[::-1]
             quads.append(np.stack([vid(*q.T) for q in esquinas], axis=1))
     q = np.concatenate(quads)
@@ -113,7 +112,6 @@ def superficie(mascara, tam, origen, suavizado=12):
     return v, tri
 
 
-# --- trayectorias -----------------------------------------------------------------------
 def simular_recorridos(ph, haz, n, filtro=None, maximo=300_000):
     """Recorridos de n fotones que entran en el volumen (y cumplen el filtro), y cuántos se emitieron.
 
@@ -168,7 +166,6 @@ def estado(fotones, inicio, frame, clave):
     return caminos, vuelo, salidas, puntos, f"Absorbidos: {absorbidos}    Escapados: {len(salidas)}"
 
 
-# --- GIF 2D sobre el corte axial ------------------------------------------------------------
 def gif_2d(ph, fotones, inicio, n_frames, ruta, titulo, subtitulo, z_corte, xlim=None, ylim=None, tubo=True, nombres=()):
     from animacion import COLOR_FOTON
     color_evento = {"compton": "#4aa3ff", "rayleigh": "#4cd964", "fotoelectrico": "#ff4d4d"}
@@ -217,7 +214,6 @@ def gif_2d(ph, fotones, inicio, n_frames, ruta, titulo, subtitulo, z_corte, xlim
     plt.close(fig)
 
 
-# --- GIF 3D ----------------------------------------------------------------------------------
 def mallas(ph, capas, paso):
     """Superficie de cada capa; las estructuras pequeñas se dejan a resolución completa."""
     t0, salida = ph.tamano_cm[0], []
@@ -266,7 +262,6 @@ def gif_3d(ph, fotones, inicio, n_frames, capas, ruta, titulo, subtitulo, cada=2
     plt.close(fig)
 
 
-# --- visor HTML --------------------------------------------------------------------------------
 def visor_html(ph, fotones, inicio, n_frames, capas, ruta, titulo):
     import plotly.graph_objects as go
     import visor_3d as V

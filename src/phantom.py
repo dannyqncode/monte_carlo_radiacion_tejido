@@ -37,9 +37,9 @@ class Phantom:
         """Capa que contiene z. En un plano entre capas decide la dirección de avance."""
         if not self._planos[0] <= z <= self._planos[-1]:
             raise ValueError(f"z = {z} está fuera del phantom")
-        i = bisect_right(self._planos, z) - 1          # z en [plano_i, plano_i+1)
+        i = bisect_right(self._planos, z) - 1
         if z == self._planos[i] and uz < 0:
-            i -= 1                                     # sobre el plano y avanzando hacia -z
+            i -= 1
         return min(max(i, 0), len(self.capas) - 1)
 
     def distancia_a_frontera_capa(self, z: float, uz: float, i: int) -> float:

@@ -13,24 +13,22 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from PIL import Image  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = Path(__file__).resolve().parent / "figuras"
 sys.path.insert(0, str(RAIZ / "src"))
 
-from interacciones import klein_nishina_relativa, muestrear_cos_compton  # noqa: E402
+from interacciones import klein_nishina_relativa, muestrear_cos_compton
 
-# Tejidos: orden fijo -> colores 1-4 de la paleta categórica de referencia (modo claro)
 TEJIDOS = [
     ("agua", "Agua", "#2a78d6"),
     ("adiposo", "Adiposo", "#eb6834"),
     ("musculo", "Músculo", "#1baf7a"),
     ("hueso_cortical", "Hueso cortical", "#eda100"),
 ]
-# Energías: magnitud ordenada -> una sola tonalidad (azul), de clara a oscura
 AZULES = ["#6da7ec", "#3987e5", "#1c5cab", "#0d366b"]
 TINTA = "#0b0b0b"
 TINTA_SECUNDARIA = "#52514e"

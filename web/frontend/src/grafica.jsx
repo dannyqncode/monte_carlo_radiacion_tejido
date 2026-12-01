@@ -1,5 +1,3 @@
-// Gráfica de Plotly con el ancho de su contenedor: se mide con ResizeObserver y se
-// pasa como ancho fijo, porque el ajuste automático de Plotly solo sigue a la ventana.
 import { useEffect, useRef, useState } from 'react'
 import Plot from 'react-plotly.js'
 

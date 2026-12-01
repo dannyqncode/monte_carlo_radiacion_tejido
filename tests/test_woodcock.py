@@ -11,7 +11,7 @@ from voxeles import PhantomVoxel
 from woodcock import TallyVoxel, Transporte, distancia_entrada
 
 CAPAS = [("adiposo", 1.0), ("musculo", 2.9), ("hueso_cortical", 0.75), ("adiposo", 1.4),
-         ("hueso_cortical", 0.75), ("musculo", 3.2)]   # el muslo con el músculo posterior recortado
+         ("hueso_cortical", 0.75), ("musculo", 3.2)]
 DZ = 0.05
 
 
@@ -46,7 +46,7 @@ def test_fraccion_sin_interactuar():
         antes = sum(ta.eventos.values())
         tr.foton(60.0, (0, 0, -1), (0, 0, 1), rng, ta)
         libres += sum(ta.eventos.values()) == antes
-    mu = lambda m: sum(cargar_material(m).coeficientes_lineales(60.0))  # noqa: E731
+    mu = lambda m: sum(cargar_material(m).coeficientes_lineales(60.0))
     p = math.exp(-(2 * mu("agua") + mu("hueso_cortical") + 2 * mu("adiposo")))
     assert libres / n == pytest.approx(p, abs=4 * math.sqrt(p * (1 - p) / n))
 

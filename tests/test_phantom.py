@@ -40,7 +40,6 @@ def test_distancia_a_frontera_capa(z, uz, capa, distancia):
 
 
 def test_masa_rebanadas():
-    # rebanadas de 2 cm: [0,2] = 1 cm adiposo + 1 cm músculo, [4,6] = 1 cm hueso + 1 cm músculo
     masa = MULTI.masa_rebanadas_g_cm2(np.arange(0, 11, 2))
     assert masa == pytest.approx([0.95 + 1.05, 2 * 1.05, 1.92 + 1.05, 2 * 1.05, 2 * 1.05])
     assert masa.sum() == pytest.approx(0.95 * 1 + 1.05 * 8 + 1.92 * 1)

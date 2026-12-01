@@ -11,7 +11,7 @@ from fotones import ENERGIA_MAX_KEV, ENERGIA_MIN_KEV
 from materiales import cargar_material, materiales_disponibles
 from simulacion import SimulacionCancelada
 
-try:  # texto nítido en pantallas con escala de Windows (125 %, 150 %, ...)
+try:
     import ctypes
     ctypes.windll.shcore.SetProcessDpiAwareness(1)
 except (AttributeError, OSError):
@@ -19,7 +19,7 @@ except (AttributeError, OSError):
 
 FOTONES_MIN = 2
 FOTONES_MAX = 10_000_000
-ESPESOR_CM = 10.0  # phantom homogéneo de 10 cm
+ESPESOR_CM = 10.0
 LADO_CM = 10.0
 
 
@@ -32,7 +32,7 @@ class DialogoSimulacion:
     def __init__(self, raiz: tk.Tk | tk.Toplevel, pedir_material: bool = True, pedir_fotones: bool = True,
                  material: str = "agua", fotones: int = 10_000):
         self.raiz = raiz
-        self.resultado: tuple[str | None, int | None] | None = None  # None si se cancela
+        self.resultado: tuple[str | None, int | None] | None = None
         self.materiales = materiales_disponibles()
         self.pedir_material, self.pedir_fotones = pedir_material, pedir_fotones
 
@@ -340,7 +340,7 @@ class VentanaProgreso:
             raise SimulacionCancelada()
 
     def _refrescar(self) -> None:
-        self.raiz.update()  # aquí se procesan los clics; si se pulsó la X, la ventana ya no existe
+        self.raiz.update()
         self._comprobar_cancelacion()
 
     def _cerrar(self) -> None:

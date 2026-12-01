@@ -75,10 +75,8 @@ def test_cancelar(raiz):
     assert d.resultado is None
 
 
-# --- ventana de progreso -------------------------------------------------------
-
-from dialogo import VentanaProgreso, miles  # noqa: E402
-from simulacion import SimulacionCancelada  # noqa: E402
+from dialogo import VentanaProgreso, miles
+from simulacion import SimulacionCancelada
 
 
 def test_miles():
@@ -94,7 +92,7 @@ def test_progreso_avanza(raiz):
 
 def test_cerrar_ventana_cancela(raiz):
     v = VentanaProgreso("prueba", raiz)
-    v._cerrar()  # equivale a pulsar la X de la ventana
+    v._cerrar()
     with pytest.raises(SimulacionCancelada):
         v.actualizar(1, 10, 0.1)
 
@@ -110,15 +108,13 @@ def test_mensajes_finales(raiz, principal):
     otra.raiz.destroy()
 
 
-# --- ventana de configuración ---------------------------------------------------
+import sys
+from pathlib import Path
 
-import sys  # noqa: E402
-from pathlib import Path  # noqa: E402
-
-from dialogo import DialogoConfiguracion, Eleccion, validar_configuracion  # noqa: E402
+from dialogo import DialogoConfiguracion, Eleccion, validar_configuracion
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from main import argumentos, carpeta_salida  # noqa: E402
+from main import argumentos, carpeta_salida
 
 
 @pytest.fixture

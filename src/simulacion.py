@@ -33,7 +33,7 @@ class ConfiguracionSimulacion:
     corte_kev: float = 1.0
     max_interacciones: int = 1000
     modelo_rayleigh: str = "thomson"
-    n_trayectorias: int = 30          # historias cuya trayectoria se guarda
+    n_trayectorias: int = 30
 
     def validar(self, phantom: Phantom) -> None:
         if self.n_fotones < 2:
@@ -71,7 +71,7 @@ class ResultadoSimulacion:
     trayectorias: list
     tiempo_s: float
 
-    # --- dosis (Gy por fotón incidente) ---------------------------------------
+
     def dosis_3d(self) -> tuple[np.ndarray, np.ndarray]:
         """(D, sigma) por vóxel, forma (nx, ny, nz)."""
         masas = self.malla.masas_kg().ravel()

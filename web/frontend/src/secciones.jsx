@@ -1,5 +1,3 @@
-// Secciones de resultados de la plataforma: destino de los fotones, interacciones,
-// balance, validación Beer-Lambert, comparación de tejidos, descargas y "sobre el modelo".
 import { useState } from 'react'
 import Plot from './grafica'
 import { COLOR_TEJIDO, bandasCapas } from './capasDatos'
@@ -9,7 +7,6 @@ const COLOR_EVENTO = { compton: '#141414', rayleigh: '#b8b8b8', fotoelectrico: '
 const ACENTO = '#141414'
 const pct = (x, d = 1) => `${(100 * x).toFixed(d)} %`
 
-// --- Destino de los fotones e interacciones -----------------------------------------
 
 export function DestinoFotones({ resultado }) {
   const n = resultado.n_fotones
@@ -93,7 +90,6 @@ export function BalanceEnergia({ resultado }) {
   )
 }
 
-// --- Validación en vivo ----------------------------------------------------------------
 
 export function ValidacionBeerLambert({ bl, capas }) {
   const z = bl.transmision_z_score
@@ -134,7 +130,6 @@ export function ValidacionBeerLambert({ bl, capas }) {
   )
 }
 
-// --- Comparación de tejidos ------------------------------------------------------------
 
 export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
   const [datos, setDatos] = useState(null)
@@ -257,7 +252,6 @@ export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
   )
 }
 
-// --- Descargas -----------------------------------------------------------------------
 
 function descargar(nombreArchivo, contenido, tipo) {
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }))
@@ -291,7 +285,6 @@ export function BotonesDescarga({ resultado }) {
   )
 }
 
-// --- Sobre el modelo -------------------------------------------------------------------
 
 const VALIDACIONES = [
   ['Coeficientes de interacción', 'Interpolación frente a 240 valores de NIST XCOM: error ≤ 0.45 %.'],

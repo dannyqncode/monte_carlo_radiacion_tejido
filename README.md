@@ -22,7 +22,7 @@ Construir y verificar un modelo de transporte de fotones cuya física se pueda j
 | Transporte por capas | Implementado y validado (Beer-Lambert, también en capas) |
 | Transporte en vóxeles (Woodcock) | Implementado; compatible con el motor de capas y con exp(−Σμᵢ Lᵢ) |
 | Casos anatómicos: muslo y cráneo en una TC | Implementados (ilustrativos, no clínicos) |
-| Plataforma web (FastAPI y React) | Implementada, para uso local |
+| Página web interactiva (FastAPI y React) | Complemento de uso académico, para uso local |
 | Energía depositada, D(z), D(x, y), D 3D | Implementado con deposición local |
 | Incertidumbre por historia, convergencia 1/√N | Implementado y comprobado |
 | Transporte de electrones, fluorescencia | No implementado |
@@ -30,7 +30,7 @@ Construir y verificar un modelo de transporte de fotones cuya física se pueda j
 
 ## Entorno
 
-Python 3.13 con NumPy, SciPy, Matplotlib y pytest (versiones probadas: 2.2.5, 1.15.3, 3.10.3 y 9.1.1). Los visores 3D interactivos usan además Plotly (7.1.0).
+Python 3.13 con NumPy, SciPy, Matplotlib, pytest y Pillow (versiones probadas: 2.2.5, 1.15.3, 3.10.3, 9.1.1 y 11.2.1). Los visores 3D interactivos usan además Plotly (7.1.0).
 
 La plataforma web tiene su propio entorno (`web/backend/requirements.txt`) y necesita Node.js (probado con 26.13.1).
 
@@ -62,7 +62,7 @@ La plataforma web tiene su propio entorno (`web/backend/requirements.txt`) y nec
 ├── tests/                  pruebas (pytest)
 ├── datos/                  datos de NIST con su fuente en el encabezado
 ├── docs/                   documentación técnica y científica (01 a 10)
-├── resultados/             salidas numéricas (se generan al ejecutar)
+├── resultados/             salidas numéricas (se generan al ejecutar) y resultados.csv
 ├── figuras/                figuras (se generan al ejecutar)
 ├── informe/                informe LaTeX
 ├── poster/                 póster 1 (construcción), 2 (validación) y 3 (muslo y cráneo), en LaTeX y PDF
@@ -121,7 +121,7 @@ Hay una carpeta por material dentro de `materiales/` (`agua`, `adiposo`, `muscul
 
 ## Plataforma web
 
-Página local para simular y consultar los resultados desde el navegador.
+Complemento de uso académico agregado por los autores para la simulación demostrativa y la presentación del proyecto. Es una página local que usa el mismo motor para simular y consultar los resultados desde el navegador; no forma parte del modelo físico ni es una herramienta clínica.
 
 Instalación, solo la primera vez, desde la carpeta raíz (PowerShell):
 

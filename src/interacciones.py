@@ -17,9 +17,9 @@ MODELOS_RAYLEIGH = ("thomson", "omitir")
 @dataclass(frozen=True)
 class ResultadoInteraccion:
     proceso: str
-    energia_final_kev: float                # 0 si el fotón fue absorbido
+    energia_final_kev: float
     direccion_final: tuple[float, float, float] | None
-    energia_transferida_kev: float          # energía cedida a electrones
+    energia_transferida_kev: float
 
     @property
     def absorbido(self) -> bool:
@@ -50,7 +50,7 @@ def seleccionar_proceso(probs: dict[str, float], xi: float) -> str:
         acumulada += probs[proceso]
         if xi < acumulada:
             return proceso
-    return next(p for p in reversed(PROCESOS) if probs[p] > 0)  # xi ~ 1 por redondeo
+    return next(p for p in reversed(PROCESOS) if probs[p] > 0)
 
 
 def energia_compton(energia_kev: float, cos_theta: float) -> float:
@@ -95,7 +95,7 @@ def rotar_direccion(u: tuple[float, float, float], cos_theta: float, phi: float)
     nx = sen_theta * (ux * uz * cp - uy * sp) / a + ux * cos_theta
     ny = sen_theta * (uy * uz * cp + ux * sp) / a + uy * cos_theta
     nz = -sen_theta * cp * a + uz * cos_theta
-    n = math.sqrt(nx * nx + ny * ny + nz * nz)  # corrige el redondeo acumulado
+    n = math.sqrt(nx * nx + ny * ny + nz * nz)
     return nx / n, ny / n, nz / n
 
 

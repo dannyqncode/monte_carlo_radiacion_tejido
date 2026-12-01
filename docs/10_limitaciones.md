@@ -1,4 +1,4 @@
-# 10. Limitaciones y trabajo futuro
+# 10. Limitaciones
 
 ## Física no implementada
 
@@ -41,9 +41,9 @@
 - La dosis cerca de las interfaces entre tejidos (requiere transporte de electrones).
 - El efecto real de la aproximación de Rayleigh: solo se acotó comparando `thomson` con `omitir`.
 
-## Detalles menores del código detectados en la auditoría (2026-11-18)
+## Detalles menores del código
 
-No afectan a ninguno de los resultados publicados en `09_resultados.md`. Se documentan aquí y el código no se modificó.
+No afectan a ninguno de los resultados publicados en `09_resultados.md`.
 
 | Detalle | Efecto | Situación en los resultados |
 |---|---|---|
@@ -51,13 +51,3 @@ No afectan a ninguno de los resultados publicados en `09_resultados.md`. Se docu
 | No se admite un haz de radio 0 (haz puntual), y el mensaje dice "el haz debe caber en la cara de entrada" | Solo impide un caso de configuración | Todas las simulaciones usan R = 1 cm o R = 0.1 cm |
 | `validacion.py` mezcla números y texto en la columna `z_cm` de `beer_lambert.csv` (fila `transmision_total_z10`) | Solo afecta a quien lea ese CSV con otro programa | Los valores son correctos |
 | La convergencia de `--validar` usa la misma semilla para todas las N | Las estimaciones están anidadas | Se complementa con las réplicas independientes de la sección 8.7.2 |
-
-## Trabajo futuro sugerido (en orden)
-
-1. Comparación con un código de referencia (EGSnrc, PENELOPE o Geant4) en condiciones equivalentes: misma física, electrones sin transportar o con corte alto, mismo phantom y mismo haz. Validaría la contribución de los dispersados.
-2. Separar en D(z) la componente primaria (primera colisión) y compararla con su solución analítica, E·(μ_tr/ρ)·e^(−μz) por rebanada.
-3. Incorporar a `python main.py --validar` las comprobaciones manuales de la sección 8.7 (réplicas y lámina delgada).
-4. Factores de forma de Rayleigh y S(x, Z) a partir de datos publicados (Hubbell et al., 1975, o EPDL97), comprobando que al integrarlos se recuperen μ_coh y μ_inc de XCOM.
-5. Transporte de electrones simplificado (CSDA) para evaluar el efecto en las interfaces.
-6. Espectros de rayos X polienergéticos.
-7. Vectorización o paralelización para 10⁷ historias o más.

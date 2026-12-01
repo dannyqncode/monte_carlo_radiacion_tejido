@@ -31,7 +31,6 @@ def correr(phantom, energia, n, semilla=0, opciones=OpcionesTransporte(), x0=0.0
 
 
 def test_escape_sin_interaccion():
-    # xi ~ 1 -> tau = 27.6 -> s >> 10 cm: el fotón atraviesa la caja sin interactuar
     f = Foton(100, (0, 0, 0), (0, 0, 1))
     h = transportar_foton(f, AGUA, RNGFijo(1 - 1e-12), OpcionesTransporte(), lambda r, e: None)
     assert h.razon == ESCAPADO and h.escapada == 100 and h.depositada == 0
@@ -78,7 +77,6 @@ def test_primarios_sin_colision_beer_lambert(energia):
 
 
 def test_interfaz_no_vuelve_a_muestrear_tau():
-    # agua dividida en dos capas iguales: misma secuencia aleatoria -> mismas historias
     dividido = phantom_multicapa([("agua", 3.7), ("agua", 6.3)])
     h1, d1 = correr(AGUA, 60, 200, semilla=9)
     h2, d2 = correr(dividido, 60, 200, semilla=9)
@@ -89,7 +87,6 @@ def test_interfaz_no_vuelve_a_muestrear_tau():
 
 
 def test_atenuacion_en_dos_materiales():
-    # P(primera interacción más allá de z) = exp(-mu1 z1 - mu2 (z - z1)) para z > z1
     p = phantom_multicapa([("adiposo", 2), ("hueso_cortical", 8)])
     n, energia = 4000, 60
     historias, _ = correr(p, energia, n, semilla=2)

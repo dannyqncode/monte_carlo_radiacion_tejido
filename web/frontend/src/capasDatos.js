@@ -24,7 +24,6 @@ export const totalCapas = (capas) =>
 export const capasParaApi = (capas) =>
   capas.map((c) => ({ material: c.material, espesor_cm: Number(c.espesor) }))
 
-// Bandas de color por capa para las gráficas en profundidad; capas = [[material, espesor], ...]
 export function bandasCapas(capas) {
   if (capas.length < 2) return []
   let z = 0

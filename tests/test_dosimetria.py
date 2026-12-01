@@ -22,13 +22,13 @@ def test_masas_agua():
     m = MallaVoxeles(phantom_homogeneo(), 10, 10, 10)
     masas = m.masas_kg()
     assert masas.shape == (10, 10, 10)
-    assert masas == pytest.approx(np.full((10, 10, 10), 1e-3))  # 1 cm3 de agua = 1 g
-    assert masas.sum() == pytest.approx(1.0)                   # 1000 cm3 = 1 kg
+    assert masas == pytest.approx(np.full((10, 10, 10), 1e-3))
+    assert masas.sum() == pytest.approx(1.0)
 
 
 def test_masas_multicapa_con_voxel_mixto():
     p = phantom_multicapa([("adiposo", 1.5), ("hueso_cortical", 8.5)])
-    m = MallaVoxeles(p, 1, 1, 5)  # vóxeles de 10 x 10 x 2 cm
+    m = MallaVoxeles(p, 1, 1, 5)
     masa_z = m.masas_kg()[0, 0]
     assert masa_z[0] == pytest.approx(100 * (0.95 * 1.5 + 1.92 * 0.5) * 1e-3)
     assert masa_z[1] == pytest.approx(100 * 1.92 * 2 * 1e-3)

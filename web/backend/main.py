@@ -1,4 +1,3 @@
-
 import math
 import os
 import sys
@@ -12,7 +11,6 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 
-# Localizar el proyecto científico original
 RAIZ_PROYECTO = Path(__file__).resolve().parents[2]
 RUTA_SRC = RAIZ_PROYECTO / "src"
 
@@ -25,13 +23,11 @@ if str(RAIZ_PROYECTO) not in sys.path:
 if str(Path(__file__).parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).parent))
 
-# Importar el motor Monte Carlo original
 import numpy as np
 
 from simulacion import ConfiguracionSimulacion, simular
 from materiales import cargar_material, materiales_disponibles
 
-# Funciones para generar las trayectorias reales de los fotones
 from animacion import NOMBRES, trayectorias
 from anatomia import PARTES_ANATOMICAS
 from trabajos import Trabajos
@@ -44,8 +40,6 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Direcciones desde las que se permite usar la API. En la nube se definen con la
-# variable de entorno ORIGENES_PERMITIDOS (separadas por comas).
 ORIGENES_PERMITIDOS = os.environ.get(
     "ORIGENES_PERMITIDOS", "http://localhost:5173,http://127.0.0.1:5173"
 ).split(",")
@@ -108,7 +102,6 @@ class SolicitudPhantom(SolicitudHaz):
         return [(c.material, c.espesor_cm) for c in self.capas]
 
 
-# Parámetros que recibirá la plataforma
 class SolicitudSimulacion(SolicitudPhantom):
     n_fotones: int = Field(default=1000, ge=2, le=100000)
     semilla: int = 12345
@@ -151,8 +144,6 @@ def validacion_beer_lambert(resultado, capas, energia_kev, modelo_rayleigh="thom
     simulado = np.array([(z_primera > zi).mean() for zi in z])
     teorico = np.exp([-(mus * np.clip(zi - inicios, 0, espesores)).sum() for zi in z])
     sigma = np.sqrt(teorico * (1 - teorico) / n)
-    # Prueba única e independiente: primarios que atraviesan todo el espesor sin
-    # interactuar (los puntos de la curva están correlacionados entre sí).
     t_sim = float(np.isinf(z_primera).mean())
     t_teo = float(np.exp(-tau_total))
     t_sigma = float(np.sqrt(t_teo * (1 - t_teo) / n))
@@ -205,7 +196,6 @@ def casos_calculados():
             "visor_materiales": (RAIZ_PROYECTO / "figuras" / "visores_3d" / "materiales_y_muslo.html").exists()}
 
 
-# Figuras y visores 3D generados por partes/ (solo lectura)
 for carpeta in ("anatomia", "visores_3d"):
     app.mount(f"/figuras/{carpeta}", StaticFiles(directory=RAIZ_PROYECTO / "figuras" / carpeta, check_dir=False),
               name=f"figuras_{carpeta}")
@@ -228,26 +218,20 @@ def calcular_simulacion(solicitud, progreso=None):
         **solicitud.opciones()
     )
 
-    # Ejecutar el motor Monte Carlo original
     resultado = simular(configuracion, progreso)
 
-    # Obtener el resumen general
     resumen = resultado.resumen()
 
-    # Obtener el perfil de dosis en profundidad
     z, dosis, incertidumbre = resultado.perfil_z()
 
-    # Incorporar los datos científicos a la respuesta web
     resumen["perfil_z"] = {
         "profundidad_cm": z.tolist(),
         "dosis_gy_por_foton": dosis.tolist(),
         "incertidumbre_gy_por_foton": incertidumbre.tolist()
     }
 
-    # Obtener el mapa bidimensional de dosis
     dosis_xy, incertidumbre_xy = resultado.mapa_xy()
 
-    # Calcular los centros de los vóxeles en X e Y
     x = (
         resultado.malla.bordes_x[:-1]
         + resultado.malla.bordes_x[1:]
@@ -258,7 +242,6 @@ def calcular_simulacion(solicitud, progreso=None):
         + resultado.malla.bordes_y[1:]
     ) / 2
 
-    # Incorporar el mapa XY a la respuesta web (matrices indexadas [ix][iy])
     resumen["mapa_xy"] = {
         "x_cm": x.tolist(),
         "y_cm": y.tolist(),
@@ -266,26 +249,20 @@ def calcular_simulacion(solicitud, progreso=None):
         "incertidumbre_gy_por_foton": incertidumbre_xy.tolist()
     }
 
-    # Obtener la distribución tridimensional de dosis
     dosis_3d, incertidumbre_3d = resultado.dosis_3d()
 
-    # Incorporar los cortes de profundidad a la respuesta web.
-    # Las matrices se indexan [ix][iy][iz]; z_cm es el centro de cada corte
-    # (depende del espesor, no siempre es 10 cm / 50).
     resumen["cortes_profundidad"] = {
         "z_cm": resultado.malla.centros[2].tolist(),
         "dosis_gy_por_foton": dosis_3d.tolist(),
         "incertidumbre_gy_por_foton": incertidumbre_3d.tolist()
     }
 
-    # Validación en vivo: primarios sin colisión frente a Beer-Lambert
     resumen["beer_lambert"] = validacion_beer_lambert(
         resultado, capas, solicitud.energia_kev, solicitud.modelo_rayleigh
     )
     return resumen
 
 
-# Ejecutar una simulación Monte Carlo
 @app.post("/simular")
 def ejecutar_simulacion(solicitud: SolicitudSimulacion):
     try:
@@ -327,7 +304,6 @@ def cancelar_simulacion(id_trabajo: str):
     return {"estado": t.estado}
 
 
-# Comparar los cuatro tejidos con los mismos parámetros
 @app.post("/comparar")
 def comparar_tejidos(solicitud: SolicitudComparacion):
     try:
@@ -341,7 +317,7 @@ def comparar_tejidos(solicitud: SolicitudComparacion):
                 capas=[(material, solicitud.espesor_cm)],
                 lado_x_cm=solicitud.lado_cm,
                 lado_y_cm=solicitud.lado_cm,
-                voxeles=(1, 1, 50),  # solo se usa el perfil D(z): basta una columna
+                voxeles=(1, 1, 50),
                 n_trayectorias=0,
                 **opciones,
             ))

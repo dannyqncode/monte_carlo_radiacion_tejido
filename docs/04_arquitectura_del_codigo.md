@@ -10,10 +10,12 @@ pytest.ini         configuración de pytest (el código está en src/, las prueb
 src/               código fuente
 tests/             pruebas automáticas (pytest)
 datos/             datos físicos de NIST, con su fuente en el encabezado de cada archivo
-resultados/        salidas numéricas, una carpeta por material
+resultados/        salidas numéricas: resultados.csv (resumen de los cuatro tejidos) y una carpeta por simulación
 figuras/           figuras PNG y PDF (materiales/, multicapa/, anatomia/, visores_3d/, validacion/, geometria/)
 docs/              esta documentación
 informe/           informe LaTeX (no lo modifica el código)
+poster/            póster 1 (construcción), 2 (validación) y 3 (muslo y cráneo), en LaTeX y PDF
+web/               página web interactiva, complemento de uso académico
 ```
 
 ### Organización de las salidas
@@ -140,7 +142,7 @@ Otras opciones: `--energia`, `--lado`, `--semilla`, `--voxeles`, `--radio-haz`, 
 
 ## Dependencias
 
-Python 3.13, NumPy 2.2, SciPy 1.15 (solo para el p-valor de χ² en pruebas y validación), Matplotlib 3.10 y pytest 9.1. `tkinter` viene incluido con Python. No se instaló ningún paquete adicional.
+Python 3.13, NumPy 2.2, SciPy 1.15 (solo para el p-valor de χ² en pruebas y validación), Matplotlib 3.10, Pillow 11.2 (animaciones GIF y logo del póster) y pytest 9.1. Los visores 3D usan además Plotly 7.1. `tkinter` viene incluido con Python. Los comandos de instalación están en el README principal; la página web tiene sus propias dependencias.
 
 ## Rendimiento medido (60 keV, bloque de 10 cm, vóxeles 20 × 20 × 50)
 

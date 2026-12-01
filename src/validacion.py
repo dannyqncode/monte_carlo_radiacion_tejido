@@ -82,7 +82,7 @@ def validar_beer_lambert(energias=(20, 60, 100, 300), n=20_000, semilla=101) -> 
         for z, s, t, sg in zip(zs, sobrevive, teorico, sigma):
             filas.append({"energia_kev": e, "z_cm": z, "simulado": s, "beer_lambert": t,
                           "error_relativo": s / t - 1, "z_score": (s - t) / sg})
-        # transmisión total (con dispersados) frente a primarios: no son la misma magnitud
+
         transmitidos = r.escapes["transmitidos_z_max"] / n
         filas.append({"energia_kev": e, "z_cm": "transmision_total_z10", "simulado": transmitidos,
                       "beer_lambert": math.exp(-mu * 10), "error_relativo": transmitidos / math.exp(-mu * 10) - 1,
@@ -174,8 +174,6 @@ def sensibilidad_rayleigh(energias=(20, 60), n=20_000, semilla=106) -> list[dict
                           "D_primer_cm_gy": d[0], "D_primer_cm_error_gy": s[0]})
     return filas
 
-
-# --- figuras -----------------------------------------------------------------
 
 def _figura_beer_lambert(curvas):
     fig, ax = plt.subplots(figsize=(7, 5))

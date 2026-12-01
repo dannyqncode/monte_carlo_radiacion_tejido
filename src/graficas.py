@@ -24,7 +24,6 @@ ESTILO = {DENTRO: ("tab:green", "o"), FRONTERA: ("tab:orange", "s"), FUERA: ("ta
 
 def aristas(caja):
     vertices = list(product(*caja.limites()))
-    # dos vértices forman arista si difieren en una sola coordenada
     return [(a, b) for a, b in combinations(vertices, 2)
             if sum(i != j for i, j in zip(a, b)) == 1]
 
@@ -68,8 +67,6 @@ def dibujar(caja, puntos=PUNTOS):
     fig.suptitle(f"Caja {caja.lx:g} × {caja.ly:g} × {caja.lz:g} cm (sin material asignado)")
     return fig, clases
 
-
-# --- Figuras de la simulación ------------------------------------------------
 
 NOTA_DOSIS = "deposición local, sin transporte de electrones"
 COLOR_EVENTO = {"compton": "tab:blue", "rayleigh": "tab:green", "fotoelectrico": "tab:red",

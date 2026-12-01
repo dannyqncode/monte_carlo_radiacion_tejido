@@ -71,9 +71,9 @@ def test_orden_de_pintado_y_restricciones():
     L.pintar(L.elipsoide((1.8, 0, 0), (0.5, 0.5, 0.5)), "adiposo", solo_sobre=["agua"])
     ph = L.phantom()
     assert ph.material_en(0, 0, 0) == "hueso_cortical"
-    assert ph.organos[ph.indice(0, 0, 0)] == 0                 # el hueso quitó la etiqueta del órgano
-    assert ph.material_en(1.45, 0, 0) == "adiposo"             # dentro del agua
-    assert ph.material_en(1.9, 0, 0) == "aire"                 # fuera del agua no se pintó
+    assert ph.organos[ph.indice(0, 0, 0)] == 0
+    assert ph.material_en(1.45, 0, 0) == "adiposo"
+    assert ph.material_en(1.9, 0, 0) == "aire"
     assert ph.material_en(0, 0, 1.0) == "agua"
 
 

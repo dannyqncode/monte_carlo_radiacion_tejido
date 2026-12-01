@@ -12,14 +12,14 @@ from interacciones import (COMPTON, FOTOELECTRICO, RAYLEIGH, interactuar, probab
                            seleccionar_proceso, validar_modelo_rayleigh)
 from phantom import Phantom
 
-MAX_CRUCES_POR_VUELO = 10_000  # protección contra ciclos en las fronteras
+MAX_CRUCES_POR_VUELO = 10_000
 
 
 @dataclass(frozen=True)
 class OpcionesTransporte:
-    corte_kev: float = 1.0             # bajo esta energía el fotón se deposita localmente
+    corte_kev: float = 1.0
     max_interacciones: int = 1000
-    modelo_rayleigh: str = "thomson"   # "thomson" (aproximación) u "omitir"
+    modelo_rayleigh: str = "thomson"
 
     def __post_init__(self):
         if self.corte_kev < ENERGIA_MIN_KEV:
@@ -33,12 +33,12 @@ class OpcionesTransporte:
 class HistoriaFoton:
     """Resumen energético de una historia (keV)."""
     energia_inicial: float
-    depositada: float = 0.0            # transferida a electrones + corte, depositada localmente
+    depositada: float = 0.0
     transferida_fotoelectrico: float = 0.0
     transferida_compton: float = 0.0
     depositada_corte: float = 0.0
     escapada: float = 0.0
-    no_contabilizada: float = 0.0      # límite de eventos o error numérico
+    no_contabilizada: float = 0.0
     eventos: dict = field(default_factory=lambda: {FOTOELECTRICO: 0, COMPTON: 0, RAYLEIGH: 0})
     z_primera_interaccion: float = math.inf
     z_salida: float | None = None
@@ -70,9 +70,9 @@ def transportar_foton(foton: Foton, phantom: Phantom, rng, opciones: OpcionesTra
 
         energia = foton.energia_kev
         mu = phantom.capas[capa].material.coeficientes_lineales(energia)
-        tau = -math.log(1.0 - rng.random())  # 1 - xi está en (0, 1]: nunca ln(0)
+        tau = -math.log(1.0 - rng.random())
 
-        # vuelo: puede cruzar varias capas antes de interactuar
+
         escapa = False
         for _ in range(MAX_CRUCES_POR_VUELO):
             r, u = foton.posicion, foton.direccion
@@ -102,7 +102,7 @@ def transportar_foton(foton: Foton, phantom: Phantom, rng, opciones: OpcionesTra
             foton.terminar(ESCAPADO)
             break
 
-        # interacción en el punto alcanzado
+
         r = tuple(foton.posicion.tolist())
         proceso = seleccionar_proceso(probabilidades(*mu, incluir_rayleigh=incluir_r), rng.random())
         resultado = interactuar(proceso, energia, tuple(foton.direccion.tolist()), rng)

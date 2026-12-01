@@ -43,10 +43,10 @@ class Material:
         self.densidad = float(densidad)      # g/cm3
         self.composicion = dict(composicion)  # Z -> fracción de masa
         self.energias_kev = energias_kev
-        self.coef_masicos = coef_masicos      # tal como vienen de XCOM
+        self.coef_masicos = coef_masicos
         self._log_e = np.log(energias_kev)
         self._log_coef = {p: np.log(coef_masicos[p]) for p in PARCIALES}
-        # copias en listas para la consulta escalar rápida del transporte
+
         self._log_e_lista = self._log_e.tolist()
         self._log_coef_listas = [self._log_coef[p].tolist() for p in PARCIALES]
 

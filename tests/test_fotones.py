@@ -69,7 +69,7 @@ def test_actualizar_energia():
     assert f.energia_kev == 45.5
     with pytest.raises(ValueError):
         f.energia_kev = 0.5
-    assert f.energia_kev == 45.5  # un valor rechazado no cambia el estado
+    assert f.energia_kev == 45.5
 
 
 def test_copias_no_modifican_el_estado():

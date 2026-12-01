@@ -135,7 +135,7 @@ class Transporte:
             if not (x0 <= x < x1 and y0 <= y < y1 and z0 <= z < z1):
                 tally.escapada += energia
                 estado = "escapado"
-                if recorrido is not None:      # retrocede hasta la cara por la que salió
+                if recorrido is not None:
                     b = distancia_entrada(ph.minimos, ph.maximos, (x, y, z), (-ux, -uy, -uz)) or 0.0
                     recorrido.append((x - b * ux, y - b * uy, z - b * uz, energia, "escapado"))
                 break
@@ -143,7 +143,7 @@ class Transporte:
             n = i * px + j * py + k
             m = mat[n]
             if rng.random() * mu_max >= totales[m]:
-                continue                                   # colisión ficticia
+                continue
             mu_r, mu_c, mu_f = mus[m]
             xi = rng.random() * totales[m]
             proceso = FOTOELECTRICO if xi < mu_f else COMPTON if xi < mu_f + mu_c else RAYLEIGH

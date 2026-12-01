@@ -25,8 +25,6 @@ def chi2_p(muestras, densidad, n_bins=40):
     return stats.chi2.sf(chi2, n_bins - 1)
 
 
-# --- probabilidades y selección ----------------------------------------------
-
 @pytest.mark.parametrize("energia", [1, 20, 60, 300])
 def test_probabilidades_suman_uno(energia):
     mu = agua().coeficientes_lineales(energia)
@@ -58,24 +56,21 @@ def test_seleccion_extremos():
     probs = {FOTOELECTRICO: 0.5, COMPTON: 0.5, RAYLEIGH: 0.0}
     assert seleccionar_proceso(probs, 0.0) == FOTOELECTRICO
     assert seleccionar_proceso(probs, 0.999999999999) == COMPTON
-    assert seleccionar_proceso(probs, 1.0) == COMPTON  # nunca un proceso con P = 0
+    assert seleccionar_proceso(probs, 1.0) == COMPTON
 
-
-# --- Compton -----------------------------------------------------------------
 
 def test_energia_compton_casos_limite():
-    assert energia_compton(100, 1) == 100                                  # theta = 0
-    assert energia_compton(MEC2, -1) == pytest.approx(MEC2 / 3)            # retrodispersión, E = m_e c^2
-    assert energia_compton(100, 0) == pytest.approx(100 / (1 + 100 / MEC2))  # 90 grados
+    assert energia_compton(100, 1) == 100
+    assert energia_compton(MEC2, -1) == pytest.approx(MEC2 / 3)
+    assert energia_compton(100, 0) == pytest.approx(100 / (1 + 100 / MEC2))
 
 
 def test_klein_nishina_limites():
     assert klein_nishina_relativa(100, 1) == pytest.approx(2)
-    # E << m_e c^2: Klein-Nishina tiende a Thomson, 1 + cos^2
     for mu in (-1, -0.3, 0, 0.5):
         assert klein_nishina_relativa(1e-6, mu) == pytest.approx(1 + mu * mu, rel=1e-6)
     mus = np.linspace(-1, 1, 1001)
-    assert max(klein_nishina_relativa(300, m) for m in mus) <= 2  # cota del rechazo
+    assert max(klein_nishina_relativa(300, m) for m in mus) <= 2
 
 
 @pytest.mark.parametrize("energia", [1, 20, 100, 300])
@@ -84,14 +79,12 @@ def test_muestreo_klein_nishina(energia):
     muestras = np.array([muestrear_cos_compton(energia, rng) for _ in range(100_000)])
     densidad = np.vectorize(lambda m: klein_nishina_relativa(energia, m))
     assert chi2_p(muestras, densidad) > 1e-3
-    # cos(theta) medio frente a la integral numérica
     x = np.linspace(-1, 1, 20001)
     media = np.trapezoid(x * densidad(x), x) / np.trapezoid(densidad(x), x)
     assert muestras.mean() == pytest.approx(media, abs=5 * muestras.std() / math.sqrt(len(muestras)))
 
 
 def test_muestreo_no_es_uniforme():
-    # a 300 keV Klein-Nishina favorece ángulos hacia delante: <cos theta> > 0
     rng = np.random.default_rng(11)
     assert np.mean([muestrear_cos_compton(300, rng) for _ in range(20_000)]) > 0.2
 
@@ -100,10 +93,8 @@ def test_muestreo_thomson():
     rng = np.random.default_rng(12)
     m = np.array([muestrear_cos_thomson(rng) for _ in range(100_000)])
     assert chi2_p(m, lambda x: 1 + x * x) > 1e-3
-    assert np.mean(m * m) == pytest.approx(0.4, abs=0.005)  # <cos^2> = 0.4 para 1 + cos^2
+    assert np.mean(m * m) == pytest.approx(0.4, abs=0.005)
 
-
-# --- rotación ----------------------------------------------------------------
 
 def test_rotacion_conserva_norma_y_angulo():
     rng = np.random.default_rng(5)
@@ -117,14 +108,11 @@ def test_rotacion_conserva_norma_y_angulo():
 
 
 def test_azimut_uniforme():
-    # promediando phi, la nueva dirección media es cos(theta) * u
     u = tuple(np.array([1, 2, 2]) / 3)
     phis = np.linspace(0, 2 * math.pi, 3600, endpoint=False)
     media = np.mean([rotar_direccion(u, 0.3, p) for p in phis], axis=0)
     assert media == pytest.approx(0.3 * np.array(u), abs=1e-9)
 
-
-# --- interactuar -------------------------------------------------------------
 
 def test_fotoelectrico_absorbe_todo():
     r = interactuar(FOTOELECTRICO, 40, (0, 0, 1), np.random.default_rng(0))
@@ -140,7 +128,6 @@ def test_compton_conserva_energia(energia):
         r = interactuar(COMPTON, energia, u, rng)
         assert r.energia_final_kev + r.energia_transferida_kev == pytest.approx(energia, rel=1e-14)
         assert energia / (1 + 2 * energia / MEC2) <= r.energia_final_kev <= energia
-        # el ángulo de la dirección final es coherente con la energía final
         cos_t = r.direccion_final[2]
         assert r.energia_final_kev == pytest.approx(energia_compton(energia, cos_t), rel=1e-9)
 

@@ -7,10 +7,10 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-import numpy as np  # noqa: E402
-import plotly.graph_objects as go  # noqa: E402
+import numpy as np
+import plotly.graph_objects as go
 
-from animacion import (CASOS, COLOR_FOTON, FONDO_TEJIDO, NOMBRES, PAUSA_FINAL, VELOCIDAD,  # noqa: E402
+from animacion import (CASOS, COLOR_FOTON, FONDO_TEJIDO, NOMBRES, PAUSA_FINAL, VELOCIDAD,
                        geometria, posicion, trayectorias)
 
 COLOR_EVENTO = {"compton": "#1f77b4", "rayleigh": "#2ca02c", "fotoelectrico": "#d62728"}
@@ -152,7 +152,7 @@ def construir(materiales, n_fotones, energia_kev, semilla):
         title=dict(text=resumenes[materiales[0]], x=0.5, y=0.97, font=dict(size=18)),
         height=780, template="plotly_white", font=dict(family="Arial", size=13),
         scene=dict(xaxis=dict(title="x (cm)", range=[-6, 6]), yaxis=dict(title="y (cm)", range=[-6, 6]),
-                   zaxis=dict(title="z, profundidad (cm)", range=[10.5, -3.5]),  # profundidad hacia abajo
+                   zaxis=dict(title="z, profundidad (cm)", range=[10.5, -3.5]),
                    aspectmode="manual", aspectratio=dict(x=1, y=1, z=1.15),
                    camera=camara["Perspectiva"]),
         legend=dict(orientation="h", x=0.5, xanchor="center", y=-0.02),
@@ -166,8 +166,6 @@ def construir(materiales, n_fotones, energia_kev, semilla):
                           font=dict(size=11, color=GRIS))],
     )
 
-    # La animación la manejan controles HTML propios (menú, botones y barra) con Plotly.restyle:
-    # es más fiable que el sistema de fotogramas de Plotly para gráficos 3D.
     def a_json(d):
         trazas = [d["lineas"], d["cabezas"]] + [d[e] for e in COLOR_EVENTO] + [d["escapes"]]
         return [{"x": [redondear(v) for v in t[0]], "y": [redondear(v) for v in t[1]],

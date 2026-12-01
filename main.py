@@ -9,15 +9,15 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
-matplotlib.use("Agg")  # solo guardar figuras, sin ventanas
+matplotlib.use("Agg")
 
-from dialogo import miles  # noqa: E402
-from graficas import figuras_simulacion  # noqa: E402
-from materiales import materiales_disponibles  # noqa: E402
-from phantom import leer_capas  # noqa: E402
-from simulacion import ConfiguracionSimulacion, SimulacionCancelada, simular  # noqa: E402
+from dialogo import miles
+from graficas import figuras_simulacion
+from materiales import materiales_disponibles
+from phantom import leer_capas
+from simulacion import ConfiguracionSimulacion, SimulacionCancelada, simular
 
 
 def argumentos(argv=None):

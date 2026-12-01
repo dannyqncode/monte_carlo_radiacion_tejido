@@ -2745,9 +2745,8 @@ El núcleo del transporte se muestra en el Código~\ref{lst:transporte}. Para ca
 while foton.activo:
     energia = foton.energia_kev
     mu = phantom.capas[capa].material.coeficientes_lineales(energia)
-    tau = -math.log(1.0 - rng.random())  # 1 - xi esta en (0, 1]
+    tau = -math.log(1.0 - rng.random())
 
-    # vuelo: puede cruzar varias capas antes de interactuar
     for _ in range(MAX_CRUCES_POR_VUELO):
         r, u = foton.posicion, foton.direccion
         d_salida = distancia_a_salida(caja, r, u)
@@ -2759,9 +2758,8 @@ while foton.activo:
             break
         foton.mover(d_frontera)
         tau = max(tau - mu_t * d_frontera, 0.0)
-        ...  # pasa a la capa siguiente o el foton escapa
+        ...
 
-    # interaccion en el punto alcanzado
     r = tuple(foton.posicion.tolist())
     proceso = seleccionar_proceso(probabilidades(*mu, incluir_rayleigh=incluir_r), rng.random())
     resultado = interactuar(proceso, energia, tuple(foton.direccion.tolist()), rng)
@@ -2906,7 +2904,7 @@ for proceso in PROCESOS:
     acumulada += probs[proceso]
     if xi < acumulada:
         return proceso
-return next(p for p in reversed(PROCESOS) if probs[p] > 0)  # xi ~ 1 por redondeo
+return next(p for p in reversed(PROCESOS) if probs[p] > 0)
 \end{lstlisting}
 
 \textbf{Energía tras la dispersión Compton.} La conservación de la energía y el momento, con un electrón libre y en reposo, da
@@ -2973,7 +2971,7 @@ a = math.sqrt(1 - uz * uz)
 nx = sen_theta * (ux * uz * cp - uy * sp) / a + ux * cos_theta
 ny = sen_theta * (uy * uz * cp + ux * sp) / a + uy * cos_theta
 nz = -sen_theta * cp * a + uz * cos_theta
-n = math.sqrt(nx * nx + ny * ny + nz * nz)  # corrige el redondeo acumulado
+n = math.sqrt(nx * nx + ny * ny + nz * nz)
 return nx / n, ny / n, nz / n
 \end{lstlisting}
 
@@ -3035,9 +3033,9 @@ y continúa con el coeficiente del nuevo material. Se usa $1-\xi$ porque \texttt
 
 \begin{lstlisting}[language=Python, firstnumber=72, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/transporte.py}, líneas 72--93. Vuelo del fotón hasta la siguiente interacción, función \texttt{transportar\_foton}. Ecuación~\eqref{eq:imp-distancia} en las líneas 73 y 84; Ecuación~\eqref{eq:imp-tau} en la 87.}, label={lst:vuelo}]
 mu = phantom.capas[capa].material.coeficientes_lineales(energia)
-tau = -math.log(1.0 - rng.random())  # 1 - xi está en (0, 1]: nunca ln(0)
+tau = -math.log(1.0 - rng.random())
 
-# vuelo: puede cruzar varias capas antes de interactuar
+
 escapa = False
 for _ in range(MAX_CRUCES_POR_VUELO):
     r, u = foton.posicion, foton.direccion
@@ -3062,8 +3060,7 @@ La línea 73 sortea $\tau$. Las líneas 79 a 81 comparan la distancia a la salid
 
 Cuando el fotón llega al punto de interacción, se elige el proceso, se calcula su resultado y se deposita la energía:
 
-\begin{lstlisting}[language=Python, firstnumber=105, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/transporte.py}, líneas 105--126. Interacción, depósito de la energía y preparación del siguiente vuelo, función \texttt{transportar\_foton}.}, label={lst:interaccion}]
-# interacción en el punto alcanzado
+\begin{lstlisting}[language=Python, firstnumber=106, literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1, caption={\texttt{src/transporte.py}, líneas 106--126. Interacción, depósito de la energía y preparación del siguiente vuelo, función \texttt{transportar\_foton}.}, label={lst:interaccion}]
 r = tuple(foton.posicion.tolist())
 proceso = seleccionar_proceso(probabilidades(*mu, incluir_rayleigh=incluir_r), rng.random())
 resultado = interactuar(proceso, energia, tuple(foton.direccion.tolist()), rng)
@@ -3277,7 +3274,7 @@ while True:
     if not (x0 <= x < x1 and y0 <= y < y1 and z0 <= z < z1):
         tally.escapada += energia
         estado = "escapado"
-        if recorrido is not None:      # retrocede hasta la cara por la que salió
+        if recorrido is not None:
             b = distancia_entrada(ph.minimos, ph.maximos, (x, y, z), (-ux, -uy, -uz)) or 0.0
             recorrido.append((x - b * ux, y - b * uy, z - b * uz, energia, "escapado"))
         break
@@ -3285,7 +3282,7 @@ while True:
     n = i * px + j * py + k
     m = mat[n]
     if rng.random() * mu_max >= totales[m]:
-        continue                                   # colisión ficticia
+        continue
 \end{lstlisting}
 
 Las colisiones reales usan la misma función \texttt{interactuar} de la etapa 4.

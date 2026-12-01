@@ -12,13 +12,13 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class HazTC:
     energia_kev: float
-    z_min_cm: float                      # rango del centro del corte, medido en el plano del gantry
+    z_min_cm: float
     z_max_cm: float
-    ancho_corte_cm: float = 1.0          # colimación en z, en el isocentro
-    angulo_grados: float | None = None   # None: el tubo gira 360°; un número: haz fijo
-    inclinacion_grados: float = 0.0      # inclinación del gantry; > 0 sube el lado anterior del corte
-    ancho_abanico_cm: float = 24.0       # campo en el isocentro
-    distancia_foco_cm: float = 54.0      # foco-isocentro
+    ancho_corte_cm: float = 1.0
+    angulo_grados: float | None = None
+    inclinacion_grados: float = 0.0
+    ancho_abanico_cm: float = 24.0
+    distancia_foco_cm: float = 54.0
     isocentro_cm: tuple[float, float, float] = (0.0, 0.0, 0.0)
 
     def __post_init__(self):
@@ -49,6 +49,5 @@ class HazTC:
         u = [v / n for v in u]
         a = math.radians(self.inclinacion_grados)
         ca, sa = math.cos(a), math.sin(a)
-        # giro alrededor de x: el lado anterior (y > 0) sube con a > 0, z' = y sen a + z cos a
-        rot = lambda v: (v[0], v[1] * ca - v[2] * sa, v[1] * sa + v[2] * ca)  # noqa: E731
+        rot = lambda v: (v[0], v[1] * ca - v[2] * sa, v[1] * sa + v[2] * ca)
         return tuple(p + o for p, o in zip(rot(foco), self.isocentro_cm)), rot(u)

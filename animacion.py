@@ -6,27 +6,27 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "src"))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib.animation import FuncAnimation, PillowWriter  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.animation import FuncAnimation, PillowWriter
 
-from partes.muslo import CAPAS as CAPAS_MULTICAPA, LADO as LADO_MULTICAPA  # noqa: E402
-from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
+from partes.muslo import CAPAS as CAPAS_MULTICAPA, LADO as LADO_MULTICAPA
+from simulacion import ConfiguracionSimulacion, simular
 
 NOMBRES = {"agua": "Agua", "adiposo": "Tejido adiposo", "musculo": "Músculo", "hueso_cortical": "Hueso cortical"}
 CASOS = {**NOMBRES, "multicapa": "Phantom multicapa"}
 FONDO_TEJIDO = {"agua": "#d6eaf8", "adiposo": "#fdebd0", "musculo": "#f5b7b1", "hueso_cortical": "#e5e7e9"}
 COLOR_EVENTO = {"compton": "tab:blue", "rayleigh": "tab:green", "fotoelectrico": "tab:red"}
-COLOR_FOTON = "#e2a229"      # dorado del póster
+COLOR_FOTON = "#e2a229"
 VELOCIDAD = 0.45             # cm por fotograma (solo visual)
-SEPARACION = 2               # fotogramas entre la entrada de un fotón y el siguiente
-PAUSA_FINAL = 25             # fotogramas quietos al final
+SEPARACION = 2
+PAUSA_FINAL = 25
 
 
-PARTES = {}                  # partes del cuerpo por capas: nombre -> (capas, lado)
+PARTES = {}
 
 
 def registrar_parte(parte, titulo, capas, lado):
@@ -155,13 +155,12 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
     fotones, inicio, n_frames, terminaciones = trayectorias(material, n_fotones, energia_kev, semilla)
     capas, lado, prof = geometria(material)
     m = lado / 2
-    altura = lambda z: prof - z  # noqa: E731  (la cara de entrada, z = 0, queda arriba)
+    altura = lambda z: prof - z
 
     fig = plt.figure(figsize=(7, 7.4), dpi=90)
     ax = fig.add_axes([0.0, 0.1, 1.0, 0.8], projection="3d")
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
-    # bloque de tejido: caras translúcidas y aristas
     caras = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]]
     z0 = 0.0
     for tejido, e in capas:
@@ -170,7 +169,7 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
                                              edgecolor="#52514e", linewidths=0.8,
                                              alpha=0.18 if len(capas) == 1 else 0.09, zorder=1))
         z0 += e
-    ax.computed_zorder = len(capas) == 1  # con varias capas, los fotones siempre por encima
+    ax.computed_zorder = len(capas) == 1
     for x in (-0.9, 0, 0.9):
         ax.plot([x, x], [0, 0], [prof + 3, prof + 0.2], color=COLOR_FOTON, lw=2.2)
         ax.plot([x], [0], [prof + 0.4], "v", color=COLOR_FOTON, ms=7)
@@ -180,7 +179,7 @@ def animar_3d(material, n_fotones, energia_kev, semilla):
     marcas_z = np.arange(0, prof + 1e-9, 2 if prof <= 10 else 4)
     ax.set_zticks(prof - marcas_z, labels=[f"{p:g}" for p in marcas_z])
     ax.set_box_aspect((lado + 2, lado + 2, prof + 3))
-    ax.grid(False)  # sin cuadrícula ni paredes grises: el bloque de tejido es la referencia
+    ax.grid(False)
     for eje in (ax.xaxis, ax.yaxis, ax.zaxis):
         eje.set_pane_color((1, 1, 1, 0))
     fig.suptitle(f"{CASOS[material]}: {n_fotones} fotones simulados (3D)", fontsize=14, fontweight="bold", y=0.97)

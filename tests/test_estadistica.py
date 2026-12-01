@@ -16,12 +16,11 @@ def test_media_y_error_contra_numpy():
 
 
 def test_historia_agrupa_varias_contribuciones():
-    # dos depósitos de 1 en la misma historia cuentan como una muestra de 2, no como dos de 1
     t = TallyHistorias(1)
     t.sumar(0, 1.0)
     t.sumar(0, 1.0)
     t.cerrar_historia()
-    t.cerrar_historia()  # historia sin depósitos: contribución 0
+    t.cerrar_historia()
     assert t.suma2[0] == 4
     assert t.media()[0] == 1
     assert t.error_estandar()[0] == pytest.approx(np.std([2, 0], ddof=1) / np.sqrt(2))
@@ -58,4 +57,4 @@ def test_usos_invalidos():
         t.media()
     t.sumar(0, 1.0)
     with pytest.raises(RuntimeError):
-        t.media()  # historia abierta
+        t.media()

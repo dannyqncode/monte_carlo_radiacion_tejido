@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ / "src") not in sys.path:
     sys.path.insert(0, str(RAIZ / "src"))
 
-import matplotlib  # noqa: E402
+import matplotlib
 
 matplotlib.use("Agg")
 

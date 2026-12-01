@@ -3,16 +3,16 @@ from __future__ import annotations
 
 import numpy as np
 
-# Intervalo de los datos XCOM disponibles (datos/*_xcom.csv)
+
 ENERGIA_MIN_KEV = 1.0
 ENERGIA_MAX_KEV = 300.0
 
 ACTIVO = "activo"
-# Razones de terminación
-ABSORBIDO = "absorbido"            # efecto fotoeléctrico
-ESCAPADO = "escapado"              # salió de la geometría
-CORTE = "corte_energia"            # energía bajo el umbral de corte
-LIMITE_EVENTOS = "limite_eventos"  # superó el número máximo de interacciones
+
+ABSORBIDO = "absorbido"
+ESCAPADO = "escapado"
+CORTE = "corte_energia"
+LIMITE_EVENTOS = "limite_eventos"
 ERROR_NUMERICO = "error_numerico"
 RAZONES_TERMINACION = (ABSORBIDO, ESCAPADO, CORTE, LIMITE_EVENTOS, ERROR_NUMERICO)
 
@@ -31,7 +31,7 @@ class Foton:
         self.energia_kev = energia_kev
         self.posicion = posicion
         self.direccion = direccion
-        # lista de (x, y, z, energía, evento) si se pide registrar
+
         self.trayectoria = [] if registrar_trayectoria else None
         self.registrar("inicio")
 
@@ -55,7 +55,7 @@ class Foton:
             raise ValueError(f"energía fuera de {ENERGIA_MIN_KEV:g}-{ENERGIA_MAX_KEV:g} keV: {valor}")
         self._energia_kev = valor
 
-    # Se devuelven copias para que nadie modifique el estado sin pasar por la validación.
+
     @property
     def posicion(self) -> np.ndarray:
         return self._posicion.copy()

@@ -16,16 +16,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from partes.comun import GRIS, RAIZ, cargar_o_calcular, estilo  # noqa: E402
-from partes.animaciones import generar_voxeles, unidades_hounsfield  # noqa: E402
+from partes.comun import GRIS, RAIZ, cargar_o_calcular, estilo
+from partes.animaciones import generar_voxeles, unidades_hounsfield
 
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from cabeza import CRISTALINO, OJO_X, OJO_Y, OJO_Z, RADIO_OJO, construir_cabeza  # noqa: E402
-from dosimetria import KEV_A_J  # noqa: E402
-from fuente_tc import HazTC  # noqa: E402
-from woodcock import TallyVoxel, Transporte  # noqa: E402
+from cabeza import CRISTALINO, OJO_X, OJO_Y, OJO_Z, RADIO_OJO, construir_cabeza
+from dosimetria import KEV_A_J
+from fuente_tc import HazTC
+from woodcock import TallyVoxel, Transporte
 
 VOXEL, SEMILLA, LOTE = 0.1, 2026, 200_000
 RAPIDO = "--rapido" in sys.argv
@@ -34,8 +34,8 @@ ENERGIA_REF = 60.0
 ENERGIAS = (50.0, 60.0, 80.0, 100.0)
 POSICIONES = tuple(np.round(np.arange(-3.0, 5.01, 0.5), 2).tolist())
 INCLINACION = 20.0
-BARRIDO_RECTO = (-3.0, 11.0)       # cubre de la fosa posterior al vértice, y pasa por las órbitas
-BARRIDO_INCLINADO = (-0.6, 10.5)   # mismo encéfalo con el plano inclinado: las órbitas quedan debajo
+BARRIDO_RECTO = (-3.0, 11.0)
+BARRIDO_INCLINADO = (-0.6, 10.5)
 ORGANOS = ("cristalino", "retina", "humor_vitreo", "cerebro")
 NOMBRE = {"cristalino": "Cristalino", "retina": "Retina", "humor_vitreo": "Humor vítreo", "cerebro": "Cerebro"}
 COLOR = {"cristalino": "#1c5cab", "retina": "#c0392b", "humor_vitreo": "#7f8c8d", "cerebro": "#e2a229"}
@@ -61,7 +61,6 @@ def escenarios():
     return e
 
 
-# --- simulación en paralelo ------------------------------------------------------
 _PH = _TR = None
 
 
@@ -129,10 +128,9 @@ def calcular():
     return datos
 
 
-# --- imágenes del fantoma ----------------------------------------------------------
 def cortes(ph, volumen):
     x, y, z = ph.centros()
-    i = lambda a, v: int(np.argmin(abs(a - v)))  # noqa: E731
+    i = lambda a, v: int(np.argmin(abs(a - v)))
     return {"axial": (volumen[:, :, i(z, OJO_Z)].T, [x[0], x[-1], y[0], y[-1]], ("x (cm)", "y (cm)")),
             "sagital": (volumen[i(x, -OJO_X), :, :].T, [y[0], y[-1], z[0], z[-1]], ("y (cm)", "z (cm)")),
             "coronal": (volumen[:, i(y, OJO_Y), :].T, [x[0], x[-1], z[0], z[-1]], ("x (cm)", "z (cm)"))}
@@ -185,7 +183,6 @@ def figura_radiografias(ph):
     guardar(fig, "radiografias")
 
 
-# --- figuras de resultados -----------------------------------------------------------
 def dosis(datos, clave, organo, por_cm=False):
     e = datos["escenarios"][clave]
     d, s = e["dosis_gy_por_foton"][organo]
@@ -262,7 +259,7 @@ def figura_inclinacion(datos, ph):
     g = fig.add_gridspec(1, 3, width_ratios=[1.1, 1.1, 0.95])
     x, y, z = ph.centros()
     xr = x[::2]
-    franja_x = (xr > -OJO_X - 1.0) & (xr < -OJO_X + 1.0)          # 2 cm alrededor del ojo derecho
+    franja_x = (xr > -OJO_X - 1.0) & (xr < -OJO_X + 1.0)
     aire = (reducir(ph.indices == 0) >= 4)[franja_x].all(axis=0).T
     ejes = []
     for k, (clave, inc, rango, t) in enumerate((("inclinacion_0", 0.0, BARRIDO_RECTO, "Gantry recto"),
@@ -304,7 +301,6 @@ def guardar(fig, nombre):
     plt.close(fig)
 
 
-# --- animaciones -------------------------------------------------------------------------
 def capas_3d(ph):
     """(nombre, máscara, color, opacidad) de las superficies que se dibujan en 3D."""
     nombres, o = [m.nombre for m in ph.materiales], ph.organo

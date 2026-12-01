@@ -1,4 +1,3 @@
-// Casos anatómicos ya calculados con los scripts de partes/: muslo (capas) y TC de cráneo (vóxeles).
 import { useEffect, useState } from 'react'
 import Plot from './grafica'
 import { CONFIG, eje, layoutBase } from './estiloGraficas'
@@ -55,7 +54,6 @@ function Animaciones({ parte, d, api }) {
   )
 }
 
-// --- Muslo -----------------------------------------------------------------------
 
 function CasoMuslo({ d, api }) {
   const [energia, setEnergia] = useState(60)
@@ -166,7 +164,6 @@ function CasoMuslo({ d, api }) {
   )
 }
 
-// --- Cráneo -----------------------------------------------------------------------
 
 const ESCENARIOS = [
   ['energia', 'Energía'],
@@ -321,7 +318,6 @@ function CasoCraneo({ d, api }) {
   )
 }
 
-// --- Otras configuraciones ---------------------------------------------------------
 
 function OtrasConfiguraciones({ filas, visor, api }) {
   const p = (x) => `${(100 * x).toFixed(1)} %`

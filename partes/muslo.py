@@ -12,13 +12,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from partes.comun import GRIS, RAIZ, cargar_o_calcular, estilo  # noqa: E402
-from partes.animaciones import generar_capas  # noqa: E402
+from partes.comun import GRIS, RAIZ, cargar_o_calcular, estilo
+from partes.animaciones import generar_capas
 
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
-from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
+from simulacion import ConfiguracionSimulacion, simular
 
 CAPAS = [("adiposo", 1.0), ("musculo", 2.9), ("hueso_cortical", 0.75), ("adiposo", 1.4),
          ("hueso_cortical", 0.75), ("musculo", 8.7), ("adiposo", 1.0)]

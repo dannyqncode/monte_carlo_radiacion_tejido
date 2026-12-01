@@ -1,4 +1,3 @@
-
 import { useEffect, useRef, useState } from 'react'
 import Plot from './grafica'
 import './App.css'
@@ -11,21 +10,17 @@ import { BarraCapas, ConstructorCapas } from './capas'
 import { CasosAnatomicos } from './casos'
 import { MAX_ESPESOR, NOMBRE_TEJIDO, bandasCapas, capasParaApi, crearCapa, totalCapas } from './capasDatos'
 
-// Dirección del backend. Al publicar, se define VITE_API_URL en un archivo .env
 const API = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
 
 const COLOR_EVENTO = { compton: '#1f77b4', rayleigh: '#2ca02c', fotoelectrico: '#d62728' }
 const NOMBRE_EVENTO = { compton: 'Compton', rayleigh: 'Rayleigh', fotoelectrico: 'Fotoeléctrico' }
 
-// El backend envía las matrices como [ix][iy], pero Plotly dibuja z[fila][columna]
-// con las filas en el eje y: hay que transponer para que x e y no se intercambien.
 function transponer(matriz) {
   return matriz?.[0]?.map((_, j) => matriz.map((fila) => fila[j]))
 }
 
 const alturaHaz = (espesor) => Math.max(1, 0.3 * espesor)
 
-// Bloque (aristas), planos entre capas, haz incidente, trayectorias e interacciones
 function trazasTrayectorias(datos) {
   const caja = { x: [], y: [], z: [] }
   const planos = { x: [], y: [], z: [] }
@@ -100,7 +95,6 @@ function App() {
   const [resultado, setResultado] = useState(null)
   const [profundidadSeleccionada, setProfundidadSeleccionada] = useState(0)
   const [error, setError] = useState('')
-    // Estados para la visualización 3D de trayectorias
   const [trayectorias3D, setTrayectorias3D] = useState(null)
   const [casoTrayectorias, setCasoTrayectorias] = useState('configurado')
   const [cargandoTrayectorias, setCargandoTrayectorias] = useState(false)
@@ -131,7 +125,6 @@ function App() {
   const corteDosis = resultado?.cortes_profundidad?.dosis_gy_por_foton
   const profundidades = resultado?.cortes_profundidad?.z_cm ?? []
   const profundidadActual = profundidades[profundidadSeleccionada] ?? 0
-  // corte a la profundidad elegida, transpuesto a [iy][ix] para Plotly
   const corteActual = transponer(corteDosis?.map(
     fila => fila.map(
       columna => columna[profundidadSeleccionada]
@@ -408,8 +401,6 @@ function App() {
 
           {avisoSimulacion && <p className="aviso-pendiente">{avisoSimulacion}</p>}
           {error && <p className="error">{error}</p>}
-
-
 
 
           {resultado && (
@@ -708,7 +699,6 @@ function App() {
                   scene: {
                     xaxis: { title: { text: 'x (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#e2e2e2' },
                     yaxis: { title: { text: 'y (cm)' }, range: [-ladoMostrado / 2 - 1, ladoMostrado / 2 + 1], gridcolor: '#e2e2e2' },
-                    // z es la profundidad: invertida para que el haz entre por arriba
                     zaxis: { title: { text: 'z, profundidad (cm)' }, range: [1.05 * totalMostrado, -1.15 * alturaHaz(totalMostrado)], gridcolor: '#e2e2e2' },
                     aspectmode: 'manual',
                     aspectratio: { x: 1, y: 1, z: Math.min(2.5, Math.max(0.5, 1.15 * totalMostrado / ladoMostrado)) },

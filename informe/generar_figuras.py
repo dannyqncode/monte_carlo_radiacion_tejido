@@ -13,15 +13,15 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
 RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = Path(__file__).resolve().parent / "figuras"
 sys.path.insert(0, str(RAIZ / "src"))
 
-from materiales import cargar_material  # noqa: E402
-from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
+from materiales import cargar_material
+from simulacion import ConfiguracionSimulacion, simular
 
 TEJIDOS = [
     ("adiposo", "Adiposo", "#eb6834"),

@@ -19,7 +19,6 @@ def test_haz_uniforme_en_el_disco():
     p = np.array([muestrear_haz(rng, 1.0) for _ in range(50_000)])
     r2 = (p ** 2).sum(axis=1)
     assert r2.max() <= 1
-    # uniforme en área: P(r < 0.5) = 0.25 y <x> = <y> = 0
     assert np.mean(r2 < 0.25) == pytest.approx(0.25, abs=0.01)
     assert abs(p.mean(axis=0)).max() < 0.01
 
@@ -40,7 +39,6 @@ def test_contadores_consistentes(resultado):
 
 
 def test_tallies_coherentes(resultado):
-    # la energía total es la misma sumada por vóxel, por rebanada z, por columna x-y y en el total
     total = resultado.tally_total.suma[0]
     for t in (resultado.tally_voxel, resultado.tally_z, resultado.tally_xy):
         assert t.suma.sum() == pytest.approx(total)
@@ -54,7 +52,6 @@ def test_dosis_y_unidades(resultado):
     assert energia_j == pytest.approx(resultado.tally_total.media()[0] * KEV_A_J)
     z, dz, sz = resultado.perfil_z()
     assert len(z) == 20 and np.all(dz >= 0) and np.all(sz >= 0)
-    # perfil z: la suma de D * masa de las rebanadas vuelve a dar la energía
     masa_reb = resultado.phantom.masa_rebanadas_g_cm2(resultado.malla.bordes_z) * 100 * 1e-3
     assert (dz * masa_reb).sum() == pytest.approx(energia_j)
 
@@ -99,7 +96,7 @@ def test_aviso_de_progreso():
     simular(ConfiguracionSimulacion(n_fotones=1000, voxeles=(2, 2, 2), n_trayectorias=0),
             progreso=lambda hechos, total: llamadas.append((hechos, total)))
     assert llamadas[0] == (0, 1000) and llamadas[-1] == (1000, 1000)
-    assert len(llamadas) > 100  # ~200 avisos
+    assert len(llamadas) > 100
     assert all(a[0] <= b[0] for a, b in zip(llamadas, llamadas[1:]))
 
 

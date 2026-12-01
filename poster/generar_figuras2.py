@@ -10,16 +10,16 @@ from multiprocessing import Pool
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
-from matplotlib.colors import LogNorm  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.colors import LogNorm
 
-from generar_figuras import RAIZ, SALIDA, TEJIDOS, TINTA, TINTA_SECUNDARIA, estilo, guardar  # noqa: E402
-from simulacion import ConfiguracionSimulacion, simular  # noqa: E402
+from generar_figuras import RAIZ, SALIDA, TEJIDOS, TINTA, TINTA_SECUNDARIA, estilo, guardar
+from simulacion import ConfiguracionSimulacion, simular
 
 sys.path.insert(0, str(RAIZ))
-from animacion import FONDO_TEJIDO, trayectorias  # noqa: E402
-from partes.muslo import CAPAS as CAPAS_MULTICAPA, LADO as LADO_MULTICAPA, NOMBRES as ETIQUETAS  # noqa: E402
+from animacion import FONDO_TEJIDO, trayectorias
+from partes.muslo import CAPAS as CAPAS_MULTICAPA, LADO as LADO_MULTICAPA, NOMBRES as ETIQUETAS
 
 ORDEN = ["adiposo", "agua", "musculo", "hueso_cortical"]
 ENERGIAS = [20, 30, 40, 50, 60, 80, 100, 150, 200, 300]

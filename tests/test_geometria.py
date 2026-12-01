@@ -5,7 +5,6 @@ from geometria import (DENTRO, FRONTERA, FUERA, Caja, clasificar_punto,
                        clasificar_puntos, distancia_a_salida, distancia_borde,
                        esta_dentro)
 
-# -5 <= x <= 5, -5 <= y <= 5, 0 <= z <= 10
 CAJA = Caja(10, 10, 10)
 
 
@@ -35,7 +34,7 @@ def test_dentro(punto):
     (5.1, 0, 5),
     (0, -5.1, 5),
     (6, 6, 12),
-    (0, 0, -5),  # la caja no está centrada en z
+    (0, 0, -5),
 ])
 def test_fuera(punto):
     assert clasificar_punto(CAJA, *punto) == FUERA
@@ -47,15 +46,14 @@ def test_fuera(punto):
     (5, 0, 5),
     (-5, 0, 5),
     (0, 5, 5),
-    (5, 5, 5),     # arista
-    (5, -5, 10),   # vértice
+    (5, 5, 5),
+    (5, -5, 10),
 ])
 def test_frontera(punto):
     assert clasificar_punto(CAJA, *punto) == FRONTERA
 
 
 def test_redondeo():
-    # 0.1 + 0.2 = 0.30000000000000004
     assert clasificar_punto(Caja(0.6, 1, 1), 0.1 + 0.2, 0, 0.5) == FRONTERA
 
 
@@ -83,12 +81,12 @@ def test_entrada_invalida(puntos):
 
 
 @pytest.mark.parametrize("punto, direccion, esperada", [
-    ((0, 0, 0), (0, 0, 1), 10),             # entra por z = 0 y cruza toda la caja
+    ((0, 0, 0), (0, 0, 1), 10),
     ((0, 0, 5), (0, 0, -1), 5),
     ((0, 0, 5), (1, 0, 0), 5),
     ((4, 0, 5), (1, 0, 0), 1),
-    ((0, 0, 5), (0.6, 0.8, 0), 5 / 0.8),     # sale por y = 5 antes que por x = 5
-    ((0, 0, 0), (0, 0, -1), 0),              # en la cara, saliendo
+    ((0, 0, 5), (0.6, 0.8, 0), 5 / 0.8),
+    ((0, 0, 0), (0, 0, -1), 0),
 ])
 def test_distancia_a_salida(punto, direccion, esperada):
     assert distancia_a_salida(CAJA, punto, direccion) == pytest.approx(esperada)

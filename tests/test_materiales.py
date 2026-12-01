@@ -52,14 +52,12 @@ def test_datos_cargados():
 @pytest.mark.parametrize("energia", XCOM_EN_MALLA)
 def test_valores_en_la_malla(energia):
     total, sin_coherente = XCOM_EN_MALLA[energia]
-    # los totales se calculan sumando procesos; difieren del publicado solo por redondeo
     assert AGUA.coef_masico(energia) == pytest.approx(total, rel=1e-3)
     assert AGUA.coef_masico(energia, "total_sin_coherente") == pytest.approx(sin_coherente, rel=1e-3)
 
 
 def test_suma_de_procesos_igual_al_total():
     c = AGUA.coef_masicos
-    # XCOM publica 4 cifras significativas
     assert c["coherente"] + c["incoherente"] + c["fotoelectrico"] == pytest.approx(c["total"], rel=1e-3)
     assert c["incoherente"] + c["fotoelectrico"] == pytest.approx(c["total_sin_coherente"], rel=1e-3)
 
@@ -76,8 +74,6 @@ def test_total_decrece_con_la_energia():
 
 
 def test_interpolacion_log_log():
-    # ln(mu) es lineal en ln(E): en el punto medio logarítmico entre dos nodos
-    # el resultado es la media geométrica de los valores tabulados
     e1, e2 = AGUA.energias_kev[10:12]
     mu1, mu2 = AGUA.coef_masicos["fotoelectrico"][10:12]
     assert AGUA.coef_masico(np.sqrt(e1 * e2), "fotoelectrico") == pytest.approx(np.sqrt(mu1 * mu2), rel=1e-12)
@@ -92,7 +88,6 @@ def test_interpolacion_contra_xcom(energia):
 
 @pytest.mark.parametrize("energia", [1, 10, 100])
 def test_coef_lineal(energia):
-    # mu [1/cm] = mu/rho [cm2/g] * rho [g/cm3]
     total = XCOM_EN_MALLA[energia][0]
     assert AGUA.coef_lineal(energia) == pytest.approx(total * 1.000, rel=1e-3)
 
@@ -117,8 +112,6 @@ def test_proceso_desconocido():
     with pytest.raises(ValueError):
         AGUA.coef_masico(100, "pares")
 
-
-# --- Tejidos ICRU-44 ---------------------------------------------------------
 
 # densidad (g/cm3) de NISTIR 5632, tabla 2
 TEJIDOS = {"adiposo": 0.950, "musculo": 1.050, "hueso_cortical": 1.920}
