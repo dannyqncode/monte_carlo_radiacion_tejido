@@ -70,7 +70,7 @@ class CapaSolicitud(BaseModel):
 
 
 class SolicitudHaz(BaseModel):
-    energia_kev: float = Field(default=60.0, gt=0)
+    energia_kev: float = Field(default=60.0, ge=1, le=300)
     lado_cm: float = Field(default=10.0, ge=2, le=100)
     radio_haz_cm: float = Field(default=1.0, gt=0)
     corte_kev: float = Field(default=1.0, ge=1, le=300)
@@ -104,7 +104,7 @@ class SolicitudPhantom(SolicitudHaz):
 
 class SolicitudSimulacion(SolicitudPhantom):
     n_fotones: int = Field(default=1000, ge=2, le=100000)
-    semilla: int = 12345
+    semilla: int = Field(default=12345, ge=0)
     voxeles: tuple[int, int, int] = (20, 20, 50)
     n_trayectorias: int = Field(default=30, ge=0, le=100)
 
@@ -115,10 +115,11 @@ class SolicitudSimulacion(SolicitudPhantom):
             raise ValueError(f"la malla debe tener entre 1 y {MAX_VOXELES} vóxeles")
         return v
 
+
 class SolicitudComparacion(SolicitudHaz):
     n_fotones: int = Field(default=10000, ge=2, le=20000)
     espesor_cm: float = Field(default=10.0, gt=0, le=100)
-    semilla: int = 12345
+    semilla: int = Field(default=12345, ge=0)
 
 
 def mu_modelo(material, energia_kev, modelo_rayleigh):
@@ -162,7 +163,7 @@ def validacion_beer_lambert(resultado, capas, energia_kev, modelo_rayleigh="thom
 
 class SolicitudTrayectorias(SolicitudPhantom):
     n_fotones: int = Field(default=30, ge=2, le=100)
-    semilla: int = 12345
+    semilla: int = Field(default=12345, ge=0)
 
 
 @app.get("/")

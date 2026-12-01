@@ -1,7 +1,7 @@
 # Materiales disponibles. Densidad y composicion (fraccion de masa por Z):
 # Hubbell y Seltzer, NISTIR 5632, tabla 2 (https://physics.nist.gov/PhysRefData/XrayMassCoef/tab2.html), consultado 2026-11-04.
 # Coeficientes de interaccion: archivo_xcom (NIST XCOM, ver encabezado de cada archivo).
-# menu: si aparece en la ventana de main.py y en la web (los dem·s se usan en los casos de partes/).
+# menu: si aparece en la ventana de main.py y en la web (los dem√°s se usan en los casos de partes/).
 nombre,archivo_xcom,densidad_g_cm3,composicion,descripcion_nist,menu
 agua,agua_xcom.csv,1.000,1:0.111898;8:0.888102,"Water, Liquid",si
 adiposo,adiposo_xcom.csv,0.950,1:0.114;6:0.598;7:0.007;8:0.278;11:0.001;16:0.001;17:0.001,Adipose Tissue (ICRU-44),si

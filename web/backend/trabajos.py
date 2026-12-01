@@ -8,7 +8,7 @@ from simulacion import SimulacionCancelada
 
 MAX_ACTIVOS = 4
 SIMULTANEOS = 2
-ABANDONO_S = 30    # sin consultas durante este tiempo, se detiene
+ABANDONO_S = 120   # sin consultas durante este tiempo, se detiene
 RETENCION_S = 60   # tiempo que se guarda un trabajo ya terminado
 
 

@@ -228,7 +228,7 @@ function GraficaCraneo({ d, escenario }) {
 
 const TEXTO_ESCENARIO = {
   energia: 'Barrido de toda la cabeza (15 cm) con el tubo girando, a 50, 60, 80 y 100 keV.',
-  posicion: 'Un solo corte de 1 cm desplazado de 0,5 en 0,5 cm: la dosis del cristalino depende sobre todo de si el ojo queda dentro del haz.',
+  posicion: 'Un solo corte de 1 cm desplazado de 0.5 en 0.5 cm: la dosis del cristalino depende sobre todo de si el ojo queda dentro del haz.',
   direccion: 'Corte a la altura de los ojos con el haz fijo de frente, desde atrás (atenuado por toda la cabeza) o girando.',
   inclinacion: 'Barrido con el gantry recto (pasa por las órbitas) o inclinado 20° (las órbitas quedan fuera), a igual número de fotones por cm de barrido. Las coberturas del cerebro no son idénticas.'
 }

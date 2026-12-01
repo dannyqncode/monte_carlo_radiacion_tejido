@@ -100,14 +100,14 @@ class Material:
 
 def leer_tabla_xcom(archivo_csv: Path) -> tuple[np.ndarray, dict[str, np.ndarray]]:
     """Lee un CSV de XCOM y devuelve (energías en keV, coeficientes en cm2/g)."""
-    lineas = [l for l in Path(archivo_csv).read_text().splitlines() if not l.startswith("#")]
+    lineas = [l for l in Path(archivo_csv).read_text(encoding="utf-8").splitlines() if not l.startswith("#")]
     tabla = np.genfromtxt(lineas, delimiter=",", names=True)
     energias_kev = tabla["energia_MeV"] * 1000
     return energias_kev, {p: tabla[p] for p in (*PARCIALES, *TOTALES)}
 
 
 def _leer_registro() -> dict[str, dict]:
-    with open(CARPETA_DATOS / "materiales.csv", newline="") as f:
+    with open(CARPETA_DATOS / "materiales.csv", newline="", encoding="utf-8") as f:
         filas = csv.DictReader(l for l in f if not l.startswith("#"))
         return {fila["nombre"]: fila for fila in filas}
 

@@ -176,9 +176,9 @@ def figura_cortes_3d(resultado):
     positivos = d[d > 0]
     norma = LogNorm(vmin=positivos.min(), vmax=positivos.max()) if positivos.size else None
     fig, axs = plt.subplots(1, 3, figsize=(16, 5))
-    _mapa(axs[0], fig, corte_xz, m.bordes_x, m.bordes_z, f"D(x, z) en el vóxel central de y", "Gy por fotón",
+    _mapa(axs[0], fig, corte_xz, m.bordes_x, m.bordes_z, "D(x, z) en el vóxel central de y", "Gy por fotón",
           "x (cm)", "z (cm)", norm=norma)
-    _mapa(axs[1], fig, corte_yz, m.bordes_y, m.bordes_z, f"D(y, z) en el vóxel central de x", "Gy por fotón",
+    _mapa(axs[1], fig, corte_yz, m.bordes_y, m.bordes_z, "D(y, z) en el vóxel central de x", "Gy por fotón",
           "y (cm)", "z (cm)", norm=norma)
     with np.errstate(divide="ignore", invalid="ignore"):
         rel = np.where(corte_xz > 0, 100 * s[:, ny // 2, :] / corte_xz, np.nan)

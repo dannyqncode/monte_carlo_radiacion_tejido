@@ -6,6 +6,7 @@ import {
   BalanceEnergia, BotonesDescarga, ComparacionTejidos, DestinoFotones,
   GraficaInteracciones, SobreModelo, ValidacionBeerLambert
 } from './secciones'
+import { mensajeError } from './errores'
 import { BarraCapas, ConstructorCapas } from './capas'
 import { CasosAnatomicos } from './casos'
 import { MAX_ESPESOR, NOMBRE_TEJIDO, bandasCapas, capasParaApi, crearCapa, totalCapas } from './capasDatos'
@@ -194,7 +195,7 @@ function App() {
         }
       }
     } catch (err) {
-      setError(err.message)
+      setError(mensajeError(err))
     } finally {
       trabajoActual.current = null
       setCargando(false)
@@ -238,7 +239,7 @@ function App() {
       })
 
     } catch (err) {
-      setErrorTrayectorias(err.message)
+      setErrorTrayectorias(mensajeError(err))
     } finally {
       setCargandoTrayectorias(false)
     }
@@ -283,7 +284,7 @@ function App() {
                 type="number"
                 min="1"
                 max="300"
-                step="1"
+                step="0.1"
                 value={energia}
                 onChange={(e) => setEnergia(e.target.value)}
                 required
@@ -306,6 +307,8 @@ function App() {
               Semilla aleatoria
               <input
                 type="number"
+                min="0"
+                step="1"
                 value={semilla}
                 onChange={(e) => setSemilla(e.target.value)}
                 required
@@ -750,7 +753,7 @@ function App() {
         />
         <div className="footer-texto">
           <p>MONTE CARLO · RADIACIÓN EN TEJIDO</p>
-          <p>Plataforma de investigación en física computacional</p>
+          <p>Complemento de uso académico · Herramientas Computacionales para la Física II</p>
         </div>
       </footer>
     </main>

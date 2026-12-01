@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import json
@@ -38,9 +37,10 @@ class ConfiguracionSimulacion:
     def validar(self, phantom: Phantom) -> None:
         if self.n_fotones < 2:
             raise ValueError("se necesitan al menos 2 fotones para estimar incertidumbres")
-        (x0, x1), (y0, y1), _ = phantom.caja.limites()
-        if not 0 < self.radio_haz_cm <= min(x1, y1, -x0, -y0):
-            raise ValueError("el haz debe caber en la cara de entrada")
+        if not self.corte_kev <= self.energia_kev:
+            raise ValueError("el corte de energía no puede superar la energía del haz")
+        if not 0 < self.radio_haz_cm <= min(phantom.caja.lx, phantom.caja.ly) / 2:
+            raise ValueError("el radio del haz debe ser mayor que 0 y caber en la cara de entrada")
 
 
 class SimulacionCancelada(Exception):

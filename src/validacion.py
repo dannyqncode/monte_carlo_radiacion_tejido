@@ -20,7 +20,7 @@ PROCESOS_XCOM = ("coherente", "incoherente", "fotoelectrico", "total")
 
 
 def _leer_csv(nombre: str) -> list[dict]:
-    with open(CARPETA_DATOS / nombre, newline="") as f:
+    with open(CARPETA_DATOS / nombre, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(l for l in f if not l.startswith("#")))
 
 

@@ -45,6 +45,18 @@ def argumentos(argv=None):
         p.error("--energia debe estar entre 1 y 300 keV")
     if a.fotones is not None and a.fotones < 2:
         p.error("--fotones debe ser al menos 2")
+    if a.semilla < 0:
+        p.error("--semilla no puede ser negativa")
+    if min(a.voxeles) < 1:
+        p.error("--voxeles debe tener al menos un vóxel por eje")
+    if a.max_interacciones < 1:
+        p.error("--max-interacciones debe ser al menos 1")
+    if a.trayectorias < 0:
+        p.error("--trayectorias no puede ser negativo")
+    if not 1 <= a.corte <= (300 if a.energia is None else a.energia):
+        p.error("--corte debe estar entre 1 keV y la energía del haz")
+    if a.nombre is not None and (a.nombre in ("", ".", "..") or any(c in '<>:"/\\|?*' for c in a.nombre)):
+        p.error("--nombre debe ser un nombre de carpeta, sin rutas")
     radio = 1.0 if a.radio_haz is None else a.radio_haz
     if not (math.isfinite(radio) and radio > 0):
         p.error("--radio-haz debe ser mayor que 0 cm")

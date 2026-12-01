@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Plot from './grafica'
 import { COLOR_TEJIDO, bandasCapas } from './capasDatos'
+import { mensajeError } from './errores'
 import { CONFIG, eje, layoutBase } from './estiloGraficas'
 
 const COLOR_EVENTO = { compton: '#141414', rayleigh: '#b8b8b8', fotoelectrico: '#6e6e6e' }
@@ -153,7 +154,7 @@ export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
       setDatos(json)
       setParametros(p)
     } catch (err) {
-      setError(err.message)
+      setError(mensajeError(err))
     } finally {
       setCargando(false)
     }
@@ -220,7 +221,7 @@ export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
               <thead>
                 <tr>
                   <th>Tejido</th><th>ρ (g/cm³)</th><th>μ (cm⁻¹)</th><th>Prob. fotoeléctrica</th>
-                  <th>Absorbidos</th><th>Transmitidos</th><th>Retrodispersados</th>
+                  <th>Absorbidos</th><th>Transmitidos</th><th>Retrodispersados</th><th>Laterales</th>
                   <th>Energía depositada por fotón</th><th>Dosis media (Gy/fotón)</th>
                 </tr>
               </thead>
@@ -234,6 +235,7 @@ export function ComparacionTejidos({ api, energia, espesor, semilla, haz }) {
                     <td>{pct(t.absorbidos)}</td>
                     <td>{pct(t.transmitidos)}</td>
                     <td>{pct(t.retrodispersados)}</td>
+                    <td>{pct(t.laterales)}</td>
                     <td>{t.energia_depositada_kev.toFixed(2)} ± {t.error_estandar_kev.toFixed(2)} keV</td>
                     <td>{t.dosis_media_gy_por_foton.toExponential(2)}</td>
                   </tr>
@@ -291,7 +293,7 @@ const VALIDACIONES = [
   ['Ley de Beer–Lambert', 'Los fotones sin colisión siguen e^(−μz), también a través de varias capas.'],
   ['Dispersión Compton', 'Ángulos muestreados frente a Klein–Nishina: prueba χ² con p = 0.29–0.43.'],
   ['Energía transferida', 'Frente a μen/ρ del NIST (agua, 1–300 keV): diferencia ≤ 1.25 %.'],
-  ['Conservación de la energía', 'Energía incidente = depositada + escapada, con error < 3 × 10⁻¹⁴.'],
+  ['Conservación de la energía', 'Energía incidente = depositada + escapada, con error < 4 × 10⁻¹⁴.'],
   ['Estadística', 'La incertidumbre baja como 1/√N y coincide con la dispersión de réplicas independientes.'],
   ['Transporte en vóxeles', 'El seguimiento de Woodcock sigue e^(−Σμᵢ Lᵢ) y da la misma energía por capa que el motor de capas, dentro del error estadístico.']
 ]

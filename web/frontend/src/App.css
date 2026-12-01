@@ -784,3 +784,18 @@ button[type="submit"]:hover:not(:disabled),
   --border: #e2e2e2;
   --code-bg: #f0f0f0;
 }
+
+.workspace > *,
+.panel > *,
+.result-content > *,
+.trajectory-view > * {
+  min-width: 0;
+}
+
+fieldset {
+  min-inline-size: 0;
+}
+
+.workspace {
+  grid-template-columns: minmax(0, 1fr);
+}

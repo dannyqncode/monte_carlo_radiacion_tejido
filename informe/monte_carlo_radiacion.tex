@@ -78,6 +78,8 @@
 % DOCUMENTO
 
 \begin{document}
+\decimalpoint
+\renewcommand{\tablename}{Tabla}
 
 % PORTADA
 
@@ -119,7 +121,7 @@ Herramientas Computacionales para la Física II
 % RESUMEN
 
 \begin{abstract}\setstretch{1.15}
-El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Cada componente se verificó de forma independiente: la interpolación de los coeficientes difiere menos de 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $4\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. En una cabeza de vóxeles sometida a una tomografía simulada, inclinar el gantry 20$^\circ$ reduce la dosis del cristalino $13.9 \pm 2.3$ veces a igual número de fotones por centímetro de barrido, con una cobertura del cerebro del 90\,\%. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.
+El método Monte Carlo es la herramienta de referencia para estudiar el transporte de radiación ionizante en la materia. En este trabajo se desarrolló desde cero, en Python, un simulador Monte Carlo propio que transporta fotones de 1 a 300 keV en agua y en tejidos biológicos de referencia ICRU-44 (tejido adiposo, músculo esquelético y hueso cortical), con efecto fotoeléctrico, dispersión Compton según Klein--Nishina y dispersión Rayleigh, a partir de los coeficientes de interacción de NIST XCOM. El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones espaciales en phantoms voxelizados homogéneos y de varias capas, junto con su incertidumbre estadística. Los componentes del modelo se verificaron por separado: la interpolación de los coeficientes difiere como máximo un 0.45\,\% de XCOM; la atenuación de los fotones primarios reproduce la ley de Beer--Lambert sin desviaciones significativas; el muestreo angular reproduce la distribución de Klein--Nishina (prueba $\chi^2$, $p$ entre 0.29 y 0.43); la energía transferida difiere como máximo 1.25\,\% del coeficiente $\mu_{en}/\rho$ del NIST, y la energía se conserva con un error relativo menor que $4\times10^{-14}$. Con $10^6$ historias a 60 keV, la incertidumbre estadística es de aproximadamente 0.1\,\% y decrece como $1/\sqrt{N}$, de modo que el error dominante pasa a ser el de las aproximaciones físicas y no el estadístico. El hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo; este contraste es máximo alrededor de 60 keV. En un phantom de capas, una lámina de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del tejido situado detrás. Como aplicación, en un modelo de capas de la sección media del muslo humano, el fémur reduce la dosis del músculo posterior un 79\,\% a 40 keV, un 46\,\% a 60 keV y un 20\,\% a 100 keV. En una cabeza de vóxeles sometida a una tomografía simulada, inclinar el gantry 20$^\circ$ reduce la dosis del cristalino en un factor $13.9 \pm 2.3$ a igual número de fotones por centímetro de barrido, con una cobertura del cerebro del 90\,\%. Las principales limitaciones del modelo son la deposición local de la energía, sin transporte de electrones, y el tratamiento aproximado de la dispersión Rayleigh.
 
 \medskip
 \noindent\textbf{Palabras clave:} Método Monte Carlo, transporte de fotones, dosimetría, tejidos biológicos, interacción radiación-materia, validación, incertidumbre estadística.
@@ -127,16 +129,15 @@ El método Monte Carlo es la herramienta de referencia para estudiar el transpor
 
 
 \newpage
-{\singlespacing\setlength{\parskip}{0pt}\makeatletter
+{\small\singlespacing\setlength{\parskip}{0pt}\makeatletter
 \setcounter{tocdepth}{2}
 \renewcommand{\contentsname}{Tabla de contenido}
-\renewcommand*\l@section[2]{\addpenalty{-300}\addvspace{0.6em}{\bfseries\@dottedtocline{1}{0pt}{1.8em}{#1}{#2}}}
+\renewcommand*\l@section[2]{\addpenalty{-300}\addvspace{0.35em}{\bfseries\@dottedtocline{1}{0pt}{1.8em}{#1}{#2}}}
 \renewcommand*\l@subsection{\@dottedtocline{2}{1.5em}{3em}}
 \renewcommand*\l@subsubsection{\@dottedtocline{3}{4.5em}{4.2em}}
 \makeatother
 \tableofcontents}
 \newpage
-
 
 
 \section{Introducción}\label{parte:intro}
@@ -194,7 +195,6 @@ En consecuencia, el problema central de este proyecto consiste en desarrollar y 
 \section{Pregunta de investigación}
 
 ¿Cómo influyen el número de historias simuladas y las aproximaciones físicas implementadas en la precisión estadística y la confiabilidad de un modelo Monte Carlo para representar el transporte de radiación ionizante en un medio material?
-
 
 
 \section{Objetivos}\label{parte:obj}
@@ -442,9 +442,7 @@ verificar la atenuación fotónica, el muestreo de las interacciones,
 el balance energético, el cálculo de dosis y la convergencia
 estadística.
 
-En este marco, el presente proyecto abordó la primera de esas etapas: desarrollar un modelo cuya física y estructura computacional pueden examinarse de manera independiente, validar sus componentes uno a uno y cuantificar su precisión estadística y sus limitaciones. La comparación con una simulación de referencia que incluya el transporte de electrones, necesaria para delimitar cuantitativamente las condiciones en las que la deposición local resulta adecuada, constituye la siguiente etapa del trabajo; la magnitud de esas diferencias debe establecerse mediante resultados numéricos y no asumirse de antemano.
-
-
+En este marco, el presente proyecto abordó la primera de esas etapas: desarrollar un modelo cuya física y estructura computacional pueden examinarse de manera independiente, validar sus componentes uno a uno y cuantificar su precisión estadística y sus limitaciones. La comparación con una simulación de referencia que incluya el transporte de electrones, necesaria para delimitar cuantitativamente las condiciones en las que la deposición local resulta adecuada, queda fuera del alcance de este proyecto; por ello, la magnitud de esas diferencias no se asume de antemano y se declara como una limitación.
 
 
 \section{Fundamento teórico}\label{parte:fund}
@@ -464,7 +462,7 @@ Una historia de partícula representa la secuencia de eventos que experimenta un
 
 Durante el transporte, el fotón puede recorrer una determinada distancia antes de experimentar una interacción con el material. La naturaleza probabilística de este proceso permite determinar mediante muestreo aleatorio tanto la ubicación como el tipo de interacción que ocurre.
 
-En el modelo desarrollado se consideran, de acuerdo con la disponibilidad de los datos físicos y la implementación del motor, los principales procesos de interacción de los fotones con la materia: efecto fotoeléctrico, dispersión Compton y dispersión coherente Rayleigh.
+En el modelo desarrollado se consideran los principales procesos de interacción de los fotones con la materia: efecto fotoeléctrico, dispersión Compton y dispersión coherente Rayleigh.
 
 Cada interacción puede modificar la energía y la dirección del fotón, o producir su desaparición del transporte cuando ocurre una absorción. La repetición de este procedimiento para un número elevado de partículas permite obtener información estadística sobre el comportamiento global de la radiación en el material.
 
@@ -521,14 +519,14 @@ Esto significa que para reducir la incertidumbre estadística por un factor de d
 
 Sin embargo, incrementar el número de partículas no garantiza por sí solo que los resultados sean físicamente correctos. La confiabilidad de la simulación también depende de la calidad de los datos de interacción, de la representación geométrica, de los algoritmos de transporte y de las aproximaciones utilizadas para describir la transferencia y deposición de energía.
 
-Por esta razón, el motor Monte Carlo desarrollado debe someterse a procesos de verificación y validación mediante comparaciones con modelos analíticos, datos de referencia y, cuando sea posible, códigos de simulación reconocidos en física médica.
+Por esta razón, el motor desarrollado se sometió a un proceso de verificación y validación frente a modelos analíticos y datos de referencia (Sección~\ref{sec:validacion}).
 
 
 \subsection{Radiación ionizante y propiedades físicas de los fotones}
 
 La radiación ionizante corresponde a aquella forma de energía capaz de producir la ionización de los átomos y moléculas de un material, mediante la transferencia de energía suficiente para liberar electrones de sus estados ligados. Este fenómeno puede producir modificaciones en la estructura electrónica de la materia y constituye la base física de diferentes aplicaciones en medicina, investigación científica e industria.
 
-La radiación ionizante puede clasificarse en radiación electromagnética y radiación corpuscular. Dentro de la primera categoría se encuentran los rayos X y los rayos gamma, mientras que la segunda comprende partículas como electrones, protones, partículas alfa y otras partículas cargadas.
+La radiación ionizante puede clasificarse en radiación electromagnética y radiación corpuscular. Dentro de la primera categoría se encuentran los rayos X y los rayos gamma, mientras que la segunda comprende partículas como electrones, protones, partículas alfa y neutrones.
 
 En este proyecto se estudia el transporte de fotones, partículas asociadas a la radiación electromagnética. Su interacción con los tejidos biológicos depende principalmente de su energía y de las propiedades físicas y químicas del material atravesado.
 
@@ -606,7 +604,7 @@ Durante estos recorridos, un fotón puede conservar su energía y dirección has
 
 En consecuencia, el transporte de fotones puede describirse mediante procesos probabilísticos que determinan tanto la distancia recorrida como la naturaleza de cada interacción.
 
-Para el presente proyecto se estableció un intervalo energético comprendido entre 1 y 300 keV. Este intervalo permite estudiar el comportamiento de fotones de baja energía, característicos de la radiología diagnóstica, y analizar su transporte en agua y en materiales representativos de los tejidos biológicos.
+Para el presente proyecto se estableció un intervalo energético comprendido entre 1 y 300 keV. Este intervalo incluye las energías de la radiología diagnóstica y permite analizar su transporte en agua y en materiales representativos de los tejidos biológicos.
 
 
 \subsection{Interacción de los fotones con la materia}\label{parte:inter}
@@ -636,16 +634,7 @@ El coeficiente de atenuación lineal depende de la energía del fotón y de la c
 
 donde cada término representa la contribución del efecto fotoeléctrico, la dispersión Compton y la dispersión coherente Rayleigh, respectivamente.
 
-También se utiliza el coeficiente de atenuación másico, definido como la relación entre el coeficiente de atenuación lineal y la densidad del material:
-
-\begin{equation}
-    \frac{\mu}{\rho}
-    =
-    \frac{\mu}{\rho}
-    \left(E\right)
-\end{equation}
-
-donde $\rho$ representa la densidad del material. El coeficiente de atenuación másico se expresa habitualmente en $\text{cm}^{2}/\text{g}$.
+También se utiliza el coeficiente de atenuación másico, $\mu/\rho$, definido como la relación entre el coeficiente de atenuación lineal y la densidad $\rho$ del material, que se expresa habitualmente en $\text{cm}^{2}/\text{g}$.
 
 La relación entre ambos coeficientes está dada por:
 
@@ -676,7 +665,7 @@ La importancia del efecto fotoeléctrico depende considerablemente de la energí
 
 Desde el punto de vista del transporte Monte Carlo, el efecto fotoeléctrico se representa como un evento de absorción del fotón incidente. La energía del fotón se transfiere al sistema electrónico del material y puede dar lugar a procesos secundarios.
 
-En una aproximación de deposición local, utilizada inicialmente para simplificar el modelo, la energía disponible para los electrones secundarios se considera depositada en la región donde ocurre la interacción. Esta aproximación no representa explícitamente el transporte de los electrones ni la posible emisión y propagación de radiación secundaria, por lo que debe reconocerse como una limitación del modelo.
+En la aproximación de deposición local utilizada en este proyecto, toda la energía del fotón absorbido, incluida la de enlace, se considera depositada en la región donde ocurre la interacción. Esta aproximación no representa explícitamente el transporte de los electrones ni la posible emisión y propagación de radiación secundaria, por lo que debe reconocerse como una limitación del modelo.
 
 \subsubsection{Dispersión Compton}
 
@@ -732,7 +721,7 @@ La distribución angular de la dispersión Compton puede describirse mediante la
 
 donde $d\sigma/d\Omega$ representa la sección eficaz diferencial por unidad de ángulo sólido y $r_e$ es el radio clásico del electrón.
 
-Esta expresión permite describir probabilísticamente la dirección de propagación del fotón después de una interacción Compton. En el motor Monte Carlo, el ángulo de dispersión debe obtenerse mediante un procedimiento de muestreo compatible con esta distribución.
+Esta expresión permite describir probabilísticamente la dirección de propagación del fotón después de una interacción Compton. En el motor Monte Carlo, el ángulo de dispersión se obtiene de esta distribución por el método de rechazo (Sección~\ref{sec:paso-a-paso}).
 
 La dispersión Compton es especialmente importante para el transporte de fotones en materiales de bajo número atómico, como los tejidos blandos y el agua, dentro de una parte importante del intervalo energético estudiado.
 
@@ -752,7 +741,7 @@ La dispersión coherente presenta mayor importancia relativa a energías bajas y
 
 Para modelar este proceso mediante Monte Carlo no basta con conocer su coeficiente de interacción total. También es necesario disponer de información que permita describir la distribución angular de los fotones dispersados, como los factores de forma atómicos.
 
-En consecuencia, la implementación de la dispersión Rayleigh requiere datos físicos adicionales para realizar un muestreo angular adecuado. Si estos datos no están disponibles, el proceso debe identificarse como una limitación o quedar pendiente de implementación, en lugar de asignarle una distribución angular arbitraria.
+En este proyecto no se dispuso de factores de forma. La probabilidad del proceso se toma de XCOM y el ángulo se muestrea con la distribución de Thomson, proporcional a $1+\cos^2\theta$, que corresponde a la dispersión por un electrón libre y no favorece los ángulos pequeños como lo hace la distribución real. Esta aproximación se declara como una limitación, y su efecto se acota comparando los resultados con los que se obtienen al omitir el proceso (Sección~\ref{sec:discusion}).
 
 \subsubsection{Importancia relativa de los mecanismos de interacción}
 
@@ -828,7 +817,7 @@ En un medio homogéneo, la probabilidad de que un fotón recorra una distancia $
 
 donde $S$ representa la variable aleatoria correspondiente a la distancia recorrida antes de la siguiente interacción.
 
-A partir de esta expresión, la función de densidad de probabilidad de la distancia libre se obtiene derivando la probabilidad acumulada:
+A partir de esta expresión, la función de densidad de probabilidad de la distancia libre se obtiene derivando la función de distribución acumulada, $F(s)=1-P(S>s)$:
 
 \begin{equation}
     f(s)=\mu e^{-\mu s}
@@ -874,7 +863,7 @@ Debido a que $1-U$ también sigue una distribución uniforme en el intervalo $(0
 
 Esta última expresión permite obtener una distancia aleatoria entre interacciones a partir de un número aleatorio uniforme y del coeficiente de atenuación lineal del material.
 
-En el motor Monte Carlo, este procedimiento se utiliza para determinar el desplazamiento de cada fotón antes de su siguiente interacción, siempre que el medio sea homogéneo a lo largo del recorrido considerado.
+En el motor Monte Carlo, el número pseudoaleatorio $\xi$ se genera en $[0,1)$ y puede valer 0. Por ello se emplea la forma con $1-\xi$, que evita calcular $\ln 0$.
 
 \subsubsection{Transporte en medios heterogéneos}
 
@@ -967,13 +956,6 @@ donde $\rho$ representa la densidad, $m$ es la masa y $V$ corresponde al volumen
 
 En el transporte de fotones, la densidad influye en el coeficiente de atenuación lineal, debido a que determina la cantidad de materia presente por unidad de volumen.
 
-Para un material de composición definida, la relación entre el coeficiente de atenuación másico y el coeficiente de atenuación lineal está dada por:
-
-\begin{equation}
-    \mu(E) =
-    \rho \left(\frac{\mu}{\rho}\right)(E)
-\end{equation}
-
 Por consiguiente, dos materiales con una composición química semejante pueden presentar diferentes coeficientes de atenuación lineal si sus densidades son distintas.
 
 Esta propiedad es importante para representar tejidos biológicos, ya que el agua, el tejido adiposo, el músculo y el tejido óseo presentan características físicas diferentes.
@@ -1034,7 +1016,7 @@ Los datos de las bases de referencia se encuentran tabulados para un conjunto di
 
 Por esta razón, es necesario disponer de un procedimiento numérico que permita estimar los coeficientes de interacción para energías intermedias.
 
-Una alternativa consiste en utilizar interpolación logarítmica, especialmente cuando los datos presentan variaciones de varios órdenes de magnitud.
+En este proyecto se utilizó interpolación log-log, adecuada porque los coeficientes varían en varios órdenes de magnitud.
 
 Considerando dos puntos conocidos $(E_1,\mu_1)$ y $(E_2,\mu_2)$, la interpolación log-log puede expresarse como:
 
@@ -1059,9 +1041,9 @@ Aplicando la función exponencial se obtiene:
 
 Este procedimiento permite estimar valores intermedios a partir de los datos tabulados, siempre que la energía se encuentre dentro del intervalo cubierto por la base de datos.
 
-La interpolación debe realizarse de manera independiente para cada proceso de interacción, respetando las características de los datos físicos utilizados.
+Cada proceso se interpola por separado y los totales se obtienen sumando, porque la suma no es una recta en escala log-log. En los bordes de absorción, la tabla repite la energía con los valores de ambos lados, y en la energía exacta del borde se usa el valor superior.
 
-No se debe extrapolar fuera del intervalo energético disponible sin una justificación física y una validación específica, ya que esto puede introducir errores en las probabilidades de interacción.
+El programa no extrapola: rechaza cualquier energía fuera del intervalo de 1 a 300 keV.
 
 \subsubsection{Aplicación de los datos físicos en el motor Monte Carlo}
 
@@ -1098,30 +1080,6 @@ La representación geométrica del medio material constituye un elemento fundame
 En un modelo Monte Carlo tridimensional, el dominio de simulación se define mediante un sistema de coordenadas y una geometría que describe la extensión espacial del material. Esta representación permite determinar la posición de cada partícula, identificar el material presente en cada región y establecer las condiciones de entrada y salida del dominio.
 
 Para estudiar el transporte de fotones en tejido biológico, es necesario considerar tanto medios homogéneos, constituidos por un único material, como medios heterogéneos, formados por diferentes regiones con propiedades físicas particulares.
-
-\subsubsection{Sistema de coordenadas cartesianas}
-
-La posición de un fotón dentro del dominio de simulación puede describirse mediante un sistema de coordenadas cartesianas tridimensional:
-
-\begin{equation}
-    \mathbf{r}=(x,y,z)
-\end{equation}
-
-donde $x$, $y$ y $z$ representan las coordenadas espaciales del fotón.
-
-Cada partícula posee una posición y una dirección de propagación. Esta última se representa mediante un vector unitario:
-
-\begin{equation}
-    \mathbf{u}=(u_x,u_y,u_z)
-\end{equation}
-
-cuyas componentes satisfacen la condición de normalización:
-
-\begin{equation}
-    u_x^2+u_y^2+u_z^2=1
-\end{equation}
-
-La utilización de este sistema permite calcular el desplazamiento de los fotones, identificar su posición después de cada recorrido y determinar cuándo alcanzan los límites del dominio geométrico.
 
 \subsubsection{Definición del dominio de simulación}
 
@@ -1197,7 +1155,7 @@ Esta distinción es importante para representar tejidos biológicos, debido a qu
 
 El modelo de simulación utilizó agua homogénea como medio de referencia, lo cual permitió estudiar y verificar el comportamiento del transporte de fotones antes de incorporar geometrías de mayor complejidad.
 
-Posteriormente, la representación se extendió a diferentes regiones materiales mediante una geometría multicapa.
+Después se extendió a diferentes regiones materiales mediante capas planas y, para la cabeza, mediante vóxeles con materiales distintos.
 
 \subsubsection{Representación de geometrías multicapa}
 
@@ -1253,16 +1211,6 @@ La discretización espacial permite registrar las contribuciones de energía aso
 
 En el modelo desarrollado, esta representación constituye la base para obtener mapas de energía depositada y distribuciones de dosis en función de la posición.
 
-\subsubsection{Importancia de la geometría en el transporte Monte Carlo}
-
-La geometría determina las regiones materiales que puede atravesar cada fotón y establece las condiciones necesarias para calcular su trayectoria dentro del dominio de simulación.
-
-Una representación geométrica adecuada permite identificar los límites del medio, detectar el cruce entre diferentes materiales y determinar si una partícula permanece dentro del dominio o escapa de él.
-
-Además, la discretización espacial permite relacionar los eventos de interacción con regiones volumétricas específicas, facilitando el análisis de la distribución de energía y la estimación de la dosis absorbida.
-
-Por estas razones, la geometría constituye un componente esencial del motor Monte Carlo, ya que conecta la descripción espacial del medio material con los modelos físicos de interacción y transporte de fotones.
-
 
 \subsection{Transferencia y deposición de energía}
 
@@ -1276,7 +1224,7 @@ El estudio de estos procesos permite establecer la relación entre las interacci
 
 Cuando un fotón experimenta una interacción con la materia, su energía puede transferirse total o parcialmente a otras partículas o sistemas atómicos.
 
-En el efecto fotoeléctrico, el fotón desaparece y su energía se utiliza para liberar un electrón ligado. En la aproximación de electrón inicialmente ligado, la energía cinética del fotoelectrón depende de la energía incidente y de la energía de enlace.
+En el efecto fotoeléctrico, el fotón desaparece y su energía se utiliza para liberar un electrón ligado. La energía cinética del fotoelectrón depende de la energía incidente y de la energía de enlace.
 
 En la dispersión Compton, el fotón transfiere parte de su energía a un electrón y continúa propagándose con una energía menor. La energía transferida al electrón puede expresarse mediante:
 
@@ -1312,29 +1260,23 @@ Estas magnitudes pueden diferir cuando las partículas secundarias transportan e
 
 Por consiguiente, la energía transferida en un evento no debe identificarse automáticamente con la energía depositada en el mismo punto.
 
-Para un dominio de simulación, un balance energético general puede expresarse como:
+En este proyecto, el balance energético de una simulación se expresa como:
 
 \begin{equation}
-    E_{\mathrm{entrada}} =
-    E_{\mathrm{salida}}+
+    E_{\mathrm{incidente}} =
     E_{\mathrm{depositada}}+
-    E_{\mathrm{almacenada}}+
-    E_{\mathrm{residual}}
+    E_{\mathrm{escapada}}+
+    E_{\mathrm{no\ contabilizada}}
 \end{equation}
 
 donde:
 
 \begin{itemize}
-    \item $E_{\mathrm{entrada}}$ representa la energía transportada hacia el dominio.
-    \item $E_{\mathrm{salida}}$ corresponde a la energía que abandona el dominio.
-    \item $E_{\mathrm{depositada}}$ es la energía impartida al material dentro del dominio.
-    \item $E_{\mathrm{almacenada}}$ representa la energía que permanece en estados excitados, ionizados o en otras formas de energía interna consideradas por el modelo.
-    \item $E_{\mathrm{residual}}$ representa la energía que permanece asociada a partículas que todavía no han sido transportadas o contabilizadas al finalizar el cálculo.
+    \item $E_{\mathrm{incidente}}$ es la energía de todos los fotones que ingresan al medio.
+    \item $E_{\mathrm{depositada}}$ es la energía cedida a los electrones y la energía residual de los fotones que quedan por debajo del corte.
+    \item $E_{\mathrm{escapada}}$ es la energía de los fotones que salen del medio.
+    \item $E_{\mathrm{no\ contabilizada}}$ es la energía de las historias interrumpidas por las protecciones numéricas.
 \end{itemize}
-
-La forma concreta de contabilizar cada término depende del alcance físico de la simulación y de los procesos secundarios incluidos.
-
-Un balance energético correctamente implementado permite comprobar que la energía no desaparece artificialmente durante el transporte numérico.
 
 \subsubsection{Aproximación de deposición local de energía}
 
@@ -1364,7 +1306,7 @@ Este procedimiento permite representar con mayor precisión la distribución esp
 
 Sin embargo, el transporte electrónico implica una mayor complejidad computacional y requiere datos físicos y modelos adicionales para describir las interacciones de los electrones.
 
-La diferencia entre ambos enfoques constituye un aspecto central de la investigación, debido a que permite estudiar cómo la aproximación de deposición local puede modificar la distribución espacial de la energía calculada respecto a un modelo que considera el desplazamiento de los electrones secundarios.
+En este proyecto no se transportan electrones, por lo que la diferencia entre ambos enfoques no se cuantificó y se declara como la principal limitación del modelo.
 
 \subsubsection{Conservación de la energía en la simulación}
 
@@ -1380,7 +1322,7 @@ Para una interacción Compton idealizada con un electrón inicialmente en reposo
 
 donde $E_\gamma$ es la energía del fotón incidente, $E'_\gamma$ es la energía del fotón dispersado y $T_e$ es la energía cinética transferida al electrón.
 
-En el efecto fotoeléctrico, el balance debe considerar la energía cinética del fotoelectrón y la energía de enlace del electrón liberado. Si se incluyen procesos de relajación atómica, también deben contabilizarse las energías asociadas a la emisión de radiación característica y electrones Auger.
+En el efecto fotoeléctrico, el balance debe considerar la energía cinética del fotoelectrón y la energía de enlace del electrón liberado. Como el modelo no incluye la relajación atómica, ambas contribuciones se depositan en el punto de absorción.
 
 En el modelo computacional, estas relaciones permiten establecer pruebas de conservación energética y detectar errores en la actualización de las energías de las partículas o en la acumulación de la energía transferida y depositada.
 
@@ -1436,13 +1378,6 @@ D_{ijk} =
 
 En esta expresión, $E_{\mathrm{dep},ijk}$ corresponde a la energía acumulada en el vóxel durante la simulación. Para obtener un resultado expresado en gray, la energía debe convertirse a joules y la masa a kilogramos antes de realizar la división.
 
-En particular, cuando la energía se encuentra expresada en kiloelectronvoltios, se utiliza la conversión:
-
-\begin{equation}
-1\ \mathrm{keV} =
-1.602176634 \times 10^{-16}\ \mathrm{J}.
-\end{equation}
-
 Por tanto, el cálculo de la dosis requiere mantener la consistencia entre las unidades de energía, volumen, densidad y masa.
 
 \subsection{Distribución espacial de la dosis}
@@ -1483,17 +1418,7 @@ Por otra parte, la dosis absorbida representa la energía impartida al medio por
 
 Por esta razón, el kerma y la dosis absorbida no son necesariamente iguales. Bajo condiciones apropiadas de equilibrio de partículas cargadas, y considerando las contribuciones radiativas, pueden aproximarse entre sí.
 
-Esta distinción es importante para las simulaciones Monte Carlo, ya que calcular la energía transferida a los electrones no equivale necesariamente a determinar dónde se deposita finalmente dicha energía.
-
-\subsection{Aproximación de deposición local de energía}
-
-El transporte explícito de electrones secundarios requiere modelar sus desplazamientos, interacciones y pérdidas de energía dentro del medio. Este procedimiento incrementa la complejidad computacional de la simulación.
-
-Como primera aproximación, puede suponerse que la energía transferida a las partículas cargadas se deposita localmente en el mismo vóxel donde ocurre la interacción fotónica. Esta aproximación simplifica el cálculo de la dosis y permite desarrollar un primer modelo de transporte de fotones.
-
-Sin embargo, la deposición local no representa necesariamente la distribución física real de la dosis, especialmente cuando los electrones secundarios pueden recorrer distancias apreciables en comparación con las dimensiones de los vóxeles o con las regiones de interés.
-
-En consecuencia, los resultados obtenidos mediante esta aproximación deben interpretarse como una estimación de la dosis bajo el supuesto de deposición local de energía. Una extensión del modelo podría incorporar el transporte explícito de electrones secundarios para estudiar las diferencias entre ambas aproximaciones.
+Esta distinción es importante para interpretar los resultados de este trabajo: como la energía transferida se deposita en el punto de interacción, la magnitud calculada corresponde en rigor al kerma, y se aproxima a la dosis absorbida donde existe equilibrio de partículas cargadas.
 
 \subsection{Normalización por número de fotones incidentes}
 
@@ -1519,41 +1444,7 @@ Esta normalización permite comparar resultados obtenidos con diferentes cantida
 
 Es importante distinguir entre la dosis acumulada para todas las historias y la dosis normalizada por fotón incidente, ya que ambas representan resultados diferentes y deben identificarse correctamente al presentar los resultados.
 
-\subsection{Incertidumbre estadística de la dosis}
-
-Debido a la naturaleza probabilística del método Monte Carlo, la dosis calculada presenta una incertidumbre estadística asociada al número finito de historias simuladas.
-
-Una forma adecuada de estimar dicha incertidumbre consiste en registrar la contribución de cada historia a la energía depositada en un vóxel. Si $X_n$ representa la energía depositada en el vóxel por la historia $n$, la energía media por historia se estima mediante:
-
-\begin{equation}
-\overline{X} =
-\frac{1}{N}\sum_{n=1}^{N}X_n.
-\end{equation}
-
-La varianza muestral se calcula como:
-
-\begin{equation}
-s_X^2 =
-\frac{1}{N-1}
-\sum_{n=1}^{N}
-(X_n-\overline{X})^2.
-\end{equation}
-
-El error estándar de la media es:
-
-\begin{equation}
-SE_{\overline{X}} =
-\frac{s_X}{\sqrt{N}}.
-\end{equation}
-
-Como la masa del vóxel es constante para una geometría y un material determinados, la incertidumbre de la dosis media puede obtenerse dividiendo el error estándar de la energía media por la masa del vóxel, utilizando unidades coherentes.
-
-Esta estimación debe considerar las historias completas como unidades estadísticas, ya que varios eventos de interacción pueden pertenecer a una misma historia y no necesariamente constituyen observaciones independientes.
-
-La evaluación de la incertidumbre permite determinar si el número de fotones simulados es suficiente para obtener resultados estadísticamente estables.
-
-
-\section{Incertidumbre estadística, convergencia y validación del modelo Monte Carlo}\label{parte:incert}
+\section{Incertidumbre estadística y criterios de validación}\label{parte:incert}
 
 El método Monte Carlo utiliza procesos aleatorios para representar el transporte y las interacciones de las partículas con la materia. Debido a esta naturaleza probabilística, los resultados obtenidos mediante una simulación presentan fluctuaciones estadísticas asociadas al número finito de historias transportadas.
 
@@ -1561,42 +1452,7 @@ Por esta razón, además de calcular magnitudes físicas como la energía deposi
 
 Asimismo, la validación del modelo permite determinar si los algoritmos implementados reproducen correctamente los comportamientos físicos esperados y si sus resultados son consistentes con modelos analíticos o datos de referencia.
 
-\subsection{Incertidumbre estadística en las simulaciones Monte Carlo}
-
-Una simulación Monte Carlo consiste en generar un conjunto de historias independientes, cada una de las cuales representa la evolución probabilística de una partícula desde su emisión hasta que termina su transporte.
-
-Para una magnitud física determinada, sea $X_n$ la contribución de la historia $n$ al resultado de interés. Después de simular $N$ historias, el estimador de la media se expresa como:
-
-\begin{equation}
-\overline{X} =
-\frac{1}{N}\sum_{n=1}^{N}X_n.
-\end{equation}
-
-La dispersión de las contribuciones individuales puede cuantificarse mediante la varianza muestral:
-
-\begin{equation}
-s_X^2 =
-\frac{1}{N-1}
-\sum_{n=1}^{N}
-(X_n-\overline{X})^2.
-\end{equation}
-
-A partir de esta expresión se obtiene el error estándar de la media:
-
-\begin{equation}
-SE_{\overline{X}} =
-\frac{s_X}{\sqrt{N}}.
-\end{equation}
-
-El error estándar representa una estimación de la incertidumbre estadística asociada a la media calculada a partir de un número finito de historias.
-
-Para un estimador basado en historias independientes y con varianza finita, el error estadístico disminuye aproximadamente de acuerdo con:
-
-\begin{equation}
-SE_{\overline{X}} \propto \frac{1}{\sqrt{N}}.
-\end{equation}
-
-Esto significa que aumentar el número de historias mejora la precisión estadística, aunque la reducción de la incertidumbre requiere un incremento considerable del esfuerzo computacional. Por ejemplo, para reducir aproximadamente a la mitad el error estadístico es necesario multiplicar por cuatro el número de historias simuladas.
+El estimador de la media, su varianza y su error estándar se definieron en el fundamento teórico. En esta simulación, la unidad estadística es la historia completa, ya que varios eventos de interacción pueden pertenecer a una misma historia y no constituyen observaciones independientes. Como la masa de cada vóxel es constante, la incertidumbre de la dosis media se obtiene dividiendo el error estándar de la energía depositada por esa masa.
 
 \subsection{Incertidumbre relativa}
 
@@ -1646,139 +1502,9 @@ Una simulación presenta un comportamiento estadísticamente estable cuando las 
 
 Sin embargo, una curva aparentemente estable no demuestra por sí sola que el modelo físico sea correcto. La convergencia estadística y la validación física son aspectos diferentes: una simulación puede converger a un resultado incorrecto si contiene errores en sus algoritmos o en los datos físicos utilizados.
 
-\subsection{Validación mediante la ley de atenuación de Beer-Lambert}
-
-Una primera prueba de validación consiste en comparar la atenuación del haz primario simulado con la ley de Beer-Lambert:
-
-\begin{equation}
-I(x) = I_0 e^{-\mu x}.
-\end{equation}
-
-Para un material homogéneo y una energía fotónica determinada, esta expresión permite calcular la fracción de fotones primarios que atraviesan un espesor $x$ sin experimentar interacciones:
-
-\begin{equation}
-\frac{I(x)}{I_0} = e^{-\mu x}.
-\end{equation}
-
-En la simulación, la fracción de fotones primarios no interactuados puede estimarse mediante:
-
-\begin{equation}
-\widehat{T}(x) =
-\frac{N_{\mathrm{sin\ interacción}}(x)}
-{N_{\mathrm{incidentes}}}.
-\end{equation}
-
-La estimación Monte Carlo puede compararse con el valor analítico:
-
-\begin{equation}
-T_{\mathrm{analítico}}(x) = e^{-\mu x}.
-\end{equation}
-
-Esta prueba permite comprobar el muestreo de los recorridos libres entre interacciones y la aplicación correcta del coeficiente de atenuación del material.
-
-Es importante que el conteo se realice sobre los fotones primarios que no han interactuado. Los fotones dispersados no deben incluirse en esa población, ya que pueden cambiar de dirección y energía.
-
-\subsection{Validación de los coeficientes de interacción}
-
-Otra prueba fundamental consiste en verificar que los coeficientes de interacción utilizados por el programa correspondan a los valores de referencia para el material y la energía considerados.
-
-Para cada energía fotónica, el coeficiente de atenuación total se obtiene mediante la suma de las contribuciones de los procesos incluidos en el modelo:
-
-\begin{equation}
-\mu_{\mathrm{total}}(E) =
-\sum_j \mu_j(E),
-\end{equation}
-
-donde $\mu_j(E)$ representa el coeficiente lineal correspondiente al mecanismo de interacción $j$.
-
-Los coeficientes pueden compararse con los datos publicados por la base de datos XCOM del National Institute of Standards and Technology (NIST).
-
-Esta comparación permite evaluar la lectura de los datos, la conversión entre coeficientes másicos y lineales, la interpolación entre energías y la selección de los materiales.
-
-Si se utiliza la relación entre el coeficiente másico de atenuación y la densidad:
-
-\begin{equation}
-\mu(E) =
-\rho\left(\frac{\mu}{\rho}\right)(E),
-\end{equation}
-
-deben mantenerse unidades coherentes para obtener el coeficiente lineal en unidades de longitud inversa.
-
-\subsection{Validación de la dispersión Compton}
-
-La dispersión Compton constituye otro proceso que puede validarse mediante relaciones analíticas conocidas.
-
-Para un fotón de energía inicial $E$ que se dispersa un ángulo $\theta$, la energía del fotón después de la interacción está determinada por:
-
-\begin{equation}
-E' =
-\frac{E}
-{1+\dfrac{E}{m_e c^2}(1-\cos\theta)},
-\end{equation}
-
-donde $m_e c^2$ es la energía en reposo del electrón.
-
-En unidades de kiloelectronvoltios:
-
-\begin{equation}
-m_e c^2 \approx 511\ \mathrm{keV}.
-\end{equation}
-
-La distribución angular de los fotones dispersados puede compararse con la expresión de Klein-Nishina, siempre que el modelo utilice las hipótesis correspondientes a la dispersión sobre electrones libres inicialmente en reposo.
-
-Esta validación permite comprobar el muestreo del ángulo de dispersión y la actualización de la energía y dirección del fotón después de una interacción Compton.
-
-\subsection{Conservación de la energía}
-
-La conservación de la energía constituye un criterio fundamental para comprobar la consistencia física del transporte simulado.
-
-En una historia de transporte, la energía inicial debe contabilizarse mediante la suma de las contribuciones correspondientes a la energía que abandona el sistema, la energía depositada y cualquier energía que permanezca almacenada o sin transportar al finalizar la simulación.
-
-De manera general, el balance energético puede expresarse como:
-
-\begin{equation}
-E_{\mathrm{inicial}} =
-E_{\mathrm{depositada}} +
-E_{\mathrm{saliente}} +
-E_{\mathrm{residual}},
-\end{equation}
-
-donde:
-
-\begin{itemize}
-    \item $E_{\mathrm{inicial}}$ representa la energía de entrada de la historia.
-    \item $E_{\mathrm{depositada}}$ corresponde a la energía impartida al medio.
-    \item $E_{\mathrm{saliente}}$ representa la energía transportada fuera de los límites del sistema.
-    \item $E_{\mathrm{residual}}$ corresponde a la energía que permanece sin transportar o que se contabiliza mediante un criterio de corte.
-\end{itemize}
-
-La expresión debe adaptarse a los procesos físicos incluidos en el modelo. En particular, la energía de enlace, la relajación atómica y la producción de partículas secundarias deben tratarse de manera consistente cuando se incorporen al transporte.
-
-El balance energético permite identificar pérdidas numéricas, errores de actualización de energía y posibles casos de doble contabilización.
-
-\subsection{Comparación con modelos de referencia}
-
-Una vez verificadas las pruebas analíticas y los datos físicos utilizados, los resultados pueden compararse con códigos de simulación de transporte de radiación reconocidos, como Geant4 o EGSnrc.
-
-La comparación debe realizarse bajo condiciones equivalentes de energía inicial, geometría, composición del material, densidad y condiciones de irradiación.
-
-Entre las magnitudes que pueden compararse se encuentran:
-
-\begin{itemize}
-    \item Fracción de fotones primarios transmitidos.
-    \item Distribución angular de los fotones dispersados.
-    \item Energía depositada en el medio.
-    \item Distribución de dosis en profundidad.
-    \item Distribución espacial de la dosis.
-\end{itemize}
-
-Las diferencias entre los resultados deben interpretarse considerando las aproximaciones físicas de cada modelo. En particular, un motor que utiliza deposición local de energía no debe compararse como si reprodujera exactamente la distribución de dosis de un código que transporta explícitamente los electrones secundarios.
-
-La comparación debe permitir identificar tanto las diferencias estadísticas como las diferencias sistemáticas asociadas a las aproximaciones físicas implementadas.
-
 \subsection{Criterios de validación del modelo}
 
-Para organizar el proceso de validación, pueden establecerse diferentes niveles de comprobación:
+La validación se organizó en cinco niveles de comprobación:
 
 \begin{enumerate}
     \item \textbf{Verificación numérica:} comprobar que las operaciones matemáticas, las conversiones de unidades y los algoritmos de muestreo se ejecuten correctamente.
@@ -1789,10 +1515,10 @@ Para organizar el proceso de validación, pueden establecerse diferentes niveles
 
     \item \textbf{Validación estadística:} estudiar la incertidumbre y la convergencia de los resultados al incrementar el número de historias.
 
-    \item \textbf{Comparación externa:} contrastar los resultados con códigos de referencia bajo condiciones físicas y geométricas equivalentes.
+    \item \textbf{Comparación externa:} contrastar los resultados con códigos de referencia bajo condiciones físicas y geométricas equivalentes. Este nivel no se realizó.
 \end{enumerate}
 
-La aplicación progresiva de estos criterios permite evaluar la confiabilidad del modelo y establecer sus límites de validez.
+Los cuatro primeros niveles se desarrollan en la Sección~\ref{sec:validacion} y permiten establecer los límites de validez del modelo.
 
 
 \section{Algoritmo general del transporte Monte Carlo de fotones}\label{parte:algo}
@@ -1802,210 +1528,6 @@ El transporte Monte Carlo de fotones consiste en simular individualmente la evol
 Durante cada historia se actualizan las propiedades del fotón, incluyendo su posición, dirección de propagación y energía. El proceso continúa hasta que ocurre una condición de terminación, como la absorción del fotón, su salida de los límites geométricos del medio o la aplicación de un criterio de corte energético.
 
 El algoritmo integra los fundamentos de transporte, interacción fotónica, geometría y transferencia de energía desarrollados en las secciones anteriores.
-
-\subsection{Inicialización de la simulación}
-
-La primera etapa consiste en establecer las condiciones iniciales del sistema y los parámetros necesarios para realizar el transporte.
-
-Entre los parámetros principales se encuentran:
-
-\begin{itemize}
-    \item Geometría del medio irradiado.
-    \item Propiedades físicas de los materiales.
-    \item Energía inicial de los fotones.
-    \item Posición inicial del haz.
-    \item Dirección inicial de propagación.
-    \item Número total de historias que se van a simular.
-    \item Dimensiones de los vóxeles utilizados para acumular los resultados.
-\end{itemize}
-
-Para el modelo inicial se considera un haz de fotones monoenergético que ingresa perpendicularmente a una superficie del phantom. La energía inicial de cada fotón se encuentra dentro del intervalo de estudio establecido para el proyecto.
-
-La posición y dirección iniciales de cada fotón se representan mediante:
-
-\begin{equation}
-\mathbf{r}_0 = (x_0,y_0,z_0),
-\end{equation}
-
-\begin{equation}
-\mathbf{u}_0 = (u_x,u_y,u_z),
-\end{equation}
-
-donde $\mathbf{r}_0$ representa la posición inicial y $\mathbf{u}_0$ es el vector unitario de dirección.
-
-Para un haz paralelo que incide perpendicularmente sobre la superficie de entrada:
-
-\begin{equation}
-\mathbf{u}_0 = (0,0,1).
-\end{equation}
-
-La energía inicial del fotón se representa mediante $E_0$.
-
-\subsection{Generación de números aleatorios}
-
-El método Monte Carlo utiliza números aleatorios para determinar los resultados de los procesos probabilísticos que intervienen en el transporte.
-
-Se considera una variable aleatoria uniforme:
-
-\begin{equation}
-U \sim \mathcal{U}(0,1),
-\end{equation}
-
-donde $U$ representa un número generado entre cero y uno.
-
-A partir de esta variable pueden obtenerse otras distribuciones de probabilidad mediante transformaciones matemáticas.
-
-Por ejemplo, el recorrido libre del fotón antes de una interacción se obtiene mediante:
-
-\begin{equation}
-s = -\frac{\ln U}{\mu_{\mathrm{total}}(E)},
-\end{equation}
-
-donde $\mu_{\mathrm{total}}(E)$ es el coeficiente lineal de atenuación total correspondiente a la energía del fotón y al material atravesado.
-
-Esta expresión corresponde a un medio homogéneo en el cual el coeficiente de atenuación permanece constante a lo largo del recorrido considerado.
-
-\subsection{Determinación de la posición de interacción}
-
-Una vez determinado el recorrido libre, se calcula la posición que alcanzaría el fotón siguiendo su dirección de propagación:
-
-\begin{equation}
-\mathbf{r}_1 = \mathbf{r}_0+s\mathbf{u}_0.
-\end{equation}
-
-Sin embargo, antes de considerar que ocurre una interacción, es necesario comprobar si el recorrido calculado atraviesa alguna frontera geométrica.
-
-Si el fotón alcanza una frontera entre materiales antes de completar el recorrido libre, debe actualizarse el material y utilizarse el coeficiente de atenuación correspondiente a la nueva región.
-
-Para una geometría heterogénea, el muestreo puede realizarse mediante la profundidad óptica acumulada:
-
-\begin{equation}
-\tau = -\ln U.
-\end{equation}
-
-En un medio compuesto por diferentes regiones atravesadas sucesivamente, la profundidad óptica se acumula mediante:
-
-\begin{equation}
-\tau =
-\sum_{i=1}^{n}
-\mu_i(E)L_i,
-\end{equation}
-
-donde $\mu_i(E)$ es el coeficiente lineal de atenuación en la región $i$ y $L_i$ es la distancia recorrida dentro de dicha región.
-
-El recorrido termina cuando la profundidad óptica acumulada alcanza el valor aleatorio inicialmente muestreado:
-
-\begin{equation}
-\sum_{i=1}^{n}\mu_i(E)L_i = -\ln U.
-\end{equation}
-
-Este procedimiento permite representar el transporte de fotones en medios con diferentes propiedades físicas sin reiniciar incorrectamente el muestreo al atravesar una interfaz.
-
-Si el fotón alcanza los límites externos del phantom antes de completar la profundidad óptica requerida, se considera que ha abandonado el sistema.
-
-\subsection{Selección del mecanismo de interacción}
-
-Cuando se determina que el fotón ha experimentado una interacción, el algoritmo debe seleccionar el mecanismo físico correspondiente.
-
-Para ello se utilizan los coeficientes de interacción de los procesos incluidos en el modelo:
-
-\begin{equation}
-\mu_{\mathrm{total}}(E) =
-\mu_{\mathrm{fotoeléctrico}}(E)
-+
-\mu_{\mathrm{Compton}}(E)
-+
-\mu_{\mathrm{Rayleigh}}(E).
-\end{equation}
-
-La probabilidad de seleccionar un mecanismo determinado se obtiene mediante:
-
-\begin{equation}
-P_j(E) =
-\frac{\mu_j(E)}
-{\mu_{\mathrm{total}}(E)}.
-\end{equation}
-
-La suma de las probabilidades de todos los mecanismos incluidos debe satisfacer:
-
-\begin{equation}
-\sum_j P_j(E)=1.
-\end{equation}
-
-Para seleccionar el proceso de interacción se genera un nuevo número aleatorio uniforme y se utiliza la distribución acumulada de probabilidades.
-
-De esta manera, el algoritmo reproduce la frecuencia relativa de cada mecanismo de interacción de acuerdo con sus coeficientes físicos.
-
-\subsection{Actualización del estado del fotón}
-
-Después de seleccionar el mecanismo de interacción, se actualizan las propiedades físicas del fotón de acuerdo con el proceso ocurrido.
-
-\subsubsection{Interacción fotoeléctrica}
-
-En el efecto fotoeléctrico, el fotón es absorbido y deja de continuar su transporte como fotón incidente.
-
-La energía del fotón se transfiere al sistema electrónico del átomo, teniendo en cuenta la energía de enlace y los procesos de relajación atómica cuando se encuentran incluidos en el modelo.
-
-En una aproximación de deposición local simplificada, la energía que se considera depositada se asigna al vóxel donde ocurre la interacción, siempre que el balance energético del modelo esté definido de manera consistente.
-
-\subsubsection{Dispersión Compton}
-
-En una interacción Compton, el fotón cambia su dirección de propagación y disminuye su energía.
-
-La energía después de la dispersión se calcula mediante:
-
-\begin{equation}
-E' =
-\frac{E}
-{1+\dfrac{E}{m_e c^2}(1-\cos\theta)},
-\end{equation}
-
-donde $E$ es la energía inicial, $E'$ es la energía después de la interacción y $\theta$ es el ángulo de dispersión.
-
-La energía cinética transferida al electrón, bajo la aproximación de un electrón libre inicialmente en reposo, se determina mediante:
-
-\begin{equation}
-T_e = E-E'.
-\end{equation}
-
-En el modelo de deposición local, esta energía puede asignarse al vóxel donde ocurrió la interacción. El fotón dispersado continúa su transporte con energía $E'$ y una nueva dirección de propagación.
-
-\subsubsection{Dispersión Rayleigh}
-
-En la dispersión Rayleigh, el fotón cambia su dirección de propagación sin experimentar una transferencia significativa de energía.
-
-Por tanto, en la aproximación utilizada para este proceso:
-
-\begin{equation}
-E'=E.
-\end{equation}
-
-La dirección del fotón se actualiza de acuerdo con la distribución angular correspondiente al mecanismo de dispersión coherente.
-
-El fotón continúa su transporte después de la interacción.
-
-\subsection{Acumulación de energía depositada}
-
-Cada vez que ocurre un proceso que produce deposición de energía, el algoritmo identifica el vóxel correspondiente a la posición de interacción y actualiza su energía acumulada.
-
-Para un vóxel ubicado en las coordenadas $(i,j,k)$:
-
-\begin{equation}
-E_{\mathrm{dep},ijk}
-\leftarrow
-E_{\mathrm{dep},ijk}+\Delta E,
-\end{equation}
-
-donde $\Delta E$ representa la contribución energética asignada al vóxel de acuerdo con el mecanismo físico y la aproximación de deposición utilizada.
-
-La energía acumulada permite calcular posteriormente la dosis absorbida mediante:
-
-\begin{equation}
-D_{ijk} =
-\frac{E_{\mathrm{dep},ijk}}{m_{ijk}}.
-\end{equation}
-
-La energía debe contabilizarse una sola vez. Si se deposita localmente la energía transferida al electrón secundario, no debe volver a contabilizarse esa misma energía durante una etapa posterior de transporte electrónico.
 
 \subsection{Condiciones de terminación de una historia}
 
@@ -2018,28 +1540,12 @@ Entre las condiciones principales se encuentran:
     
     \item \textbf{Escape geométrico:} el fotón alcanza una frontera externa y abandona el volumen de simulación.
     
-    \item \textbf{Corte energético:} la energía del fotón alcanza un umbral previamente establecido por el modelo.
-    
-    \item \textbf{Condición de transporte:} se alcanza otro criterio de terminación definido explícitamente en la simulación.
+    \item \textbf{Corte energético:} la energía del fotón queda por debajo de 1 keV, que es el límite inferior de los datos. La energía restante se deposita en ese punto.
+
+    \item \textbf{Protecciones numéricas:} la historia alcanza 1000 interacciones o un vuelo supera el máximo de cruces de capa. La energía restante se registra como no contabilizada.
 \end{enumerate}
 
-Cuando se aplica un corte energético, es necesario establecer cómo se contabiliza la energía residual. Esta no debe desaparecer del balance energético por el simple hecho de que el fotón haya alcanzado el umbral establecido.
-
-La energía residual puede registrarse de acuerdo con una política de terminación definida para el modelo, evitando introducir una deposición local que no esté justificada por la aproximación física adoptada.
-
-\subsection{Ejecución de múltiples historias}
-
-Una vez finalizada una historia, el algoritmo genera un nuevo fotón con las condiciones iniciales establecidas y repite el proceso.
-
-El procedimiento se ejecuta para un número total de $N$ historias independientes:
-
-\begin{equation}
-N = N_{\mathrm{historias}}.
-\end{equation}
-
-Durante la simulación se acumulan las contribuciones de energía depositada, las estadísticas de interacción, los fotones transmitidos y los fotones que abandonan el volumen.
-
-Al finalizar todas las historias, se calculan las magnitudes de interés, incluyendo la energía depositada, la dosis absorbida y sus correspondientes incertidumbres estadísticas.
+Cada contribución se registra una sola vez, de modo que el balance de energía de cada historia se puede comprobar. En las simulaciones de producción, todas las historias terminaron por absorción o por escape.
 
 \subsection{Descripción general del algoritmo}
 
@@ -2113,177 +1619,31 @@ La Figura~\ref{fig:flujo-historia} presenta estas etapas como un flujograma. Los
 \label{fig:flujo-historia}
 \end{figure}
 
-Este procedimiento constituye la estructura conceptual del motor Monte Carlo desarrollado en el presente proyecto. Su implementación permite estudiar el transporte de fotones tanto en medios homogéneos como en geometrías multicapa, y constituye la base para incorporar modelos físicos de mayor complejidad.
+Este procedimiento constituye la estructura conceptual del motor Monte Carlo desarrollado en el presente proyecto. Su implementación se describe en la Sección~\ref{sec:implementacion}.
 
 
-\section{Modelado computacional, discretización espacial y estructura de datos}\label{parte:discr}
+\section{Discretización espacial y estructura de datos}\label{parte:discr}
 
-La simulación computacional del transporte de radiación requiere representar matemáticamente el medio material y establecer procedimientos para localizar las partículas y registrar las interacciones que ocurren durante su trayectoria.
+Los vóxeles organizan el registro de los resultados y no intervienen en el transporte por capas: las posiciones y trayectorias de los fotones se representan con coordenadas continuas. En el caso de la cabeza, en cambio, cada vóxel también define el material.
 
-Para este propósito, la geometría física puede discretizarse en pequeñas regiones tridimensionales denominadas vóxeles. Esta representación permite almacenar las propiedades del material y acumular las contribuciones energéticas asociadas a las interacciones fotónicas.
+\subsection{Estructuras de datos}
 
-La discretización espacial constituye una herramienta computacional para organizar los resultados de la simulación, sin que necesariamente implique que el transporte de las partículas ocurra mediante desplazamientos discretos entre vóxeles. En el modelo considerado, las posiciones y trayectorias de los fotones se representan mediante coordenadas continuas.
-
-\subsection{Representación tridimensional del phantom}
-
-El medio irradiado se representa mediante un sistema de coordenadas cartesianas $(x,y,z)$, en el cual cada posición corresponde a un punto del espacio tridimensional.
-
-Para la geometría inicial del proyecto se considera una caja rectangular de dimensiones:
-
-\begin{equation}
-L_x = 10\ \mathrm{cm},
-\qquad
-L_y = 10\ \mathrm{cm},
-\qquad
-L_z = 10\ \mathrm{cm}.
-\end{equation}
-
-El volumen de simulación queda definido por:
-
-\begin{equation}
--5 \leq x \leq 5,
-\end{equation}
-
-\begin{equation}
--5 \leq y \leq 5,
-\end{equation}
-
-\begin{equation}
-0 \leq z \leq 10.
-\end{equation}
-
-El eje $z$ representa la profundidad del medio y coincide con la dirección inicial de propagación del haz de fotones.
-
-Esta geometría permitió estudiar primero el transporte en un medio homogéneo y, después, incorporar regiones con diferentes propiedades físicas.
-
-\subsection{Discretización espacial en vóxeles}
-
-Para almacenar la distribución espacial de energía depositada, el volumen puede dividirse en una cantidad determinada de subdivisiones a lo largo de cada eje.
-
-Sean $N_x$, $N_y$ y $N_z$ los números de subdivisiones en las direcciones $x$, $y$ y $z$, respectivamente.
-
-Las dimensiones de cada vóxel se calculan mediante:
-
-\begin{equation}
-\Delta x = \frac{L_x}{N_x},
-\end{equation}
-
-\begin{equation}
-\Delta y = \frac{L_y}{N_y},
-\end{equation}
-
-\begin{equation}
-\Delta z = \frac{L_z}{N_z}.
-\end{equation}
-
-Si todos los vóxeles tienen dimensiones iguales, su volumen es:
-
-\begin{equation}
-V_{\mathrm{vox}} =
-\Delta x\,\Delta y\,\Delta z.
-\end{equation}
-
-La cantidad total de vóxeles está dada por:
-
-\begin{equation}
-N_{\mathrm{vox}} = N_x N_y N_z.
-\end{equation}
-
-Cada vóxel representa una región espacial a la cual pueden asociarse propiedades como la densidad, la composición material y la energía depositada.
-
-\subsection{Identificación del vóxel correspondiente a una interacción}
-
-Durante el transporte Monte Carlo, la posición de un fotón se representa mediante sus coordenadas continuas:
-
-\begin{equation}
-\mathbf{r} = (x,y,z).
-\end{equation}
-
-Cuando ocurre una interacción que produce una contribución de energía depositada, es necesario determinar a qué vóxel pertenece dicha posición.
-
-Para una geometría regular cuyos límites comienzan en $(x_{\min},y_{\min},z_{\min})$, los índices del vóxel pueden calcularse mediante:
-
-\begin{equation}
-i =
-\left\lfloor
-\frac{x-x_{\min}}{\Delta x}
-\right\rfloor,
-\end{equation}
-
-\begin{equation}
-j =
-\left\lfloor
-\frac{y-y_{\min}}{\Delta y}
-\right\rfloor,
-\end{equation}
-
-\begin{equation}
-k =
-\left\lfloor
-\frac{z-z_{\min}}{\Delta z}
-\right\rfloor,
-\end{equation}
-
-donde $\lfloor \cdot \rfloor$ representa la función parte entera inferior.
-
-Los índices $(i,j,k)$ permiten identificar la posición de la interacción dentro de la estructura tridimensional.
-
-Es necesario comprobar que la posición se encuentre dentro de los límites del volumen antes de acceder a la estructura de datos. También debe definirse de manera consistente el tratamiento de las posiciones que coinciden exactamente con las fronteras del phantom.
-
-\subsection{Estructuras de datos para almacenar las propiedades físicas}
-
-La representación computacional del phantom requiere almacenar las propiedades físicas de sus diferentes regiones.
-
-Entre las variables que pueden asociarse a cada vóxel se encuentran:
+El simulador almacena la información de la siguiente manera:
 
 \begin{itemize}
-    \item Densidad del material.
-    \item Identificador del material.
-    \item Coeficientes de interacción correspondientes a la energía del fotón.
-    \item Energía depositada acumulada.
-    \item Dosis absorbida calculada.
-    \item Información estadística utilizada para estimar la incertidumbre.
+    \item \textbf{Materiales:} cada capa guarda su material y su espesor. Los coeficientes de interacción no se almacenan por vóxel, sino que se interpolan para la energía del fotón y el material de la capa en que se encuentra.
+    \item \textbf{Acumuladores:} para cada vóxel se guardan $\sum x_i$ y $\sum x_i^2$, donde $x_i$ es la energía que depositó la historia $i$. Se usan además acumuladores por profundidad, por columna $(x,y)$ y para el bloque completo.
+    \item \textbf{Masas:} se calculan por vóxel a partir de la densidad y el volumen. Si un vóxel contiene dos capas, se suma la masa de cada parte.
+    \item \textbf{Cabeza:} dos matrices tridimensionales guardan el material y el órgano de cada vóxel de 1 mm.
 \end{itemize}
-
-Estas propiedades pueden organizarse mediante matrices tridimensionales, en las cuales cada posición representa un vóxel del volumen simulado.
-
-Por ejemplo, la energía depositada puede almacenarse en una matriz:
-
-\begin{equation}
-\mathcal{E}_{ijk} =
-E_{\mathrm{dep},ijk}.
-\end{equation}
-
-De manera equivalente, la densidad puede representarse mediante:
-
-\begin{equation}
-\mathcal{R}_{ijk} =
-\rho_{ijk}.
-\end{equation}
-
-Esta organización permite realizar operaciones sobre el conjunto del volumen y facilita la generación de representaciones bidimensionales y tridimensionales de los resultados.
 
 \subsection{Resolución espacial y costo computacional}
 
-La resolución espacial depende del tamaño de los vóxeles utilizados para discretizar el phantom.
+Una mayor resolución permite representar con más detalle las variaciones espaciales, pero aumenta la memoria requerida. Además, no garantiza una mayor precisión: si el número de historias permanece constante, dividir el volumen en más vóxeles reduce las contribuciones por vóxel y aumenta la incertidumbre relativa local. Por tanto, la resolución y el número de historias se eligen de manera conjunta.
 
-Una mayor resolución implica vóxeles de menor volumen y permite representar con mayor detalle las variaciones espaciales de las magnitudes físicas.
+\subsection{Dosis promedio en un plano}
 
-Sin embargo, aumentar la cantidad de vóxeles también incrementa los requerimientos de memoria y el costo de almacenamiento y procesamiento de los resultados.
-
-Por esta razón, la resolución debe seleccionarse considerando las dimensiones del medio, las características físicas que se desean estudiar y la capacidad computacional disponible.
-
-Es importante señalar que una mayor resolución espacial no garantiza por sí misma una mayor precisión estadística. Si el número de historias permanece constante, dividir el volumen en más vóxeles puede producir menos contribuciones por vóxel y aumentar la incertidumbre relativa de los resultados locales.
-
-Por tanto, la selección de la resolución espacial y del número de historias debe realizarse de manera conjunta.
-
-\subsection{Representación de las distribuciones espaciales}
-
-Una vez finalizada la simulación, las matrices de energía depositada y dosis permiten construir diferentes representaciones del volumen irradiado.
-
-La distribución de dosis en profundidad se obtiene mediante una selección de vóxeles a lo largo del eje $z$ o mediante un promedio transversal definido para cada plano.
-
-Por ejemplo, para un plano de profundidad $z_k$, puede calcularse una dosis promedio ponderada por masa:
+Para un plano de profundidad $z_k$, la dosis en profundidad se obtiene como un promedio ponderado por masa:
 
 \begin{equation}
 \overline{D}(z_k) =
@@ -2296,26 +1656,8 @@ Por ejemplo, para un plano de profundidad $z_k$, puede calcularse una dosis prom
 
 Esta expresión representa la dosis promedio del plano y no debe confundirse con la media aritmética de las dosis individuales de los vóxeles.
 
-De manera similar, una distribución transversal puede representarse mediante:
 
-\begin{equation}
-D(x,y;z_k),
-\end{equation}
-
-que permite visualizar la variación espacial de la dosis en una sección del phantom.
-
-Finalmente, la matriz tridimensional:
-
-\begin{equation}
-D(x,y,z)
-\end{equation}
-
-permite analizar la distribución de dosis en todo el volumen de simulación.
-
-Estas representaciones constituyen herramientas para estudiar el comportamiento espacial de la radiación y evaluar los efectos de la geometría y las propiedades de los materiales sobre la energía depositada.
-
-
-\section{Transporte de fotones en medios heterogéneos e interfaces entre tejidos}\label{parte:heter}
+\section{Medios heterogéneos e interfaces entre tejidos}\label{parte:heter}
 
 Los tejidos biológicos presentan diferencias en su composición elemental, densidad y propiedades físicas. Estas variaciones influyen en la probabilidad de interacción de los fotones y, por consiguiente, en su transporte a través del medio.
 
@@ -2323,96 +1665,11 @@ Para representar estas características, un modelo computacional puede dividir e
 
 A diferencia de un medio homogéneo, en el cual los coeficientes de interacción permanecen constantes para una energía determinada, en un medio heterogéneo dichos coeficientes pueden cambiar cuando el fotón atraviesa una interfaz entre materiales.
 
-\subsection{Representación de diferentes tejidos biológicos}
-
-Un medio heterogéneo puede representarse mediante regiones con diferentes densidades y composiciones elementales.
-
-Entre los materiales de interés para una simulación de interacción de fotones con tejido biológico se encuentran:
-
-\begin{itemize}
-    \item Agua, utilizada frecuentemente como material de referencia para estudiar el transporte de radiación.
-    \item Tejido blando, cuya composición elemental puede aproximarse mediante materiales de referencia.
-    \item Tejido adiposo, caracterizado por una composición y densidad diferentes a las del agua.
-    \item Tejido óseo, que presenta una composición mineralizada y propiedades de interacción distintas.
-\end{itemize}
-
-Cada material debe describirse mediante sus propiedades físicas, incluyendo densidad, composición elemental y coeficientes de interacción en función de la energía.
-
-La representación de estos materiales permite estudiar cómo las diferencias físicas entre tejidos modifican la distribución espacial de las interacciones fotónicas y la energía depositada.
-
-\subsection{Coeficientes de interacción en diferentes materiales}
-
-Para un fotón de energía $E$, el coeficiente de atenuación total depende del material atravesado.
-
-Por tanto, para dos regiones materiales diferentes se tiene:
-
-\begin{equation}
-\mu_A(E) \neq \mu_B(E),
-\end{equation}
-
-donde $\mu_A(E)$ y $\mu_B(E)$ representan los coeficientes lineales de atenuación de los materiales A y B, respectivamente.
-
-La dependencia del coeficiente de atenuación respecto a la densidad y la composición elemental implica que un mismo fotón puede presentar diferentes probabilidades de interacción a medida que atraviesa las distintas regiones del phantom.
-
-En consecuencia, el transporte debe actualizar las propiedades físicas utilizadas por el algoritmo cada vez que el fotón ingresa a un material diferente.
-
-\subsection{Transporte a través de interfaces materiales}
-
-Una interfaz representa la superficie de separación entre dos regiones con propiedades físicas diferentes.
-
-Cuando un fotón se aproxima a una interfaz, es necesario determinar la distancia hasta dicha superficie y compararla con la distancia que podría recorrer antes de experimentar una interacción.
-
-Si la interacción ocurre antes de alcanzar la interfaz, el proceso se simula utilizando las propiedades del material actual.
-
-Por el contrario, si el fotón alcanza primero la interfaz, debe actualizarse la región material y continuar el transporte utilizando las propiedades correspondientes al nuevo medio.
-
-Este procedimiento requiere mantener la profundidad óptica acumulada durante el recorrido.
-
-Para un medio formado por varias regiones, la profundidad óptica puede expresarse como:
-
-\begin{equation}
-\tau(s) =
-\int_0^s \mu(E,\mathbf{r}(l))\,dl.
-\end{equation}
-
-En una geometría compuesta por regiones homogéneas:
-
-\begin{equation}
-\tau(s) =
-\sum_{i=1}^{n}\mu_i(E)L_i.
-\end{equation}
-
-La interacción ocurre cuando la profundidad óptica acumulada alcanza el valor aleatorio:
-
-\begin{equation}
-\tau(s)=-\ln U.
-\end{equation}
-
-Esta formulación permite describir el transporte en materiales diferentes sin introducir discontinuidades artificiales en el proceso probabilístico.
+Cuando el fotón alcanza una interfaz antes de interactuar, se actualiza el material y se conserva la profundidad óptica ya recorrida, de modo que el muestreo no se reinicia al cambiar de medio.
 
 \subsection{Cambios en la distribución de energía depositada}
 
-Las diferencias entre materiales modifican la probabilidad de los mecanismos de interacción y pueden producir variaciones en la distribución espacial de energía depositada.
-
-Por ejemplo, cuando un fotón atraviesa una región de tejido blando y posteriormente alcanza una región ósea, los coeficientes de interacción utilizados por el algoritmo deben corresponder al material presente en cada posición.
-
-La energía depositada puede acumularse en cada región mediante:
-
-\begin{equation}
-E_{\mathrm{dep},ijk}^{(m)},
-\end{equation}
-
-donde el superíndice $(m)$ identifica el material correspondiente al vóxel.
-
-La dosis en cada vóxel se determina mediante:
-
-\begin{equation}
-D_{ijk}^{(m)} =
-\frac{E_{\mathrm{dep},ijk}^{(m)}}
-{m_{ijk}^{(m)}}.
-\end{equation}
-
-De esta manera, las diferencias en densidad y composición material quedan incorporadas en el cálculo de la dosis.
+Las diferencias entre materiales modifican la probabilidad de los mecanismos de interacción y, por tanto, la distribución espacial de la energía depositada. La dosis de cada vóxel se calcula con la masa del material que contiene, de modo que las diferencias de densidad y composición quedan incorporadas.
 
 Es importante señalar que una diferencia en la dosis entre dos materiales no depende exclusivamente de sus coeficientes de atenuación. También intervienen la energía de los fotones, los mecanismos de interacción, la geometría y la distribución espacial de la energía depositada.
 
@@ -2428,227 +1685,11 @@ En una aproximación de deposición local, la energía transferida se asigna al 
 
 Por consiguiente, esta aproximación no describe completamente los efectos asociados al transporte electrónico en las interfaces entre tejidos.
 
-El estudio de estas diferencias constituye una motivación para ampliar el modelo mediante el transporte explícito de partículas cargadas.
-
-\subsection{Importancia de los medios heterogéneos en el modelo computacional}
-
-La incorporación de diferentes materiales permite extender la simulación desde un phantom homogéneo de agua hacia geometrías más representativas de los tejidos biológicos.
-
-Esta extensión requiere que el modelo geométrico y el modelo físico trabajen conjuntamente: la geometría determina qué material ocupa cada posición, mientras que las propiedades físicas de ese material determinan las probabilidades de interacción del fotón.
-
-En consecuencia, el transporte en medios heterogéneos permite estudiar la influencia de las interfaces materiales sobre la atenuación, la dispersión y la distribución espacial de la energía depositada.
-
-Para el presente proyecto, el modelo homogéneo de agua constituyó el punto de partida para la verificación y validación del algoritmo. Después, la incorporación de regiones con diferentes propiedades materiales permitió evaluar el comportamiento del transporte fotónico en geometrías multicapa.
-
-
-\section{Limitaciones, aproximaciones y alcance físico del modelo}
-
-Todo modelo computacional representa una aproximación de un sistema físico real. En el caso del transporte Monte Carlo de fotones en tejidos biológicos, la precisión de los resultados depende de los procesos físicos incluidos, de los datos utilizados y de las aproximaciones adoptadas durante la simulación.
-
-Por esta razón, es necesario establecer el alcance del modelo y reconocer las limitaciones que pueden influir en la interpretación de sus resultados.
-
-En el presente proyecto se desarrolló un motor Monte Carlo independiente para simular el transporte de fotones en medios materiales, comenzando con geometrías homogéneas y ampliando después el modelo hacia medios heterogéneos.
-
-\subsection{Alcance del transporte fotónico}
-
-El modelo se centra en el transporte de fotones dentro de un intervalo energético comprendido entre 1 y 300 keV.
-
-Este intervalo permite estudiar diferentes comportamientos de la radiación en el rango de energías considerado para el proyecto, incluyendo interacciones fotoeléctricas, dispersión Compton y dispersión Rayleigh, esta última con una distribución angular aproximada.
-
-La simulación considera la generación de historias fotónicas independientes, el muestreo de recorridos libres, la selección probabilística de mecanismos de interacción y la actualización de la energía y dirección de propagación de los fotones.
-
-El modelo utiliza un haz monoenergético, lo que permite estudiar el comportamiento del transporte para energías específicas. La incorporación de espectros de rayos X constituye una posible ampliación posterior.
-
-\subsection{Aproximación de deposición local de energía}
-
-Una de las principales aproximaciones del modelo consiste en considerar la deposición local de la energía transferida a las partículas cargadas secundarias.
-
-En los procesos de interacción fotónica, parte de la energía del fotón puede transferirse a electrones, los cuales posteriormente pierden energía mediante diferentes mecanismos de interacción con el material.
-
-El transporte explícito de estos electrones requiere incorporar modelos adicionales para describir sus trayectorias, pérdidas de energía y distribución espacial de la deposición.
-
-En el motor desarrollado, estos desplazamientos no se representan explícitamente. En su lugar, la energía que el modelo asigna a la deposición se registra en la región donde ocurre la interacción fotónica.
-
-Esta aproximación reduce la complejidad computacional, pero limita la capacidad de representar la distribución física de la dosis cuando el desplazamiento de los electrones secundarios resulta significativo.
-
-Por consiguiente, los resultados de dosis deben interpretarse considerando esta aproximación y no como una reproducción completa del transporte acoplado de fotones y electrones.
-
-\subsection{Limitaciones asociadas a los datos físicos}
-
-La precisión del transporte simulado depende de la calidad y consistencia de los datos físicos utilizados.
-
-Los coeficientes de interacción deben corresponder al material y al intervalo energético considerados. Asimismo, la interpolación de los datos tabulados debe realizarse evitando introducir discontinuidades o comportamientos físicamente inconsistentes.
-
-La utilización de bases de datos como XCOM permite obtener información de referencia sobre los coeficientes de interacción de fotones con diferentes elementos y materiales.
-
-Sin embargo, los coeficientes de atenuación por sí solos no proporcionan toda la información necesaria para describir completamente cada interacción.
-
-Por ejemplo, el muestreo angular de la dispersión coherente requiere información adicional sobre la distribución angular correspondiente. De manera similar, una descripción detallada del efecto fotoeléctrico puede requerir información sobre capas electrónicas, energías de enlace y procesos de relajación atómica.
-
-Por esta razón, la implementación de cada mecanismo debe considerar los datos físicos específicos que necesita para reproducir su comportamiento.
-
-\subsection{Limitaciones de la aproximación de electrones libres en la dispersión Compton}
-
-La formulación convencional de Klein-Nishina describe la dispersión de fotones sobre electrones libres inicialmente en reposo.
-
-Esta aproximación constituye una base para modelar la dispersión Compton y calcular la energía y dirección del fotón después de la interacción.
-
-No obstante, en materiales reales los electrones se encuentran ligados a los átomos y presentan distribuciones de momento. Estos efectos pueden modificar el comportamiento de la dispersión, especialmente cuando se consideran determinadas regiones energéticas y materiales.
-
-Por tanto, la aproximación de electrones libres debe reconocerse como parte de las hipótesis del modelo y su aplicabilidad debe evaluarse de acuerdo con las condiciones de simulación.
-
-\subsection{Limitaciones del modelo geométrico}
-
-La representación del phantom mediante una caja rectangular, homogénea o dividida en capas planas, constituye una simplificación de la estructura anatómica de los tejidos biológicos.
-
-Aunque esta geometría permite verificar los algoritmos de transporte y estudiar el comportamiento de los fotones en un medio controlado, no reproduce la complejidad de la anatomía humana.
-
-La incorporación de diferentes regiones materiales permite mejorar la representación del medio, pero una geometría multicapa tampoco describe necesariamente todas las características anatómicas de un tejido real.
-
-Por esta razón, los resultados deben interpretarse en función de la geometría y los materiales efectivamente representados en la simulación.
-
-\subsection{Limitaciones estadísticas y computacionales}
-
-Los resultados de una simulación Monte Carlo dependen del número de historias transportadas y de la capacidad computacional disponible.
-
-Un número reducido de historias puede producir fluctuaciones estadísticas importantes, especialmente en regiones donde la probabilidad de interacción o la energía depositada son bajas.
-
-Por otra parte, incrementar el número de historias y la resolución espacial aumenta el costo computacional y los requerimientos de memoria.
-
-La selección de estos parámetros debe considerar un equilibrio entre precisión estadística, resolución espacial y tiempo de ejecución.
-
-Asimismo, la convergencia estadística no garantiza por sí misma la exactitud física del modelo. Es necesario verificar los algoritmos y contrastar los resultados con soluciones analíticas y datos de referencia.
-
-\subsection{Alcance de la versión desarrollada y posibles ampliaciones}
-
-Para establecer claramente las capacidades del proyecto, es conveniente diferenciar las características del modelo desarrollado de aquellas que pueden incorporarse en etapas posteriores.
-
-La versión desarrollada es un motor independiente de transporte fotónico con geometría controlada, que ya incluye geometrías multicapa con diferentes materiales y densidades, y una interfaz interactiva para visualizar trayectorias, interacciones y distribuciones de dosis.
-
-Entre las posibles ampliaciones se encuentran:
-
-\begin{itemize}
-    \item Implementación de modelos físicos más detallados para la dispersión coherente (factores de forma atómicos) y el efecto fotoeléctrico (fluorescencia y relajación atómica).
-
-    \item Incorporación de espectros de rayos X en lugar de fuentes exclusivamente monoenergéticas.
-
-    \item Transporte explícito de electrones secundarios para estudiar la distribución espacial de la energía depositada.
-
-    \item Comparación sistemática con códigos de referencia como Geant4 y EGSnrc.
-
-    \item Uso de phantoms voxelizados obtenidos a partir de imágenes médicas.
-\end{itemize}
-
-Estas ampliaciones permitirían aumentar progresivamente la complejidad física del modelo y evaluar las diferencias entre las aproximaciones iniciales y las descripciones más completas del transporte de radiación.
-
-En consecuencia, el alcance del proyecto se define a partir de las capacidades efectivamente implementadas y validadas, evitando atribuir al motor resultados que requieren procesos físicos todavía no incorporados.
-
-
-\section{Síntesis del modelo físico y relación con los objetivos de investigación}
-
-El desarrollo de un modelo Monte Carlo para el transporte de fotones en tejido biológico requiere integrar diferentes fundamentos de la física de radiaciones, la interacción de partículas con la materia, la dosimetría y los métodos numéricos probabilísticos.
-
-A partir de los conceptos desarrollados en las secciones anteriores, en el presente proyecto se construyó un motor computacional independiente capaz de representar el transporte de fotones en medios materiales mediante la simulación individual de sus historias.
-
-El modelo se fundamenta en la generación de números aleatorios, el muestreo de recorridos libres, la selección probabilística de mecanismos de interacción y la actualización de las propiedades físicas de los fotones durante su propagación.
-
-\subsection{Integración de los fundamentos físicos}
-
-El transporte de fotones se describe mediante los coeficientes de interacción dependientes de la energía y de las propiedades del material.
-
-Estos coeficientes permiten determinar la probabilidad de que un fotón experimente una interacción durante su recorrido a través del medio.
-
-La distancia recorrida antes de una interacción se obtiene mediante el muestreo de la distribución exponencial:
-
-\begin{equation}
-s = -\frac{\ln U}{\mu_{\mathrm{total}}(E)},
-\end{equation}
-
-para un medio homogéneo y una energía fotónica determinada.
-
-Cuando ocurre una interacción, el mecanismo físico se selecciona de acuerdo con sus probabilidades relativas:
-
-\begin{equation}
-P_j(E) =
-\frac{\mu_j(E)}
-{\mu_{\mathrm{total}}(E)}.
-\end{equation}
-
-Posteriormente, se actualizan la energía y la dirección del fotón de acuerdo con el mecanismo seleccionado.
-
-La energía transferida al medio se registra de acuerdo con las aproximaciones físicas adoptadas y permite obtener estimaciones de la energía depositada y de la dosis absorbida.
-
-\subsection{Integración de la geometría y las propiedades materiales}
-
-El modelo geométrico permite representar el volumen irradiado mediante una estructura tridimensional definida por sus dimensiones y límites espaciales.
-
-La discretización en vóxeles facilita el registro de las contribuciones energéticas y el cálculo de las distribuciones espaciales de dosis.
-
-Cada región del medio puede asociarse con un material determinado, caracterizado por su densidad, composición elemental y coeficientes de interacción.
-
-Esta representación permitió comenzar con un phantom homogéneo de agua y después incorporar geometrías multicapa para estudiar la influencia de las interfaces materiales sobre el transporte de fotones.
-
-\subsection{Relación entre el modelo físico y las magnitudes dosimétricas}
-
-Una de las magnitudes principales de interés es la dosis absorbida, definida como la energía impartida por unidad de masa:
-
-\begin{equation}
-D = \frac{E_{\mathrm{dep}}}{m}.
-\end{equation}
-
-En una representación tridimensional, esta magnitud puede calcularse para cada vóxel y utilizarse para construir distribuciones de dosis en profundidad y en planos transversales.
-
-La interpretación de estos resultados depende de las aproximaciones utilizadas para representar la transferencia y deposición de energía.
-
-En particular, la aproximación de deposición local permite obtener una primera estimación de la distribución de dosis sin incorporar explícitamente el transporte de electrones secundarios.
-
-Por tanto, cuantificar las diferencias que pueden producirse entre esta aproximación y modelos de referencia que representen el transporte de partículas cargadas es una etapa necesaria de cualquier análisis dosimétrico basado en este modelo.
-
-\subsection{Relación con el problema de investigación}
-
-El problema de investigación se relaciona con la necesidad de comprender cómo las aproximaciones utilizadas para representar el transporte y la deposición de energía influyen en la distribución de dosis calculada en un medio material.
-
-En particular, el transporte explícito de electrones secundarios permite representar el desplazamiento de la energía desde el lugar donde ocurre la interacción fotónica hasta las regiones donde finalmente se deposita.
-
-En contraste, la aproximación de deposición local asigna la energía transferida al lugar de la interacción, sin representar explícitamente el recorrido de los electrones.
-
-Esta diferencia puede adquirir especial importancia en regiones próximas a interfaces entre materiales, donde las propiedades físicas del medio cambian espacialmente.
-
-En consecuencia, el proyecto desarrolló un modelo que permite estudiar el transporte fotónico y obtener distribuciones espaciales de energía depositada, e identificó las regiones, en particular las interfaces entre tejidos, donde la aproximación de deposición local debe contrastarse con modelos de referencia.
-
-\subsection{Relación con los objetivos de investigación}
-
-Los fundamentos teóricos desarrollados proporcionan el soporte físico y matemático para alcanzar los objetivos del proyecto.
-
-En primer lugar, la teoría de interacción de fotones con la materia permite implementar los mecanismos físicos considerados en el transporte, utilizando coeficientes de referencia y distribuciones probabilísticas apropiadas.
-
-En segundo lugar, los fundamentos de geometría computacional y transporte en medios heterogéneos permiten representar el phantom y estudiar la propagación de los fotones en diferentes regiones materiales.
-
-En tercer lugar, los principios de dosimetría permiten calcular la energía depositada y obtener distribuciones espaciales de dosis.
-
-Finalmente, los fundamentos estadísticos y los criterios de validación permiten evaluar la estabilidad, precisión y consistencia física de los resultados obtenidos.
-
-De esta manera, el marco teórico establece la relación entre los fenómenos físicos estudiados, las aproximaciones del modelo y los procedimientos computacionales necesarios para desarrollar y evaluar el motor Monte Carlo.
-
-\subsection{Alcance científico del modelo propuesto}
-
-El desarrollo de un motor Monte Carlo independiente permite estudiar de manera controlada los procesos probabilísticos asociados al transporte de fotones en medios materiales.
-
-Su implementación progresiva facilita la verificación de los algoritmos, la comparación con datos físicos de referencia y el análisis de las diferencias producidas por las aproximaciones adoptadas.
-
-En particular, el estudio de la deposición local de energía constituye un punto de partida para investigar las limitaciones de los modelos que no representan explícitamente el transporte de electrones secundarios.
-
-La comparación con códigos de referencia permitirá evaluar dichas diferencias bajo condiciones geométricas y físicas equivalentes, contribuyendo a establecer el alcance y las limitaciones del modelo desarrollado.
-
-En consecuencia, el proyecto no se limitó a construir una herramienta computacional de simulación: la utilizó para estudiar cuestiones físicas concretas, como la dependencia de la energía depositada con la composición del tejido y con la energía del haz, el papel de la radiación dispersada en la dosis en profundidad y el efecto de una capa ósea en un medio heterogéneo.
-
-
-
-
+En consecuencia, los valores de dosis junto a las interfaces se presentan con esa salvedad.
 
 \section{Metodología}
 
-El proyecto se desarrolló mediante una metodología computacional basada en la implementación progresiva de un modelo Monte Carlo para el transporte de fotones en medios materiales. El procedimiento combinó el estudio de los fundamentos físicos, el desarrollo de algoritmos, la realización de pruebas computacionales y la comparación de los resultados con referencias apropiadas. Cada etapa produjo resultados verificables antes de avanzar hacia modelos de mayor complejidad.
+El proyecto se desarrolló mediante una metodología computacional basada en la implementación progresiva de un modelo Monte Carlo para el transporte de fotones en medios materiales. El procedimiento combinó el estudio de los fundamentos físicos, el desarrollo de algoritmos, la realización de pruebas computacionales y la comparación de los resultados con referencias apropiadas. El modelo avanzó de lo simple a lo complejo: agua homogénea, tejidos, capas y, finalmente, aplicaciones anatómicas.
 
 \subsection{Revisión bibliográfica}
 
@@ -2658,7 +1699,7 @@ La revisión permitió seleccionar los procesos físicos implementados (efecto f
 
 \subsection{Diseño e implementación computacional}
 
-Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió evaluar cada componente de forma independiente mediante 377 pruebas automáticas e incorporar nuevas capacidades solo después de comprobar las anteriores.
+Se desarrolló una implementación propia en Python, organizada en módulos que separan la geometría, las propiedades de los materiales, el transporte de fotones, las interacciones físicas, la dosimetría, la estadística y la ejecución de las simulaciones (Sección~\ref{sec:implementacion}). Esta organización permitió comprobar cada componente por separado mediante 377 pruebas automáticas.
 
 \subsection{Representación geométrica y material}
 
@@ -2666,7 +1707,7 @@ Se definió una caja rectangular de $10 \times 10 \times 10$ cm, dividida en $20
 
 \subsection{Ejecución de las simulaciones}
 
-Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, y un phantom de capas con $10^5$ historias. El modelo del muslo se simuló a 40, 60, 80 y 100 keV con $10^6$ historias, con el fémur y con el fémur reemplazado por músculo. Para la cabeza se simularon 26 escenarios, con un total de $1.17\times10^8$ fotones. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
+Las simulaciones principales se realizaron a 60 keV en los cuatro materiales, con $10^4$, $10^5$ y $10^6$ historias y una semilla fija para garantizar la reproducibilidad. Además, se simularon diez energías entre 20 y 300 keV para estudiar la dependencia energética, un phantom de capas con $10^5$ historias y otras configuraciones de capas y de radio del haz con $10^6$. El modelo del muslo se simuló a 40, 60, 80 y 100 keV con $10^6$ historias, con el fémur y con el fémur reemplazado por músculo. Para la cabeza se simularon 26 escenarios, con un total de $1.17\times10^8$ fotones. En cada simulación se registraron la energía depositada por historia, las interacciones, el destino final de cada fotón, el balance de energía y el tiempo de cálculo.
 
 \subsection{Verificación, validación y análisis}
 
@@ -2674,9 +1715,9 @@ El funcionamiento del programa se comprobó mediante pruebas unitarias y de inte
 
 El análisis evaluó la incertidumbre estadística, la consistencia de las magnitudes estimadas y las limitaciones derivadas de los modelos físicos implementados. Las conclusiones se restringieron a las condiciones efectivamente verificadas.
 
-\subsection{Proyección hacia aplicaciones en Física Médica}
+\subsection{Aplicación a problemas de interés dosimétrico}
 
-Una vez establecidas las capacidades del modelo, se aplicó a problemas de interés dosimétrico: la comparación de la energía depositada y la dosis en tejidos de referencia, la dependencia con la energía del haz y el efecto de una capa ósea en un medio heterogéneo. Estas aplicaciones se eligieron porque pueden resolverse con los procesos físicos disponibles y porque sus resultados pueden interpretarse a partir de la física de la interacción radiación--materia.
+Una vez establecidas las capacidades del modelo, se aplicó a problemas de interés dosimétrico: la comparación de la energía depositada y la dosis en tejidos de referencia, la dependencia con la energía del haz, el efecto de una capa ósea en un medio heterogéneo, el blindaje del fémur en el muslo y la dosis en el ojo durante una tomografía. Estas aplicaciones se eligieron porque pueden resolverse con los procesos físicos disponibles y porque sus resultados pueden interpretarse a partir de la física de la interacción radiación--materia.
 
 
 \section{Alcance y limitaciones}
@@ -2693,15 +1734,22 @@ El modelo se extendió a tejidos biológicos de referencia y a un medio heterog�
 
 La precisión y el alcance de las simulaciones están condicionados por los modelos físicos implementados, la calidad de los datos utilizados, la complejidad de la geometría y los recursos computacionales disponibles. Por consiguiente, los resultados obtenidos solo son aplicables a las condiciones que fueron estudiadas y evaluadas.
 
-El modelo desarrollado no reproduce todas las capacidades de los códigos especializados de transporte de radiación: no transporta electrones secundarios, trata de forma aproximada la dispersión Rayleigh y todavía no se ha comparado con códigos como Geant4 o EGSnrc. La incorporación de nuevos procesos físicos requerirá pruebas adicionales y procedimientos específicos de verificación y validación.
+\textbf{Deposición local.} Los desplazamientos de los electrones secundarios no se representan explícitamente. La energía que reciben se registra en la región donde ocurre la interacción fotónica, lo que limita la descripción de la dosis cuando esos desplazamientos son significativos, en particular cerca de las interfaces.
+
+\textbf{Datos físicos.} Los coeficientes de atenuación no proporcionan toda la información necesaria para describir cada interacción. El muestreo angular de la dispersión coherente requiere factores de forma, y una descripción detallada del efecto fotoeléctrico requiere las capas electrónicas, las energías de enlace y los procesos de relajación atómica.
+
+\textbf{Electrones libres en Compton.} La formulación de Klein--Nishina supone electrones libres en reposo. En los materiales reales, los electrones están ligados a los átomos y presentan distribuciones de momento que pueden modificar la dispersión en determinadas energías y materiales.
+
+\textbf{Geometría.} La caja rectangular, homogénea o dividida en capas planas, y la cabeza construida con formas geométricas simplifican la anatomía. Los resultados deben interpretarse según la geometría y los materiales efectivamente representados.
+
+\textbf{Estadística y cómputo.} Un número reducido de historias produce fluctuaciones importantes donde la probabilidad de interacción es baja, mientras que aumentar las historias y la resolución espacial incrementa el tiempo de ejecución y la memoria requerida.
+
+El modelo desarrollado no reproduce todas las capacidades de los códigos especializados de transporte de radiación: no transporta electrones secundarios, trata de forma aproximada la dispersión Rayleigh y no se ha comparado con códigos como Geant4 o EGSnrc.
 
 De igual manera, una reducción de la incertidumbre estadística no garantiza por sí sola la exactitud física de las predicciones. Por ello se consideraron por separado las limitaciones estadísticas, las aproximaciones del modelo y los posibles errores de implementación.
 
-Finalmente, el modelo no es una herramienta de planificación clínica ni debe utilizarse para formular recomendaciones de tratamiento. Cualquier aplicación médica futura tendrá un carácter de investigación computacional y requerirá una validación específica antes de sustentar conclusiones clínicas.
+Finalmente, el modelo no es una herramienta de planificación clínica ni debe utilizarse para formular recomendaciones de tratamiento.
 
-
-
-\decimalpoint
 
 \section{Implementación del simulador}\label{parte:impl}
 \label{sec:implementacion}
@@ -2710,7 +1758,7 @@ El modelo descrito en las secciones anteriores se implementó desde cero en Pyth
 
 \subsection{Arquitectura del código}
 
-El motor está organizado en módulos independientes, cada uno con sus propias pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 377 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
+El motor está organizado en módulos independientes, comprobados con pruebas automáticas (Tabla~\ref{tab:modulos}). En total, el proyecto cuenta con 377 pruebas que comprueban desde la conversión de unidades hasta la conservación de la energía en simulaciones completas.
 
 \begin{table}[H]
 \centering
@@ -2737,41 +1785,7 @@ El motor está organizado en módulos independientes, cada uno con sus propias p
 \end{tabularx}
 \end{table}
 
-Cada simulación usa un único generador de números aleatorios, la función \texttt{default\_rng} de NumPy, basado en el algoritmo PCG64 \parencite{ONeill2014}, inicializado con una semilla fija. Por ello, dos ejecuciones con los mismos parámetros producen resultados idénticos, lo que permite reproducir todos los valores de este informe.
-
-El núcleo del transporte se muestra en el Código~\ref{lst:transporte}. Para cada vuelo se muestrea una profundidad óptica $\tau = -\ln(1-\xi)$, que se consume capa por capa; de esta forma, el recorrido libre es correcto aunque el fotón atraviese interfaces entre materiales distintos.
-
-\begin{lstlisting}[language=Python, caption={Fragmento del bucle de transporte de una historia (\texttt{src/transporte.py}). Se omiten las ramas de control de errores y el registro de eventos.}, label={lst:transporte}]
-while foton.activo:
-    energia = foton.energia_kev
-    mu = phantom.capas[capa].material.coeficientes_lineales(energia)
-    tau = -math.log(1.0 - rng.random())
-
-    for _ in range(MAX_CRUCES_POR_VUELO):
-        r, u = foton.posicion, foton.direccion
-        d_salida = distancia_a_salida(caja, r, u)
-        d_capa = phantom.distancia_a_frontera_capa(r[2], u[2], capa)
-        d_frontera = min(d_salida, d_capa)
-        mu_t = _mu_total(mu, incluir_r)
-        if tau < mu_t * d_frontera:
-            foton.mover(tau / mu_t)
-            break
-        foton.mover(d_frontera)
-        tau = max(tau - mu_t * d_frontera, 0.0)
-        ...
-
-    r = tuple(foton.posicion.tolist())
-    proceso = seleccionar_proceso(probabilidades(*mu, incluir_rayleigh=incluir_r), rng.random())
-    resultado = interactuar(proceso, energia, tuple(foton.direccion.tolist()), rng)
-    if proceso == FOTOELECTRICO:
-        depositar_en(r, resultado.energia_transferida_kev, "transferida_fotoelectrico")
-        foton.terminar(ABSORBIDO)
-        break
-    if proceso == COMPTON:
-        depositar_en(r, resultado.energia_transferida_kev, "transferida_compton")
-    foton.energia_kev = resultado.energia_final_kev
-    foton.direccion = resultado.direccion_final
-\end{lstlisting}
+Cada simulación usa un único generador de números aleatorios, la función \texttt{default\_rng} de NumPy, basado en el algoritmo PCG64 \parencite{ONeill2014}, inicializado con una semilla fija. Por ello, dos ejecuciones con los mismos parámetros producen resultados idénticos, lo que permite reproducir los resultados. Las 40 réplicas y la lámina delgada de la validación se ejecutan con el código que aparece en \texttt{docs/08\_validacion\_cientifica.md}.
 
 Además del motor, se desarrollaron dos formas de uso: una interfaz por línea de comandos con ventanas de diálogo para elegir la energía, el número de fotones, un phantom homogéneo o de varias capas, su tamaño lateral y el radio del haz, y un visor tridimensional interactivo de trayectorias para los cuatro tejidos y el phantom multicapa.
 
@@ -2858,7 +1872,7 @@ return tuple(self.densidad * math.exp(c[i - 1] + t * (c[i] - c[i - 1]))
 
 Se interpola cada proceso por separado y después se suman, porque la suma no es una recta en escala log--log.
 
-\textbf{Comprobación.} Los valores interpolados se compararon con energías de XCOM que no están en las tablas del proyecto, incluido el comportamiento en los bordes de absorción del hueso. La diferencia máxima fue menor que 0.45\,\% (\texttt{tests/\allowbreak test\_materiales.py}).
+\textbf{Comprobación.} Los valores interpolados se compararon con energías de XCOM que no están en las tablas del proyecto, incluido el comportamiento en los bordes de absorción del hueso. La diferencia máxima fue de 0.45\,\% (\texttt{tests/\allowbreak test\_materiales.py}).
 
 \subsubsection{Etapa 3. El fotón}
 
@@ -3470,7 +2484,7 @@ Tiempo de cálculo (s) & 97 & 208 & 109 & 89 \\
 \label{fig:destino}
 \end{figure}
 
-El resultado más notable es que \textbf{el hueso cortical absorbe el 88.5\,\% de la energía incidente, 3.6 veces lo que absorbe el tejido adiposo (24.6\,\%)}. La causa principal es su composición: el hueso contiene calcio ($Z = 20$) y fósforo ($Z = 15$), y la sección eficaz fotoeléctrica crece aproximadamente como $Z^3$--$Z^4$ \parencite{Attix1986}. A 60 keV, el 39.9\,\% de las interacciones en hueso son fotoeléctricas, frente a un 4--8\,\% en los tejidos blandos. A esto se suma que su densidad es casi el doble y su recorrido libre medio es tres veces más corto.
+El resultado más notable es que \textbf{el hueso cortical absorbe el 88.5\,\% de la energía incidente, 3.6 veces lo que absorbe el tejido adiposo (24.6\,\%)}. La causa principal es su composición: el hueso contiene calcio ($Z = 20$) y fósforo ($Z = 15$), y la sección eficaz fotoeléctrica por átomo crece aproximadamente como $Z^4$, y por unidad de masa como $Z^3$ \parencite{Attix1986}. A 60 keV, el 39.9\,\% de las interacciones en hueso son fotoeléctricas, frente a un 4--8\,\% en los tejidos blandos. A esto se suma que su densidad es casi el doble y su recorrido libre medio es tres veces más corto.
 
 Entre los tejidos blandos, el adiposo deposita menos energía que el agua porque tiene menor densidad y está formado principalmente por carbono ($Z = 6$), mientras que el agua está formada sobre todo por oxígeno ($Z = 8$). El músculo queda ligeramente por encima del agua por su mayor densidad y por contener pequeñas cantidades de fósforo, azufre, cloro y potasio.
 
@@ -3650,7 +2664,7 @@ Este caso es ilustrativo y no representa a un paciente. Las capas son láminas p
 \subsection{Otras configuraciones: orden de las capas y radio del haz}
 \label{sec:otras}
 
-La Tabla~\ref{tab:otras} reúne simulaciones adicionales con $10^6$ historias. Al invertir el orden de las capas, la energía depositada a 60 keV cambia de 29.65 a 26.71 keV por fotón, porque el haz llega más atenuado al hueso. Al pasar el radio del haz en agua de 1 a 5 cm, el haz alcanza los bordes del bloque y los escapes laterales aumentan del 32.4 al 41.0\,\%. Como comprobación, un bloque de agua dividido en capas de 3, 4 y 3 cm ($10^5$ historias) dio exactamente el mismo resultado que el bloque homogéneo, $19.287 \pm 0.071$ keV.
+La Tabla~\ref{tab:otras} reúne simulaciones adicionales con $10^6$ historias. Al invertir el orden de las capas, la energía depositada a 60 keV cambia de 29.65 a 26.71 keV por fotón, porque el haz llega más atenuado al hueso. Al pasar el radio del haz en agua de 1 a 5 cm, el haz alcanza los bordes del bloque y los escapes laterales aumentan del 32.4 al 41.0\,\%. Como comprobación, un bloque de agua dividido en capas de 3, 4 y 3 cm ($10^5$ historias) dio el mismo resultado que el bloque homogéneo, $19.287 \pm 0.071$ keV, porque con la misma semilla el sorteo no se altera al cruzar una interfaz entre materiales iguales.
 
 \begin{table}[H]
 \centering
@@ -3676,7 +2690,7 @@ Agua 10, haz $R=5$ cm & 60 & $17.185 \pm 0.021$ & 21.9 & 18.4 & 41.0 \\
 
 Como segunda aplicación se estudió la dosis en el ojo durante una tomografía computarizada (TC) de cabeza, sin protección ocular. La cabeza se construyó con elipsoides sobre vóxeles de 1 mm e incluye cuero cabelludo, cráneo, líquido cefalorraquídeo, cerebro, senos paranasales, órbitas y ojos con humor vítreo, retina y cristalino (Figura~\ref{fig:craneo_fantoma}). La fuente es un haz en abanico de 24 cm de campo, con el foco a 54 cm del isocentro y un corte de 1 cm, que gira alrededor de la cabeza. Se simularon 26 escenarios con un total de $1.17\times10^8$ fotones.
 
-El transporte usa el seguimiento de Woodcock: el fotón avanza con el mayor coeficiente de atenuación de todos los materiales, $\mu_{max}$, y en el punto alcanzado la colisión se acepta como real con probabilidad $\mu/\mu_{max}$; en caso contrario continúa sin cambios. El método se comprobó frente a la atenuación analítica y frente al motor de capas en la misma geometría.
+El transporte usa el seguimiento de Woodcock (Ecuación~\ref{eq:imp-woodcock}). El método se comprobó frente a la atenuación analítica y frente al motor de capas en la misma geometría.
 
 \begin{figure}[H]
 \centering
@@ -3732,7 +2746,7 @@ La dosis del cristalino depende sobre todo de si el ojo queda dentro del haz (Fi
 \label{fig:craneo_inclinacion}
 \end{figure}
 
-Al inclinar el gantry 20$^\circ$ las órbitas quedan fuera del haz primario (Figura~\ref{fig:craneo_inclinacion}). A igual número de fotones por centímetro de barrido, la dosis del cristalino se reduce $13.9 \pm 2.3$ veces y la de la retina queda en $11.9 \pm 0.7$\,\%. La comparación tiene una salvedad: el barrido recto contiene geométricamente el 99.4\,\% del volumen del cerebro y el inclinado el 90.0\,\%, por lo que las coberturas no son idénticas. El balance de energía se cerró con error relativo menor que $3\times10^{-15}$ en todos los escenarios.
+Al inclinar el gantry 20$^\circ$ las órbitas quedan fuera del haz primario (Figura~\ref{fig:craneo_inclinacion}). A igual número de fotones por centímetro de barrido, la dosis del cristalino se reduce en un factor $13.9 \pm 2.3$ y la de la retina queda en $11.9 \pm 0.7$\,\%. La comparación tiene una salvedad: el barrido recto contiene geométricamente el 99.4\,\% del volumen del cerebro y el inclinado el 90.0\,\%, por lo que las coberturas no son idénticas. El balance de energía se cerró con error relativo menor que $3\times10^{-15}$ en todos los escenarios.
 
 Este caso es ilustrativo. Las dimensiones de la cabeza son aproximadas y no se han contrastado con valores de referencia, la retina tiene 1 mm de espesor por el tamaño de vóxel, el haz es monoenergético y sin filtro en corbatín, y la dosis se expresa por fotón emitido. Los cocientes describen este modelo y no deben interpretarse como dosis clínicas.
 
@@ -3771,7 +2785,7 @@ Hueso cortical & $52.97 \pm 0.18$ (0.34\,\%) & $53.191 \pm 0.056$ (0.10\,\%) & $
 \label{fig:convergencia}
 \end{figure}
 
-En agua, el producto (incertidumbre relativa)$\times\sqrt{N}$ permanece constante entre 1.16 y 1.17 desde $N = 10^3$, lo que confirma la ley $1/\sqrt{N}$. En el hueso la incertidumbre relativa es menor porque casi todos los fotones depositan casi toda su energía y la variación de una historia a otra es pequeña.
+En agua, el producto (incertidumbre relativa)$\times\sqrt{N}$ permanece constante entre 1.16 y 1.17 desde $N = 10^3$, compatible con la ley $1/\sqrt{N}$. En el hueso la incertidumbre relativa es menor porque casi todos los fotones depositan casi toda su energía y la variación de una historia a otra es pequeña.
 
 Para comprobar que el error estándar calculado es correcto, y no solo que disminuye, se realizaron 40 simulaciones independientes de agua con $N = 2000$ y semillas distintas. El cociente entre la dispersión real de los 40 resultados y el error estándar calculado fue 0.91 para la energía depositada y 1.13 para la dosis en una rebanada; con 40 réplicas, ambos valores son compatibles con 1 (la incertidumbre de una desviación estándar estimada con 40 muestras es de aproximadamente 11\,\%).
 
@@ -3931,7 +2945,7 @@ Las comprobaciones anteriores validan los datos físicos, el muestreo de los rec
     \item la exactitud absoluta de la dosis frente a mediciones experimentales, que no se realizaron.
 \end{itemize}
 
-Tampoco se realizó todavía la comparación con un código de referencia como Geant4 \parencite{Agostinelli2003} o EGSnrc \parencite{Kawrakow2000}. Una comparación justa debería fijar el mismo phantom, el mismo haz y la misma física: desactivar en esos códigos el transporte de electrones y la fluorescencia, y usar el mismo tratamiento de la dispersión Rayleigh.
+Tampoco se realizó la comparación con un código de referencia como Geant4 \parencite{Agostinelli2003} o EGSnrc \parencite{Kawrakow2000}. Una comparación justa debería fijar el mismo phantom, el mismo haz y la misma física: desactivar en esos códigos el transporte de electrones y la fluorescencia, y usar el mismo tratamiento de la dispersión Rayleigh.
 
 
 \newpage
@@ -3961,7 +2975,7 @@ La pregunta de investigación planteaba cómo influyen el número de historias y
 \end{tabular}
 \end{table}
 
-\textbf{La composición del tejido domina la deposición de energía.} Los resultados reproducen el comportamiento esperado por la física de la interacción radiación--materia \parencite{Attix1986}: el efecto fotoeléctrico, muy sensible al número atómico, hace que el hueso absorba casi toda la energía a energías diagnósticas, mientras que en los tejidos blandos predomina la dispersión Compton y la mayor parte de la energía escapa del bloque. La dependencia con la energía (Figura~\ref{fig:energia}) muestra que el contraste entre hueso y tejido blando es máximo alrededor de 60 keV y se reduce a energías mayores, lo cual es coherente con el uso de energías bajas en radiología diagnóstica.
+\textbf{La composición del tejido domina la deposición de energía.} Los resultados reproducen el comportamiento esperado por la física de la interacción radiación--materia \parencite{Attix1986}: el efecto fotoeléctrico, muy sensible al número atómico, hace que el hueso absorba casi toda la energía a energías diagnósticas, mientras que en los tejidos blandos predomina la dispersión Compton y la mayor parte de la energía escapa del bloque. La dependencia con la energía (Figura~\ref{fig:energia}) muestra que la diferencia entre la energía absorbida por el hueso y por el tejido blando es máxima alrededor de 60 keV para un bloque de 10 cm, y se reduce a energías mayores, donde domina la dispersión Compton en todos los materiales.
 
 \textbf{La radiación dispersada es esencial.} Más del 80\,\% de los fotones se dispersa al menos una vez en los tejidos blandos, la dosis en profundidad cae mucho más lentamente que el haz primario y existe dosis fuera del haz. Estos efectos no se pueden obtener con la ley de Beer--Lambert y justifican el uso del método Monte Carlo, que es la herramienta estándar en Física Médica para este tipo de problemas \parencite{Andreo1991,Rogers2006}.
 
@@ -4025,20 +3039,22 @@ Hueso cortical & 5\,173 & 0.0052 & 71.7 & 71.9 \\
 
     \item El simulador calcula la energía depositada, la dosis absorbida y sus distribuciones $D(z)$ y $D(x,y)$ en phantoms homogéneos y de varias capas. A 60 keV, la energía depositada por fotón fue de $14.739 \pm 0.019$ keV en tejido adiposo, $19.231 \pm 0.022$ keV en agua, $20.470 \pm 0.023$ keV en músculo y $53.114 \pm 0.018$ keV en hueso cortical.
 
-    \item La incertidumbre estadística disminuye como $1/\sqrt{N}$, con el producto (incertidumbre relativa)$\times\sqrt{N}$ constante en 1.16--1.17 en agua, y el error estándar calculado es correcto según 40 réplicas independientes. Con $10^6$ historias la incertidumbre es de aproximadamente 0.1\,\%, menor que las incertidumbres del propio modelo físico.
+    \item La incertidumbre estadística disminuye como $1/\sqrt{N}$, con el producto (incertidumbre relativa)$\times\sqrt{N}$ constante en 1.16--1.17 en agua, y el error estándar calculado es compatible con la dispersión de 40 réplicas independientes. Con $10^6$ historias la incertidumbre es de aproximadamente 0.1\,\%, menor que las incertidumbres del propio modelo físico.
 
     \item El modelo se validó frente a soluciones analíticas y datos de referencia: interpolación de coeficientes con error $\le 0.45$\,\% frente a XCOM, ley de Beer--Lambert sin desviaciones significativas (máx.\ $|z| = 2.87$), distribución de Klein--Nishina ($p = 0.29$--$0.43$), energía transferida con diferencia $\le 1.25$\,\% frente a $\mu_{en}/\rho$ del NIST, y conservación de la energía con error relativo $< 4\times10^{-14}$.
 
-    \item La deposición de energía depende fuertemente del tejido: a 60 keV el hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo. Este contraste es máximo alrededor de 60 keV. En un medio heterogéneo, una capa de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del músculo situado detrás.
+    \item La deposición de energía depende fuertemente del tejido: a 60 keV el hueso cortical absorbe el 88.5\,\% de la energía incidente, frente a 24.6--34.1\,\% en los tejidos blandos, debido al efecto fotoeléctrico en calcio y fósforo. Esta diferencia es máxima alrededor de 60 keV para un bloque de 10 cm. En un medio heterogéneo, una capa de hueso de 1 cm recibe cuatro veces la dosis del músculo y reduce en un 27\,\% la dosis del músculo situado detrás.
 
     \item En el modelo ilustrativo de la sección media del muslo humano, la cortical anterior del fémur recibe a 60 keV 3.2 veces la dosis que tendría músculo en la misma posición. El blindaje sobre el músculo posterior depende fuertemente de la energía: la dosis se reduce un 79\,\% a 40 keV, un 46\,\% a 60 keV, un 29\,\% a 80 keV y un 20\,\% a 100 keV respecto al mismo modelo sin hueso.
 
-    \item En el modelo ilustrativo de TC de cabeza, la dosis del cristalino depende sobre todo de si el ojo queda dentro del haz: es $40 \pm 6$ veces mayor con el corte en los ojos que 2 cm más arriba, y se reduce $13.9 \pm 2.3$ veces al inclinar el gantry 20$^\circ$, a cambio de cubrir el 90.0\,\% del cerebro en lugar del 99.4\,\%.
+    \item En el modelo ilustrativo de TC de cabeza, la dosis del cristalino depende sobre todo de si el ojo queda dentro del haz: es $40 \pm 6$ veces mayor con el corte en los ojos que 2 cm más arriba, y se reduce en un factor $13.9 \pm 2.3$ al inclinar el gantry 20$^\circ$, a cambio de cubrir el 90.0\,\% del cerebro en lugar del 99.4\,\%.
 
     \item Las principales limitaciones del modelo son la ausencia de transporte de electrones (deposición local), la distribución angular aproximada de la dispersión Rayleigh y la falta de comparación con un código de referencia. Por ello, los resultados son válidos como modelo de estudio y no constituyen una herramienta clínica.
 \end{enumerate}
 
-En conjunto, el objetivo general se cumplió: se simuló el transporte de fotones de 1--300 keV en tejidos biológicos, se calcularon la energía depositada y la dosis absorbida con su incertidumbre estadística, y cada componente del modelo fue verificado de forma independiente.
+En respuesta a la pregunta de investigación, el número de historias determina la precisión estadística, que mejora como $1/\sqrt{N}$, mientras que las aproximaciones físicas determinan la exactitud, que no mejora al simular más fotones. Con $10^6$ historias, la confiabilidad del modelo está limitada por la física implementada y no por la estadística.
+
+En conjunto, el objetivo general se cumplió: se simuló el transporte de fotones de 1--300 keV en tejidos biológicos y se calcularon la energía depositada y la dosis absorbida, en la aproximación de deposición local, con su incertidumbre estadística. Los componentes del modelo se verificaron por separado; la contribución de los fotones dispersados a la distribución de dosis no cuenta con una comparación independiente.
 
 \newpage
 \phantomsection\label{parte:refs}\printbibliography[heading=bibintoc]

@@ -47,7 +47,5 @@ No afectan a ninguno de los resultados publicados en `09_resultados.md`.
 
 | Detalle | Efecto | Situación en los resultados |
 |---|---|---|
-| El corte de energía solo se aplica después de una dispersión | Con `--corte` mayor que la energía inicial, el fotón inicial se transportaría igual | No ocurre con el corte por defecto (1 keV) |
-| No se admite un haz de radio 0 (haz puntual), y el mensaje dice "el haz debe caber en la cara de entrada" | Solo impide un caso de configuración | Todas las simulaciones usan R = 1 cm o R = 0.1 cm |
 | `validacion.py` mezcla números y texto en la columna `z_cm` de `beer_lambert.csv` (fila `transmision_total_z10`) | Solo afecta a quien lea ese CSV con otro programa | Los valores son correctos |
 | La convergencia de `--validar` usa la misma semilla para todas las N | Las estimaciones están anidadas | Se complementa con las réplicas independientes de la sección 8.7.2 |

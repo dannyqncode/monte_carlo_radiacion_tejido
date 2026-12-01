@@ -89,6 +89,8 @@ def test_configuracion_invalida():
         simular(ConfiguracionSimulacion(radio_haz_cm=6))
     with pytest.raises(ValueError):
         simular(ConfiguracionSimulacion(n_fotones=1))
+    with pytest.raises(ValueError):
+        simular(ConfiguracionSimulacion(energia_kev=20, corte_kev=50))
 
 
 def test_aviso_de_progreso():
